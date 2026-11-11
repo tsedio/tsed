@@ -30,6 +30,10 @@ How to use
 - [x] packages/core/src/utils/typeOf.ts — `typeOf` reads the class from the prototype chain and ignores the own `constructor` / `prototype` keys that `classOf` reads
 - [x] packages/core/src/utils/http/redactHeaders.ts — `redactHeaders` copies only on a replaced value, accepts a single name and falls back to `DEFAULT_REDACTED_HEADERS` on invalid values; `RedactHeadersSetting` documents the list, function and `false` forms
 
+#### types
+
+- [x] packages/core/src/types/MaybePromise.ts — `MaybePromise` is a value or a promise of it, used by the same-tick APIs such as `chain`
+
 ---
 
 Last updated: 2026-12-14
