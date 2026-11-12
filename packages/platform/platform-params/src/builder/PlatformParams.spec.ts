@@ -636,8 +636,8 @@ describe("PlatformParams", () => {
       const $ctx = createContext();
       const result = platformParams.compileHandler({token: MySyncCtrl, propertyKey: "get"})({$ctx});
 
-      expect(result).toBeInstanceOf(Promise);
-      expect(await result).toEqual("result");
+      // synchronous instance and pipes: the method is called in the same tick
+      expect(result).toEqual("result");
       expect(stub).toHaveBeenCalledWith("test", $ctx);
     });
     it("should call the method of an instance built asynchronously", async () => {
