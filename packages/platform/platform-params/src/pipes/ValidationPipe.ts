@@ -1,3 +1,4 @@
+import type {MaybePromise} from "@tsed/core";
 import {JsonParameterStore, PipeMethods, compile} from "@tsed/schema";
 import {constant, injectMany, injectable} from "@tsed/di";
 import {ParamTypes} from "../domain/ParamTypes.js";
@@ -43,6 +44,12 @@ export interface ValidatorServiceMethods {
   readonly name: string;
 
   validate(value: any, options: any): Promise<any>;
+
+  /**
+   * Optional: validate without waiting for a promise when the validation is synchronous. When a validator has it, the
+   * `ValidationPipe` calls it instead of `validate()`, so the parameter can be resolved in the same tick.
+   */
+  validateValue?(value: any, options: any): MaybePromise<any>;
 }
 
 export class ValidationPipe implements PipeMethods {
@@ -87,7 +94,7 @@ export class ValidationPipe implements PipeMethods {
     return metadata.paramType === ParamTypes.PATH && !metadata.isPrimitive;
   }
 
-  transform(value: any, metadata: JsonParameterStore): Promise<any> {
+  transform(value: any, metadata: JsonParameterStore): MaybePromise<any> {
     if (!this.validators.size) {
       this.checkIsRequired(value, metadata);
       return value;
@@ -111,7 +118,9 @@ export class ValidationPipe implements PipeMethods {
 
     if (validator) {
       // a copy on each call: a validator may change the options it receives
-      return validator.validate(value, {...getValidateOptions(metadata)});
+      const options = {...getValidateOptions(metadata)};
+
+      return validator.validateValue ? validator.validateValue(value, options) : validator.validate(value, options);
     }
 
     return value;
