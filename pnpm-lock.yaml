@@ -1219,6 +1219,9 @@ importers:
       '@tsed/di':
         specifier: workspace:*
         version: link:../../di
+      '@tsed/platform-cache':
+        specifier: workspace:*
+        version: link:../../platform/platform-cache
       '@tsed/typescript':
         specifier: workspace:*
         version: link:../../../tools/typescript
@@ -1563,6 +1566,9 @@ importers:
       '@tsed/di':
         specifier: workspace:*
         version: link:../../di
+      '@tsed/platform-cache':
+        specifier: workspace:*
+        version: link:../../platform/platform-cache
       '@tsed/typescript':
         specifier: workspace:*
         version: link:../../../tools/typescript

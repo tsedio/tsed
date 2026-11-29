@@ -1,4 +1,6 @@
 import {createCache} from "cache-manager";
+import {DITest} from "@tsed/di";
+import {PlatformCache} from "@tsed/platform-cache";
 import {Keyv, type KeyvStoreAdapter} from "keyv";
 import {RedisKeyvAdapter} from "./RedisKeyvAdapter.js";
 
@@ -194,6 +196,35 @@ describe("RedisKeyvAdapter", () => {
 
       expect(cluster.nodes[0].flushDb).toHaveBeenCalled();
       expect(cluster.nodes[1].flushDb).toHaveBeenCalled();
+    });
+  });
+
+  describe("with PlatformCache", () => {
+    let client: ReturnType<typeof createFakeClient>;
+
+    beforeEach(async () => {
+      client = createFakeClient();
+      await client.set("other", "value");
+
+      await DITest.create({cache: {store: new RedisKeyvAdapter(client as any), ttl: 10}});
+    });
+    afterEach(() => DITest.reset());
+
+    it("should set, list and reset the keys of the namespace and keep the other keys", async () => {
+      const cache = await DITest.invoke<PlatformCache>(PlatformCache);
+
+      await cache.set("prefix:key", {a: 1});
+
+      expect(client.db.get("tsed:prefix:key")?.px).toEqual(10000);
+      expect(await cache.get("prefix:key")).toEqual({a: 1});
+      expect(await cache.keys()).toEqual(["prefix:key"]);
+      expect(await cache.keys("prefix:*")).toEqual(["prefix:key"]);
+
+      await cache.reset();
+
+      expect(await cache.get("prefix:key")).toBeUndefined();
+      expect(client.flushDb).not.toHaveBeenCalled();
+      expect([...client.db.keys()]).toEqual(["other"]);
     });
   });
 });

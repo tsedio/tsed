@@ -101,7 +101,8 @@ and returns the inner `value` property when the cached object had one, or be rem
 stay in the database until they expire, and `reset()` doesn't remove them.
 
 ::: warning Before deploying
-Start v9 on a clean cache database, or delete the v8 cache keys (the keys built by Ts.ED, `<cache.prefix>:<Class>:<method>:...`),
+Start v9 on a clean cache database, or delete every v8 cache key: the keys built by @@UseCache@@ (`<cache.prefix>:<Class>:<method>:...`)
+and the keys your code gave to `PlatformCache.set()` / `wrap()` (a v8 key such as `tsed:foo` collides with the v9 namespace),
 especially the entries cached without expiration. Check that no other data lives in a shared database before flushing it.
 :::
 

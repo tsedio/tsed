@@ -35,6 +35,7 @@
     "@tsed/barrels": "workspace:*",
     "@tsed/core": "workspace:*",
     "@tsed/di": "workspace:*",
+    "@tsed/platform-cache": "workspace:*",
     "@tsed/typescript": "workspace:*",
     "@types/ioredis-mock": "^8.2.5",
     "cache-manager": "^7.2.9",

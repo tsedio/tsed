@@ -36,6 +36,7 @@
     "@tsed/barrels": "workspace:*",
     "@tsed/core": "workspace:*",
     "@tsed/di": "workspace:*",
+    "@tsed/platform-cache": "workspace:*",
     "@tsed/typescript": "workspace:*",
     "cache-manager": "^7.2.9",
     "keyv": "^5.6.0",
