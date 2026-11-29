@@ -45,8 +45,9 @@ export interface PlatformCacheSettings {
   max?: number;
   /**
    * Keyv namespace of the store adapters given as `store` / `stores`: keys are stored as `<namespace>:<key>`,
-   * and `PlatformCache.keys()` / `reset()` only touch the keys of this namespace. Default: `"tsed"`.
-   * Use a distinct namespace per application sharing the same database.
+   * and `PlatformCache.keys()` / `reset()` only touch the keys of this namespace. Default: `"tsed"` (also used for an empty value).
+   * It must not contain `:` (the Keyv key separator). Use a distinct namespace per application sharing the same database.
+   * A `Keyv` instance given as store keeps its own `namespace` option.
    */
   namespace?: string;
   keyResolver?: (args: any[], ctx: BaseContext) => string;

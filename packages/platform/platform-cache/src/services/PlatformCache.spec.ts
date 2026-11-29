@@ -392,6 +392,21 @@ describe("PlatformCache", () => {
 
       expect([...adapter.map.keys()]).toEqual(["other:key"]);
     });
+
+    it("should use the default namespace for an empty value", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+      const cache = (cacheManager as any).createCacheManager({store: createNamespacedAdapter(), namespace: ""});
+
+      expect(cache.stores[0].namespace).toEqual("tsed");
+    });
+
+    it("should reject a namespace containing the key separator", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      expect(() => (cacheManager as any).createCacheManager({store: createNamespacedAdapter(), namespace: "app:jobs"})).toThrow(
+        'Invalid cache.namespace "app:jobs": the namespace must not contain ":".'
+      );
+    });
   });
   describe("with the default memory store bound", () => {
     beforeEach(() => PlatformTest.create({cache: {}}));

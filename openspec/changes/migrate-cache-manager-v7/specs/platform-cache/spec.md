@@ -31,7 +31,7 @@
 
 ### Requirement: Store normalization
 
-A Keyv store adapter given as store SHALL be wrapped in a `Keyv` with the `cache.namespace` setting (default `tsed`), so `keys()` and `reset()` only touch the keys of this namespace. The `"memory"` store SHALL keep values as is (no serialization) and SHALL be bounded to `max` entries (default 500).
+A Keyv store adapter given as store SHALL be wrapped in a `Keyv` with the `cache.namespace` setting (default `tsed`, also for an empty value; a namespace containing `:` SHALL be rejected), so `keys()` and `reset()` only touch the keys of this namespace. The `"memory"` store SHALL keep values as is (no serialization) and SHALL be bounded to `max` entries (default 500).
 
 #### Scenario: Keyv store adapter given as store
 
@@ -42,6 +42,11 @@ A Keyv store adapter given as store SHALL be wrapped in a `Keyv` with the `cache
 
 - **WHEN** an app sets `cache: {store: adapter, namespace: "app"}` and the database also holds keys of another namespace
 - **THEN** keys are written as `app:<key>` and `PlatformCache.reset()` leaves the other keys untouched
+
+#### Scenario: Invalid or empty namespace
+
+- **WHEN** an app sets `cache.namespace` to `""` or to `app:jobs`
+- **THEN** the empty value falls back to `tsed`, and `app:jobs` fails the cache creation with an error
 
 #### Scenario: Memory store keeps value types
 

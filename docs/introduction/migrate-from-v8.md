@@ -106,7 +106,8 @@ and the keys your code gave to `PlatformCache.set()` / `wrap()` (a v8 key such a
 especially the entries cached without expiration. Check that no other data lives in a shared database before flushing it.
 :::
 
-Set `cache.namespace` to a distinct value per application sharing the same database.
+Set `cache.namespace` (without `:`) to a distinct value per application sharing the same database. It applies to the store adapters given
+directly: a `Keyv` instance given as `store` is used as is, so set its own `namespace` option (`new Keyv({store: adapter, namespace: "my-app"})`).
 
 The `"memory"` store keeps the cache-manager v5 bound of 500 entries by default: set `max` to change it (`0` disables the bound).
 

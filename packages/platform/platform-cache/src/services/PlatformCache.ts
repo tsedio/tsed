@@ -48,6 +48,23 @@ const DEFAULT_MEMORY_MAX = 500;
  */
 const DEFAULT_NAMESPACE = "tsed";
 
+/**
+ * Returns the namespace of the store adapters: the default one for an empty value (an adapter without namespace
+ * would flush the whole database on `reset()`), and rejects a namespace containing `:`, the Keyv key separator
+ * (`app` + `jobs:key` and `app:jobs` + `key` would both be stored as `app:jobs:key`).
+ */
+function resolveNamespace(namespace: string | undefined) {
+  if (!namespace) {
+    return DEFAULT_NAMESPACE;
+  }
+
+  if (namespace.includes(":")) {
+    throw new Error(`Invalid cache.namespace "${namespace}": the namespace must not contain ":".`);
+  }
+
+  return namespace;
+}
+
 const storage: AsyncLocalStorage<{forceRefresh: boolean}> = new AsyncLocalStorage();
 
 /**
@@ -289,7 +306,8 @@ export class PlatformCache {
   }
 
   protected createCacheManager(settings: PlatformCacheSettings): Cache {
-    const {store = "memory", stores = [store], ttl, refreshThreshold, nonBlocking, cacheId, max, namespace} = settings;
+    const {store = "memory", stores = [store], ttl, refreshThreshold, nonBlocking, cacheId, max} = settings;
+    const namespace = resolveNamespace(settings.namespace);
 
     return createCache({
       stores: stores.map((store) => this.toKeyv(store, {max, namespace})),
@@ -300,10 +318,7 @@ export class PlatformCache {
     });
   }
 
-  private toKeyv(
-    store: PlatformCacheStore,
-    {max = DEFAULT_MEMORY_MAX, namespace = DEFAULT_NAMESPACE}: {max?: number; namespace?: string}
-  ): Keyv {
+  private toKeyv(store: PlatformCacheStore, {max = DEFAULT_MEMORY_MAX, namespace}: {max?: number; namespace: string}): Keyv {
     if (store instanceof Keyv) {
       return store;
     }
