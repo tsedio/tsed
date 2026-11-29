@@ -16,7 +16,8 @@ export interface PlatformCacheOptions extends MetadataTypes {
    */
   key?: string | ((args: any[], ctx?: BaseContext) => string);
   /**
-   * Remaining time to live, in seconds, under which the cached value is refreshed in background.
+   * Age of the cached value, in seconds, from which it is refreshed in background on the next call
+   * (the refresh starts once the remaining time to live is below `ttl - refreshThreshold`, with a small jitter).
    */
   refreshThreshold?: number;
   /**

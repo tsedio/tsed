@@ -36,6 +36,17 @@ describe("PlatformCache", () => {
       return PlatformTest.reset();
     });
 
+    it("should keep the type of the cached values (no serialization)", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await cacheManager.wrap("bytes", async () => new Uint8Array([1, 2]));
+
+      const cached = await cacheManager.wrap("bytes", async () => new Uint8Array([3]));
+
+      expect(cached).toBeInstanceOf(Uint8Array);
+      expect([...cached]).toEqual([1, 2]);
+    });
+
     it("should create single cache", async () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
 
@@ -316,12 +327,13 @@ describe("PlatformCache", () => {
     });
     afterEach(() => PlatformTest.reset());
 
-    it("should store the keys without keyv namespace and the ttl in milliseconds", async () => {
+    it("should store the keys in the keyv namespace and the ttl in milliseconds", async () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
 
       await cacheManager.set("prefix:key", "value");
 
-      expect(adapter.set).toHaveBeenCalledWith("prefix:key", expect.any(String), 10000);
+      expect(adapter.namespace).toEqual("keyv");
+      expect(adapter.set).toHaveBeenCalledWith("keyv:prefix:key", expect.any(String), 10000);
       expect(await cacheManager.get("prefix:key")).toEqual("value");
     });
 
@@ -367,7 +379,7 @@ describe("PlatformCache", () => {
 
       await cacheManager.set("key", "value");
       await cacheManager.set("key2", "value2");
-      expect(adapter.map.has("key")).toBe(true);
+      expect(adapter.map.has("keyv:key")).toBe(true);
       expect(await memory.get("key")).toBe("value");
       expect(await cacheManager.get("key")).toBe("value");
       expect(await cacheManager.get("key2")).toBe("value2");

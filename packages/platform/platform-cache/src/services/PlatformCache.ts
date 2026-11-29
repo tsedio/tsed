@@ -297,10 +297,12 @@ export class PlatformCache {
     }
 
     if (store === "memory") {
-      return new Keyv({store: max ? new LruMap(max) : new Map()});
+      // values are kept as is (no JSON round trip), like the cache-manager v5 memory store
+      return new Keyv({store: max ? new LruMap(max) : new Map(), serialize: undefined, deserialize: undefined});
     }
 
-    return new Keyv({store, useKeyPrefix: false});
+    // keys are prefixed with the Keyv namespace (`keyv:`), which scopes keys() and clear() of the adapter
+    return new Keyv({store});
   }
 }
 

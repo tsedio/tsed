@@ -21,7 +21,7 @@
 
 ### Requirement: Key listing and namespace
 
-Each adapter SHALL provide `keys(pattern = "*")` using `SCAN ... MATCH` (on every master node for a cluster). When Keyv sets a namespace on the adapter, keys and patterns SHALL be prefixed with `<namespace>:` and `keys()` SHALL return keys without the prefix, and `clear()` SHALL delete the namespace keys only. Without a namespace, `clear()` SHALL flush the current database.
+Each adapter SHALL provide `keys(pattern = "*")` using `SCAN ... MATCH` (on every master node for a cluster). When Keyv sets a namespace on the adapter, keys and patterns SHALL be prefixed with `<namespace>:` (matched literally) and `keys()` SHALL return keys without the prefix, and `clear()` SHALL delete the namespace keys only. Without a namespace, `clear()` SHALL flush the current database.
 
 #### Scenario: Keys by pattern
 
@@ -32,6 +32,20 @@ Each adapter SHALL provide `keys(pattern = "*")` using `SCAN ... MATCH` (on ever
 
 - **WHEN** the adapter is used by `new Keyv({store: adapter, namespace: "app"})` that sets `k`
 - **THEN** Redis holds `app:k`, `adapter.keys()` returns `k`, and `clear()` removes `app:*` keys only
+
+#### Scenario: Namespace with glob characters
+
+- **WHEN** the namespace is `app*` and Redis holds `app*:k` and `app-prod:k`
+- **THEN** `clear()` removes `app*:k` only
+
+### Requirement: ioredis key prefix
+
+`IORedisKeyvAdapter` SHALL add the connection `keyPrefix` to its `SCAN` patterns and strip it from the keys found.
+
+#### Scenario: ioredis connection with a key prefix
+
+- **WHEN** the ioredis connection has `keyPrefix: "tenant:"` and Keyv (namespace `app`) sets `k`
+- **THEN** `adapter.keys()` returns `k` and `clear()` removes `tenant:app:k`
 
 ### Requirement: Cache store registration from the connection
 

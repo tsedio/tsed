@@ -2,6 +2,11 @@ import {EventEmitter} from "node:events";
 import type {Cluster, Redis} from "ioredis";
 
 /**
+ * Escapes the Redis glob metacharacters so the value is matched literally by `SCAN MATCH`.
+ */
+const escapeGlob = (value: string) => value.replace(/[\\*?[\]]/g, "\\$&");
+
+/**
  * Keyv store adapter backed by an ioredis connection (`Redis` or `Cluster`).
  *
  * It reuses the connection created by `@tsed/ioredis` and never opens or closes it.
@@ -78,7 +83,7 @@ export class IORedisKeyvAdapter extends EventEmitter {
    */
   async clear(): Promise<void> {
     if (this.namespace) {
-      await this.deleteMany(await this.scan(`${this.namespace}:*`));
+      await this.deleteMany(await this.scan(`${escapeGlob(this.namespace)}:*`));
       return;
     }
 
@@ -87,22 +92,28 @@ export class IORedisKeyvAdapter extends EventEmitter {
 
   /**
    * Lists the keys matching the glob `pattern` with `SCAN` (on every master node for a cluster).
-   * Keys are returned without the namespace prefix.
+   * The namespace is matched literally and keys are returned without it.
    */
   async keys(pattern: string = "*"): Promise<string[]> {
     const prefix = this.namespace ? `${this.namespace}:` : "";
-    const keys = await this.scan(prefix + pattern);
+    const keys = await this.scan(escapeGlob(prefix) + pattern);
 
     return prefix ? keys.map((key) => key.slice(prefix.length)) : keys;
   }
 
+  /**
+   * ioredis doesn't apply the connection `keyPrefix` to `SCAN`: the prefix is added to the pattern
+   * and removed from the returned keys, so they can be passed back to the other commands.
+   */
   private async scan(pattern: string): Promise<string[]> {
     const keys = new Set<string>();
 
+    const keyPrefix = this.client.options?.keyPrefix || "";
+
     for (const node of this.nodes()) {
-      for await (const batch of node.scanStream({match: pattern, count: 100})) {
+      for await (const batch of node.scanStream({match: escapeGlob(keyPrefix) + pattern, count: 100})) {
         for (const key of batch as string[]) {
-          keys.add(key);
+          keys.add(keyPrefix && key.startsWith(keyPrefix) ? key.slice(keyPrefix.length) : key);
         }
       }
     }

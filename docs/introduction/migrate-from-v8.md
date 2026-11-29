@@ -94,8 +94,12 @@ With the memory store, `keys(pattern)` now applies the pattern (v8 returned ever
 
 ### Cached entries
 
-Entries are stored in the Keyv format (`{"value": ..., "expires": ...}`). Entries written by v8 are read as misses and overwritten on the next
-write: expect a cold cache after the upgrade. You can flush the cache database before deploying.
+Entries are stored in the Keyv format (`{"value": ..., "expires": ...}`), and the keys of a store adapter (Redis, IORedis, `@keyv/redis`...)
+are prefixed with the Keyv namespace: `keyv:<key>` instead of `<key>`. v9 never reads the entries written by v8: expect a cold cache after
+the upgrade. The v8 entries stay in the database until they expire, and `PlatformCache.reset()` doesn't remove them: flush the cache
+database (or delete the v8 keys) when deploying, especially for entries cached without expiration.
+
+Give a `Keyv` instance as `store` to use another namespace (`new Keyv({store: adapter, namespace: "my-app"})`).
 
 ## Redis and IORedis cache stores
 

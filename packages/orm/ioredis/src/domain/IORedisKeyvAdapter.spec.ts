@@ -87,20 +87,59 @@ describe("IORedisKeyvAdapter", () => {
       expect(await client.keys("*")).toEqual(["other"]);
     });
 
+    it("should escape the namespace in the scan pattern", async () => {
+      // ioredis-mock SCAN ignores glob escapes: check the pattern sent to Redis
+      const scanStream = vi.spyOn(client, "scanStream");
+
+      adapter.namespace = "app*";
+
+      await adapter.keys("a:*");
+      await adapter.clear();
+
+      expect(scanStream.mock.calls.map(([options]) => options?.match)).toEqual(["app\\*:a:*", "app\\*:*"]);
+    });
+
     it("should work with cache-manager v7", async () => {
-      const cache = createCache({stores: [new Keyv({store: adapter, useKeyPrefix: false})]});
+      await client.set("other", "value");
+
+      const cache = createCache({stores: [new Keyv({store: adapter})]});
 
       await cache.set("key", {a: 1}, 10000);
       await cache.mset([{key: "k1", value: 1}]);
 
       expect(await cache.get("key")).toEqual({a: 1});
       expect(await cache.mget(["key", "k1", "k2"])).toEqual([{a: 1}, 1, undefined]);
-      expect(await client.pttl("key")).toBeGreaterThan(9000);
+      expect(await client.pttl("keyv:key")).toBeGreaterThan(9000);
       expect(await cache.ttl("key")).toBeGreaterThan(Date.now());
+      expect((await adapter.keys()).sort()).toEqual(["k1", "key"]);
 
       await cache.del("key");
 
       expect(await cache.get("key")).toBeUndefined();
+
+      await cache.clear();
+
+      expect(await client.keys("*")).toEqual(["other"]);
+    });
+  });
+
+  describe("with a connection keyPrefix", () => {
+    it("should add the keyPrefix to the scan pattern and strip it from the keys", async () => {
+      const client = new Redis({keyPrefix: "tenant:"});
+      await client.flushall();
+      await client.set("other", "value");
+
+      const adapter = new IORedisKeyvAdapter(client);
+      const keyv = new Keyv({store: adapter, namespace: "app"});
+
+      await keyv.set("k", "v");
+
+      expect(await adapter.keys()).toEqual(["k"]);
+
+      await keyv.clear();
+
+      expect(await keyv.get("k")).toBeUndefined();
+      expect(await client.get("other")).toEqual("value");
     });
   });
 

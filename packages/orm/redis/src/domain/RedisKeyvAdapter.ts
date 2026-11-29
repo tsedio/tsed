@@ -4,6 +4,11 @@ import type {RedisClientType, RedisClusterType} from "redis";
 export type RedisKeyvAdapterClient = RedisClientType | RedisClusterType<any, any>;
 
 /**
+ * Escapes the Redis glob metacharacters so the value is matched literally by `SCAN MATCH`.
+ */
+const escapeGlob = (value: string) => value.replace(/[\\*?[\]]/g, "\\$&");
+
+/**
  * Keyv store adapter backed by a node-redis connection (client or cluster).
  *
  * It reuses the connection created by `@tsed/redis` and never opens or closes it.
@@ -82,7 +87,7 @@ export class RedisKeyvAdapter extends EventEmitter {
    */
   async clear(): Promise<void> {
     if (this.namespace) {
-      await this.deleteMany(await this.scan(`${this.namespace}:*`));
+      await this.deleteMany(await this.scan(`${escapeGlob(this.namespace)}:*`));
       return;
     }
 
@@ -91,11 +96,11 @@ export class RedisKeyvAdapter extends EventEmitter {
 
   /**
    * Lists the keys matching the glob `pattern` with `SCAN` (on every master node for a cluster).
-   * Keys are returned without the namespace prefix.
+   * The namespace is matched literally and keys are returned without it.
    */
   async keys(pattern: string = "*"): Promise<string[]> {
     const prefix = this.namespace ? `${this.namespace}:` : "";
-    const keys = await this.scan(prefix + pattern);
+    const keys = await this.scan(escapeGlob(prefix) + pattern);
 
     return prefix ? keys.map((key) => key.slice(prefix.length)) : keys;
   }

@@ -2,8 +2,17 @@ import {createCache} from "cache-manager";
 import {Keyv, type KeyvStoreAdapter} from "keyv";
 import {RedisKeyvAdapter} from "./RedisKeyvAdapter.js";
 
+// Redis glob: `*` matches anything, `\x` matches `x` literally
 function globToRegExp(pattern: string) {
-  return new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+  const source = pattern.replace(/\\(.)|(\*)|([.+?^${}()|[\]\\])/g, (_, escaped, star, special) => {
+    if (escaped !== undefined) {
+      return escaped.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    return star ? ".*" : `\\${special}`;
+  });
+
+  return new RegExp(`^${source}$`);
 }
 
 function createFakeClient(db = new Map<string, {value: string; px?: number}>()) {
@@ -127,20 +136,42 @@ describe("RedisKeyvAdapter", () => {
       expect([...client.db.keys()]).toEqual(["other"]);
     });
 
+    it("should match the namespace literally", async () => {
+      await client.set("app-prod:k", "value");
+
+      const keyv = new Keyv({store: adapter, namespace: "app*"});
+
+      await keyv.set("k", "v");
+
+      expect(await adapter.keys()).toEqual(["k"]);
+      expect(client.scanIterator).toHaveBeenCalledWith({MATCH: "app\\*:*", COUNT: 100});
+
+      await keyv.clear();
+
+      expect([...client.db.keys()]).toEqual(["app-prod:k"]);
+    });
+
     it("should work with cache-manager v7", async () => {
-      const cache = createCache({stores: [new Keyv({store: adapter, useKeyPrefix: false})]});
+      await client.set("other", "value");
+
+      const cache = createCache({stores: [new Keyv({store: adapter})]});
 
       await cache.set("key", {a: 1}, 10000);
       await cache.mset([{key: "k1", value: 1}]);
 
       expect(await cache.get("key")).toEqual({a: 1});
       expect(await cache.mget(["key", "k1", "k2"])).toEqual([{a: 1}, 1, undefined]);
-      expect(client.db.get("key")?.px).toEqual(10000);
+      expect(client.db.get("keyv:key")?.px).toEqual(10000);
       expect(await cache.ttl("key")).toBeGreaterThan(Date.now());
+      expect(await adapter.keys()).toEqual(["key", "k1"]);
 
       await cache.del("key");
 
       expect(await cache.get("key")).toBeUndefined();
+
+      await cache.clear();
+
+      expect([...client.db.keys()]).toEqual(["other"]);
     });
   });
 

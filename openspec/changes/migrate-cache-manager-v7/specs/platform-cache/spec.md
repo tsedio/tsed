@@ -2,7 +2,7 @@
 
 ### Requirement: Cache built with cache-manager v7 from Keyv stores
 
-`@tsed/platform-cache` SHALL create its cache with cache-manager v7 `createCache()` when the `cache` setting is enabled, expose it as `PlatformCache.cache` and pass it to `$onCreateCacheManager` listeners. `store` SHALL accept `"memory"` (default), a `Keyv` or a Keyv store adapter; `stores` SHALL accept a list of them (multi-tier, precedence over `store`). An adapter SHALL be wrapped in a `Keyv` without key prefix. Numeric cache options (`ttl`, `refreshThreshold`, ...) SHALL be forwarded.
+`@tsed/platform-cache` SHALL create its cache with cache-manager v7 `createCache()` when the `cache` setting is enabled, expose it as `PlatformCache.cache` and pass it to `$onCreateCacheManager` listeners. `store` SHALL accept `"memory"` (default), a `Keyv` or a Keyv store adapter; `stores` SHALL accept a list of them (multi-tier, precedence over `store`). Numeric cache options (`ttl`, `refreshThreshold`, ...) SHALL be forwarded.
 
 #### Scenario: Default memory store
 
@@ -13,11 +13,6 @@
 
 - **WHEN** an app sets `cache: {max: 2}` and sets three keys in a row
 - **THEN** the least recently used key is evicted and `PlatformCache.keys()` returns the two remaining keys
-
-#### Scenario: Keyv store adapter given as store
-
-- **WHEN** an app sets `cache.store` to a Keyv store adapter
-- **THEN** `PlatformCache.set("prefix:key", value)` calls the adapter with the key `prefix:key`, without a `keyv:` namespace
 
 #### Scenario: Multi-tier stores
 
@@ -33,6 +28,20 @@
 
 - **WHEN** the `cache` setting is `false` or missing
 - **THEN** `PlatformCache.cache` is `undefined`, `wrap()` calls the fetch function directly and `@UseCache` methods are not cached
+
+### Requirement: Store normalization
+
+A Keyv store adapter given as store SHALL be wrapped in a `Keyv` with the default `keyv` namespace, so `keys()` and `reset()` only touch the keys of this namespace. The `"memory"` store SHALL keep values as is (no serialization).
+
+#### Scenario: Keyv store adapter given as store
+
+- **WHEN** an app sets `cache.store` to a Keyv store adapter
+- **THEN** `PlatformCache.set("prefix:key", value)` calls the adapter with the key `keyv:prefix:key`, and `PlatformCache.keys()` lists `prefix:key`
+
+#### Scenario: Memory store keeps value types
+
+- **WHEN** `PlatformCache.set("bytes", new Uint8Array([1, 2]))` is called on the memory store
+- **THEN** `PlatformCache.cache.get("bytes")` returns a `Uint8Array`
 
 ### Requirement: TTL in seconds across the Ts.ED API
 

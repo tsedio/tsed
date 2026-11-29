@@ -8,17 +8,18 @@ import type {CacheManager, Ttl} from "../services/PlatformCache.js";
  * - `"memory"`: in-memory store (bounded by the `max` setting when given),
  * - a `Keyv` instance, used as is,
  * - a Keyv store adapter (`@keyv/redis`, `RedisKeyvAdapter` from `@tsed/redis`, `IORedisKeyvAdapter` from `@tsed/ioredis`...),
- *   wrapped in a `Keyv` instance without key prefix.
+ *   wrapped in a `Keyv` instance: keys are stored with the Keyv namespace prefix (`keyv:<key>`),
+ *   so listing and clearing the cache only touch its own keys.
  */
 export type PlatformCacheStore = "memory" | Keyv | KeyvStoreAdapter;
 
 export interface PlatformCacheSettings {
   /**
-   * Default time to live of the cached entries, in milliseconds.
+   * Default time to live of the cached entries, in seconds.
    */
   ttl?: Ttl;
   /**
-   * Remaining time to live (in milliseconds) under which a cached entry is refreshed in background.
+   * Remaining time to live (in seconds) under which cache-manager refreshes an entry in background on `wrap()`.
    */
   refreshThreshold?: number;
   /**

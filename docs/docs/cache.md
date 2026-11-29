@@ -67,18 +67,18 @@ Every TTL of the Ts.ED cache API is expressed in **seconds**: the `ttl` and `ref
 `PlatformCache.set()`, `PlatformCache.wrap()` and `PlatformCache.ttl()`. Ts.ED converts them to milliseconds for cache-manager and Keyv.
 :::
 
-| Option             | Description                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `ttl`              | Default time to live, in seconds (number or `(result) => number`).                                            |
-| `refreshThreshold` | Remaining time to live (seconds) under which `wrap()` refreshes the entry in background.                     |
-| `store`            | `"memory"` (default), a `Keyv` instance or a Keyv store adapter.                                              |
-| `stores`           | List of stores for a multi-tier cache (see [Multi caching](#multi-caching)). Takes precedence over `store`.   |
-| `max`              | Maximum number of entries of the `"memory"` store. The least recently used entries are evicted first.        |
-| `nonBlocking`      | Don't wait for the secondary stores to answer (cache-manager option).                                         |
-| `cacheId`          | Identifier of the cache instance (cache-manager option).                                                      |
-| `prefix`           | Prefix added to every key built by @@UseCache@@.                                                              |
-| `keyResolver`      | Function building the key from the method arguments.                                                          |
-| `ignoreHeaders`    | Headers not stored when caching a response.                                                                   |
+| Option             | Description                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `ttl`              | Default time to live, in seconds (number or `(result) => number`).                                          |
+| `refreshThreshold` | Remaining time to live (seconds) under which `wrap()` refreshes the entry in background.                    |
+| `store`            | `"memory"` (default), a `Keyv` instance or a Keyv store adapter.                                            |
+| `stores`           | List of stores for a multi-tier cache (see [Multi caching](#multi-caching)). Takes precedence over `store`. |
+| `max`              | Maximum number of entries of the `"memory"` store. The least recently used entries are evicted first.       |
+| `nonBlocking`      | Don't wait for the secondary stores to answer (cache-manager option).                                       |
+| `cacheId`          | Identifier of the cache instance (cache-manager option).                                                    |
+| `prefix`           | Prefix added to every key built by @@UseCache@@.                                                            |
+| `keyResolver`      | Function building the key from the method arguments.                                                        |
+| `ignoreHeaders`    | Headers not stored when caching a response.                                                                 |
 
 ### Store engines
 
@@ -109,7 +109,8 @@ import KeyvRedis from "@keyv/redis";
 export class Server {}
 ```
 
-A store adapter given directly is wrapped by Ts.ED in a `Keyv` instance without key prefix, so the keys stored in the backend are the keys built by Ts.ED.
+A store adapter given directly is wrapped by Ts.ED in a `Keyv` instance with the default `keyv` namespace: the keys are stored as `keyv:<key>`,
+and `PlatformCache.keys()` / `reset()` only list and remove the keys of this namespace.
 Give a `Keyv` instance to choose the namespace or other Keyv options:
 
 ```typescript
