@@ -39,6 +39,15 @@ export interface PlatformCacheSetOptions {
  */
 const toMs = (seconds: number | null | undefined) => (seconds === undefined ? undefined : seconds === null ? 0 : seconds * 1000);
 
+/**
+ * Default maximum number of entries of the `"memory"` store (cache-manager v5 default).
+ */
+const DEFAULT_MEMORY_MAX = 500;
+/**
+ * Default Keyv namespace of the store adapters.
+ */
+const DEFAULT_NAMESPACE = "tsed";
+
 const storage: AsyncLocalStorage<{forceRefresh: boolean}> = new AsyncLocalStorage();
 
 /**
@@ -280,10 +289,10 @@ export class PlatformCache {
   }
 
   protected createCacheManager(settings: PlatformCacheSettings): Cache {
-    const {store = "memory", stores = [store], ttl, refreshThreshold, nonBlocking, cacheId, max} = settings;
+    const {store = "memory", stores = [store], ttl, refreshThreshold, nonBlocking, cacheId, max, namespace} = settings;
 
     return createCache({
-      stores: stores.map((store) => this.toKeyv(store, max)),
+      stores: stores.map((store) => this.toKeyv(store, {max, namespace})),
       ttl: isFunction(ttl) ? undefined : toMs(ttl),
       refreshThreshold: toMs(refreshThreshold),
       nonBlocking,
@@ -291,18 +300,22 @@ export class PlatformCache {
     });
   }
 
-  private toKeyv(store: PlatformCacheStore, max?: number): Keyv {
+  private toKeyv(
+    store: PlatformCacheStore,
+    {max = DEFAULT_MEMORY_MAX, namespace = DEFAULT_NAMESPACE}: {max?: number; namespace?: string}
+  ): Keyv {
     if (store instanceof Keyv) {
       return store;
     }
 
     if (store === "memory") {
-      // values are kept as is (no JSON round trip), like the cache-manager v5 memory store
-      return new Keyv({store: max ? new LruMap(max) : new Map(), serialize: undefined, deserialize: undefined});
+      // bounded like the cache-manager v5 memory store (Keyv only removes an expired entry when it is read again),
+      // and values are kept as is (no JSON round trip)
+      return new Keyv({store: new LruMap(max), serialize: undefined, deserialize: undefined});
     }
 
-    // keys are prefixed with the Keyv namespace (`keyv:`), which scopes keys() and clear() of the adapter
-    return new Keyv({store});
+    // keys are prefixed with the namespace (`tsed:<key>`), which also scopes keys() and clear() of the adapter
+    return new Keyv({store, namespace});
   }
 }
 

@@ -8,8 +8,8 @@ import type {CacheManager, Ttl} from "../services/PlatformCache.js";
  * - `"memory"`: in-memory store (bounded by the `max` setting when given),
  * - a `Keyv` instance, used as is,
  * - a Keyv store adapter (`@keyv/redis`, `RedisKeyvAdapter` from `@tsed/redis`, `IORedisKeyvAdapter` from `@tsed/ioredis`...),
- *   wrapped in a `Keyv` instance: keys are stored with the Keyv namespace prefix (`keyv:<key>`),
- *   so listing and clearing the cache only touch its own keys.
+ *   wrapped in a `Keyv` instance: keys are stored with the `namespace` prefix (`tsed:<key>` by default),
+ *   so listing and clearing the cache only touch the keys of this namespace.
  */
 export type PlatformCacheStore = "memory" | Keyv | KeyvStoreAdapter;
 
@@ -40,8 +40,15 @@ export interface PlatformCacheSettings {
   stores?: PlatformCacheStore[];
   /**
    * Maximum number of entries of the `"memory"` store (least recently used entries are evicted first).
+   * Default: `500`. `0` disables the bound.
    */
   max?: number;
+  /**
+   * Keyv namespace of the store adapters given as `store` / `stores`: keys are stored as `<namespace>:<key>`,
+   * and `PlatformCache.keys()` / `reset()` only touch the keys of this namespace. Default: `"tsed"`.
+   * Use a distinct namespace per application sharing the same database.
+   */
+  namespace?: string;
   keyResolver?: (args: any[], ctx: BaseContext) => string;
   prefix?: string;
   /**

@@ -327,13 +327,13 @@ describe("PlatformCache", () => {
     });
     afterEach(() => PlatformTest.reset());
 
-    it("should store the keys in the keyv namespace and the ttl in milliseconds", async () => {
+    it("should store the keys in the tsed namespace and the ttl in milliseconds", async () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
 
       await cacheManager.set("prefix:key", "value");
 
-      expect(adapter.namespace).toEqual("keyv");
-      expect(adapter.set).toHaveBeenCalledWith("keyv:prefix:key", expect.any(String), 10000);
+      expect(adapter.namespace).toEqual("tsed");
+      expect(adapter.set).toHaveBeenCalledWith("tsed:prefix:key", expect.any(String), 10000);
       expect(await cacheManager.get("prefix:key")).toEqual("value");
     });
 
@@ -351,6 +351,61 @@ describe("PlatformCache", () => {
       await cacheManager.set("key", "value");
 
       expect(await cacheManager.keys()).toEqual([]);
+    });
+  });
+  describe("with a namespace", () => {
+    let adapter: ReturnType<typeof createNamespacedAdapter>;
+
+    // mimics the namespace scoping of RedisKeyvAdapter / IORedisKeyvAdapter
+    function createNamespacedAdapter() {
+      const base = createAdapter() as any;
+      const scope = () => `${base.namespace}:`;
+
+      base.keys = vi.fn(async () =>
+        [...base.map.keys()].filter((key: string) => key.startsWith(scope())).map((key: string) => key.slice(scope().length))
+      );
+      base.clear = vi.fn(async () => {
+        [...base.map.keys()].filter((key: string) => key.startsWith(scope())).forEach((key: string) => base.map.delete(key));
+      });
+
+      return base as ReturnType<typeof createAdapter> & {namespace?: string};
+    }
+
+    beforeEach(() => {
+      adapter = createNamespacedAdapter();
+      adapter.map.set("other:key", "value");
+
+      return PlatformTest.create({cache: {store: adapter, namespace: "app"}});
+    });
+    afterEach(() => PlatformTest.reset());
+
+    it("should write, list and reset the keys of the namespace only", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await cacheManager.set("a:1", "value");
+
+      expect(adapter.namespace).toEqual("app");
+      expect(adapter.map.has("app:a:1")).toBe(true);
+      expect(await cacheManager.keys()).toEqual(["a:1"]);
+
+      await cacheManager.reset();
+
+      expect([...adapter.map.keys()]).toEqual(["other:key"]);
+    });
+  });
+  describe("with the default memory store bound", () => {
+    beforeEach(() => PlatformTest.create({cache: {}}));
+    afterEach(() => PlatformTest.reset());
+
+    it("should keep at most 500 entries", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      for (let i = 0; i < 501; i++) {
+        await cacheManager.set(`key${i}`, i);
+      }
+
+      expect(await cacheManager.keys()).toHaveLength(500);
+      expect(await cacheManager.get("key0")).toBeUndefined();
     });
   });
   describe("with multiple stores", () => {
@@ -379,7 +434,7 @@ describe("PlatformCache", () => {
 
       await cacheManager.set("key", "value");
       await cacheManager.set("key2", "value2");
-      expect(adapter.map.has("keyv:key")).toBe(true);
+      expect(adapter.map.has("tsed:key")).toBe(true);
       expect(await memory.get("key")).toBe("value");
       expect(await cacheManager.get("key")).toBe("value");
       expect(await cacheManager.get("key2")).toBe("value2");

@@ -95,11 +95,14 @@ With the memory store, `keys(pattern)` now applies the pattern (v8 returned ever
 ### Cached entries
 
 Entries are stored in the Keyv format (`{"value": ..., "expires": ...}`), and the keys of a store adapter (Redis, IORedis, `@keyv/redis`...)
-are prefixed with the Keyv namespace: `keyv:<key>` instead of `<key>`. v9 never reads the entries written by v8: expect a cold cache after
-the upgrade. The v8 entries stay in the database until they expire, and `PlatformCache.reset()` doesn't remove them: flush the cache
-database (or delete the v8 keys) when deploying, especially for entries cached without expiration.
+are prefixed with the `cache.namespace` setting: `tsed:<key>` instead of `<key>`. v9 never reads the entries written by v8: expect a cold
+cache after the upgrade. The v8 entries stay in the database until they expire, and `PlatformCache.reset()` only removes the keys of the
+namespace (a v8 key already starting with `tsed:` would be removed too): flush the cache database (or delete the v8 keys) when deploying,
+especially for entries cached without expiration.
 
-Give a `Keyv` instance as `store` to use another namespace (`new Keyv({store: adapter, namespace: "my-app"})`).
+Set `cache.namespace` to a distinct value per application sharing the same database.
+
+The `"memory"` store keeps the cache-manager v5 bound of 500 entries by default: set `max` to change it (`0` disables the bound).
 
 ## Redis and IORedis cache stores
 
