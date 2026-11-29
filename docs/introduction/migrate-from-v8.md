@@ -95,10 +95,15 @@ With the memory store, `keys(pattern)` now applies the pattern (v8 returned ever
 ### Cached entries
 
 Entries are stored in the Keyv format (`{"value": ..., "expires": ...}`), and the keys of a store adapter (Redis, IORedis, `@keyv/redis`...)
-are prefixed with the `cache.namespace` setting: `tsed:<key>` instead of `<key>`. v9 never reads the entries written by v8: expect a cold
-cache after the upgrade. The v8 entries stay in the database until they expire, and `PlatformCache.reset()` only removes the keys of the
-namespace (a v8 key already starting with `tsed:` would be removed too): flush the cache database (or delete the v8 keys) when deploying,
-especially for entries cached without expiration.
+are prefixed with the `cache.namespace` setting: `tsed:<key>` instead of `<key>`. Expect a cold cache after the upgrade: v9 doesn't read
+the v8 entries, except a v8 key that already starts with the namespace (Keyv doesn't prefix it again). Such an entry can be read by v9,
+and returns the inner `value` property when the cached object had one, or be removed by `PlatformCache.reset()`. The other v8 entries
+stay in the database until they expire, and `reset()` doesn't remove them.
+
+::: warning Before deploying
+Start v9 on a clean cache database, or delete the v8 cache keys (the keys built by Ts.ED, `<cache.prefix>:<Class>:<method>:...`),
+especially the entries cached without expiration. Check that no other data lives in a shared database before flushing it.
+:::
 
 Set `cache.namespace` to a distinct value per application sharing the same database.
 
