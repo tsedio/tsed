@@ -109,9 +109,9 @@ describe("RedisKeyvAdapter", () => {
       await adapter.set("a:2", "2");
       await adapter.set("b:1", "3");
 
-      expect(await adapter.keys()).toEqual(["a:1", "a:2", "b:1"]);
-      expect(await adapter.keys("a:*")).toEqual(["a:1", "a:2"]);
-      expect(client.scanIterator).toHaveBeenCalledWith({MATCH: "a:*", COUNT: 100});
+      expect(await adapter.scanKeys()).toEqual(["a:1", "a:2", "b:1"]);
+      expect(await adapter.scanKeys("a:*")).toEqual(["a:1", "a:2"]);
+      expect(client.scanIterator).toHaveBeenCalledWith({MATCH: "a:*", COUNT: 1000});
     });
 
     it("should flush the database on clear without namespace", async () => {
@@ -130,7 +130,7 @@ describe("RedisKeyvAdapter", () => {
       await keyv.set("k", "v");
 
       expect(client.db.has("app:k")).toBe(true);
-      expect(await adapter.keys()).toEqual(["k"]);
+      expect(await adapter.scanKeys()).toEqual(["k"]);
 
       await keyv.clear();
 
@@ -145,8 +145,8 @@ describe("RedisKeyvAdapter", () => {
 
       await keyv.set("k", "v");
 
-      expect(await adapter.keys()).toEqual(["k"]);
-      expect(client.scanIterator).toHaveBeenCalledWith({MATCH: "app\\*:*", COUNT: 100});
+      expect(await adapter.scanKeys()).toEqual(["k"]);
+      expect(client.scanIterator).toHaveBeenCalledWith({MATCH: "app\\*:*", COUNT: 1000});
 
       await keyv.clear();
 
@@ -165,7 +165,7 @@ describe("RedisKeyvAdapter", () => {
       expect(await cache.mget(["key", "k1", "k2"])).toEqual([{a: 1}, 1, undefined]);
       expect(client.db.get("keyv:key")?.px).toEqual(10000);
       expect(await cache.ttl("key")).toBeGreaterThan(Date.now());
-      expect(await adapter.keys()).toEqual(["key", "k1"]);
+      expect(await adapter.scanKeys()).toEqual(["key", "k1"]);
 
       await cache.del("key");
 
@@ -187,7 +187,7 @@ describe("RedisKeyvAdapter", () => {
         {key: "bb", value: "2"}
       ]);
 
-      expect(await adapter.keys()).toEqual(["bb", "a"]);
+      expect(await adapter.scanKeys()).toEqual(["bb", "a"]);
       expect(await adapter.getMany(["a", "bb"])).toEqual(["1", "2"]);
       expect(cluster.mGet).not.toHaveBeenCalled();
       expect(await adapter.deleteMany(["a"])).toBe(true);

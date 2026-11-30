@@ -1,4 +1,6 @@
 import {createCache} from "cache-manager";
+import {DITest} from "@tsed/di";
+import {PlatformCache} from "@tsed/platform-cache";
 import {Keyv, type KeyvStoreAdapter} from "keyv";
 import IORedisMock from "ioredis-mock";
 import type {Redis as IORedis} from "ioredis";
@@ -61,8 +63,8 @@ describe("IORedisKeyvAdapter", () => {
       await adapter.set("a:2", "2");
       await adapter.set("b:1", "3");
 
-      expect((await adapter.keys()).sort()).toEqual(["a:1", "a:2", "b:1"]);
-      expect((await adapter.keys("a:*")).sort()).toEqual(["a:1", "a:2"]);
+      expect((await adapter.scanKeys()).sort()).toEqual(["a:1", "a:2", "b:1"]);
+      expect((await adapter.scanKeys("a:*")).sort()).toEqual(["a:1", "a:2"]);
     });
 
     it("should flush the database on clear without namespace", async () => {
@@ -80,7 +82,7 @@ describe("IORedisKeyvAdapter", () => {
       await keyv.set("k", "v");
 
       expect(await client.exists("app:k")).toEqual(1);
-      expect(await adapter.keys()).toEqual(["k"]);
+      expect(await adapter.scanKeys()).toEqual(["k"]);
 
       await keyv.clear();
 
@@ -93,7 +95,7 @@ describe("IORedisKeyvAdapter", () => {
 
       adapter.namespace = "app*";
 
-      await adapter.keys("a:*");
+      await adapter.scanKeys("a:*");
       await adapter.clear();
 
       expect(scanStream.mock.calls.map(([options]) => options?.match)).toEqual(["app\\*:a:*", "app\\*:*"]);
@@ -111,7 +113,7 @@ describe("IORedisKeyvAdapter", () => {
       expect(await cache.mget(["key", "k1", "k2"])).toEqual([{a: 1}, 1, undefined]);
       expect(await client.pttl("keyv:key")).toBeGreaterThan(9000);
       expect(await cache.ttl("key")).toBeGreaterThan(Date.now());
-      expect((await adapter.keys()).sort()).toEqual(["k1", "key"]);
+      expect((await adapter.scanKeys()).sort()).toEqual(["k1", "key"]);
 
       await cache.del("key");
 
@@ -134,7 +136,7 @@ describe("IORedisKeyvAdapter", () => {
 
       await keyv.set("k", "v");
 
-      expect(await adapter.keys()).toEqual(["k"]);
+      expect(await adapter.scanKeys()).toEqual(["k"]);
 
       await keyv.clear();
 
@@ -165,7 +167,7 @@ describe("IORedisKeyvAdapter", () => {
         {key: "bb", value: "2"}
       ]);
 
-      expect((await adapter.keys()).sort()).toEqual(["a", "bb"]);
+      expect((await adapter.scanKeys()).sort()).toEqual(["a", "bb"]);
       expect(cluster.nodes).toHaveBeenCalledWith("master");
       expect(await adapter.getMany(["a", "bb"])).toEqual(["1", "2"]);
       expect(cluster.mget).not.toHaveBeenCalled();
@@ -176,6 +178,36 @@ describe("IORedisKeyvAdapter", () => {
 
       expect(await masters[0].dbsize()).toEqual(0);
       expect(await masters[1].dbsize()).toEqual(0);
+    });
+  });
+
+  describe("with PlatformCache", () => {
+    let client: IORedis;
+
+    beforeEach(async () => {
+      client = new Redis();
+      await client.flushall();
+      await client.set("other", "value");
+
+      await DITest.create({cache: {store: new IORedisKeyvAdapter(client), ttl: 10}});
+    });
+    afterEach(() => DITest.reset());
+
+    it("should set, list and reset the keys of the namespace and keep the other keys", async () => {
+      const cache = await DITest.invoke<PlatformCache>(PlatformCache);
+
+      await cache.set("prefix:key", {a: 1});
+
+      expect(await client.exists("tsed:prefix:key")).toEqual(1);
+      expect(await client.pttl("tsed:prefix:key")).toBeGreaterThan(9000);
+      expect(await cache.get("prefix:key")).toEqual({a: 1});
+      expect(await cache.keys()).toEqual(["prefix:key"]);
+      expect(await cache.keys("prefix:*")).toEqual(["prefix:key"]);
+
+      await cache.reset();
+
+      expect(await cache.get("prefix:key")).toBeUndefined();
+      expect(await client.keys("*")).toEqual(["other"]);
     });
   });
 });

@@ -57,7 +57,7 @@ Removed: `caches` (v5 `multiCaching`, replaced by `stores`), store factories (`s
 - `cache`: v7 `Cache` (`CacheManager` stays as a type alias of it).
 - `ttl(key)`: `(expires - Date.now()) / 1000` (clamped at 0) or `undefined` when the key is missing or has no TTL.
 - `set(key, value, {ttl})`, `get`, `del`, `wrap`: forwarded to v7. `reset()` → `cache.clear()`.
-- `keys(pattern?)`, on the primary store (`cache.stores[0]`): if its adapter exposes `keys(pattern)` (Ts.ED Redis adapters), use it; else if the Keyv instance has an `iterator`, collect the keys and filter them with `micromatch` when a pattern is given; else return `[]`. `deleteKeys`, `getMatchingKeys`, `deleteMatchingKeys` keep their current signatures on top of it.
+- `keys(pattern?)`, on the primary store (`cache.stores[0]`): if its adapter exposes `scanKeys(pattern)` (Ts.ED Redis adapters; not `keys`, which a `Map` store also has), use it; else if the Keyv instance has an `iterator`, collect the keys and filter them with `micromatch` when a pattern is given; else return `[]`. `deleteKeys`, `getMatchingKeys`, `deleteMatchingKeys` keep their current signatures on top of it.
 
 ### 2b. TTL unit: seconds in the whole Ts.ED API
 

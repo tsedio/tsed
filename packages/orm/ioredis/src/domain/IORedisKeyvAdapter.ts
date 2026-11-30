@@ -6,6 +6,8 @@ import type {Cluster, Redis} from "ioredis";
  */
 const escapeGlob = (value: string) => value.replace(/[\\*?[\]]/g, "\\$&");
 
+const SCAN_COUNT = 1000;
+
 /**
  * Keyv store adapter backed by an ioredis connection (`Redis` or `Cluster`).
  *
@@ -18,7 +20,7 @@ const escapeGlob = (value: string) => value.replace(/[\\*?[\]]/g, "\\$&");
 export class IORedisKeyvAdapter extends EventEmitter {
   readonly opts: {dialect: "redis"} = {dialect: "redis"};
   /**
-   * Set by Keyv. When defined, `keys()` and `clear()` are scoped to `<namespace>:*`.
+   * Set by Keyv. When defined, `scanKeys()` and `clear()` are scoped to `<namespace>:*`.
    */
   namespace?: string;
 
@@ -75,7 +77,7 @@ export class IORedisKeyvAdapter extends EventEmitter {
 
     const counts = this.isCluster ? await Promise.all(keys.map((key) => this.client.del(key))) : [await this.client.del(keys)];
 
-    return counts.reduce((total, count) => total + count, 0) > 0;
+    return counts.some((count) => count > 0);
   }
 
   /**
@@ -94,7 +96,7 @@ export class IORedisKeyvAdapter extends EventEmitter {
    * Lists the keys matching the glob `pattern` with `SCAN` (on every master node for a cluster).
    * The namespace is matched literally and keys are returned without it.
    */
-  async keys(pattern: string = "*"): Promise<string[]> {
+  async scanKeys(pattern: string = "*"): Promise<string[]> {
     const prefix = this.namespace ? `${this.namespace}:` : "";
     const keys = await this.scan(escapeGlob(prefix) + pattern);
 
@@ -107,16 +109,16 @@ export class IORedisKeyvAdapter extends EventEmitter {
    */
   private async scan(pattern: string): Promise<string[]> {
     const keys = new Set<string>();
-
     const keyPrefix = this.client.options?.keyPrefix || "";
 
-    for (const node of this.nodes()) {
-      for await (const batch of node.scanStream({match: escapeGlob(keyPrefix) + pattern, count: 100})) {
-        for (const key of batch as string[]) {
-          keys.add(keyPrefix && key.startsWith(keyPrefix) ? key.slice(keyPrefix.length) : key);
+    // master nodes own distinct slots: scan them in parallel
+    await Promise.all(
+      this.nodes().map(async (node) => {
+        for await (const batch of node.scanStream({match: escapeGlob(keyPrefix) + pattern, count: SCAN_COUNT})) {
+          (batch as string[]).forEach((key) => keys.add(key.slice(keyPrefix.length)));
         }
-      }
-    }
+      })
+    );
 
     return [...keys];
   }

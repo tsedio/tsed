@@ -339,10 +339,10 @@ describe("PlatformCache", () => {
 
     it("should use the keys() method of the adapter", async () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
-      (adapter as any).keys = vi.fn().mockResolvedValue(["a:1"]);
+      (adapter as any).scanKeys = vi.fn().mockResolvedValue(["a:1"]);
 
       expect(await cacheManager.keys("a:*")).toEqual(["a:1"]);
-      expect((adapter as any).keys).toHaveBeenCalledWith("a:*");
+      expect((adapter as any).scanKeys).toHaveBeenCalledWith("a:*");
     });
 
     it("should return an empty list when the adapter can't list its keys", async () => {
@@ -359,14 +359,10 @@ describe("PlatformCache", () => {
     // mimics the namespace scoping of RedisKeyvAdapter / IORedisKeyvAdapter
     function createNamespacedAdapter() {
       const base = createAdapter() as any;
-      const scope = () => `${base.namespace}:`;
+      const ownKeys = (): string[] => [...base.map.keys()].filter((key: string) => key.startsWith(`${base.namespace}:`));
 
-      base.keys = vi.fn(async () =>
-        [...base.map.keys()].filter((key: string) => key.startsWith(scope())).map((key: string) => key.slice(scope().length))
-      );
-      base.clear = vi.fn(async () => {
-        [...base.map.keys()].filter((key: string) => key.startsWith(scope())).forEach((key: string) => base.map.delete(key));
-      });
+      base.scanKeys = vi.fn(async () => ownKeys().map((key) => key.slice(base.namespace.length + 1)));
+      base.clear = vi.fn(async () => ownKeys().forEach((key) => base.map.delete(key)));
 
       return base as ReturnType<typeof createAdapter> & {namespace?: string};
     }

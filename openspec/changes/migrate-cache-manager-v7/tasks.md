@@ -3,7 +3,7 @@
 - [x] 1.1 Bump `cache-manager` to `^7.2.9`, add `keyv@^5.6.0` to `dependencies`, update the lockfile.
 - [x] 1.2 Replace the v5 types of `interfaces.ts` with Ts.ED settings types (`PlatformCacheStore`, `store`, `stores`, `max`, numeric settings); drop `caches`, store factories and the index signature.
 - [x] 1.3 Add `LruMap` (memory store bounded by `max`) with unit tests.
-- [x] 1.4 Migrate `PlatformCache`: `createCache({stores})` with normalized Keyv stores, `ttl()` in remaining ms, `reset()` → `clear()`, `keys()` (adapter `keys()`, Keyv iterator + micromatch, else `[]`), `set()` options type.
+- [x] 1.4 Migrate `PlatformCache`: `createCache({stores})` with normalized Keyv stores, `ttl()` in remaining ms, `reset()` → `clear()`, `keys()` (adapter `scanKeys()`, Keyv iterator + micromatch, else `[]`), `set()` options type.
 - [x] 1.5 Check `PlatformCacheRefreshService` / `PlatformCacheInterceptor` against the ms TTL and update their specs.
 - [x] 1.6 Update `PlatformCache.spec.ts` to cover the scenarios of `specs/platform-cache`.
 

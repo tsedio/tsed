@@ -65,6 +65,12 @@ function resolveNamespace(namespace: string | undefined) {
   return namespace;
 }
 
+async function filterKeys(keys: string[], pattern: string) {
+  const {default: micromatch} = await import("micromatch");
+
+  return micromatch(keys, pattern);
+}
+
 const storage: AsyncLocalStorage<{forceRefresh: boolean}> = new AsyncLocalStorage();
 
 /**
@@ -235,7 +241,7 @@ export class PlatformCache {
   /**
    * Lists the keys of the primary store (first store), filtered by the glob `pattern` when given.
    *
-   * Uses the `keys(pattern)` method of the store adapter when it has one (`RedisKeyvAdapter`, `IORedisKeyvAdapter`),
+   * Uses the `scanKeys(pattern)` method of the store adapter when it has one (`RedisKeyvAdapter`, `IORedisKeyvAdapter`),
    * otherwise the Keyv iterator (memory store, `@keyv/redis`...). Returns an empty list when the store can't list its keys.
    */
   async keys(pattern?: string): Promise<string[]> {
@@ -245,11 +251,10 @@ export class PlatformCache {
       return [];
     }
 
-    const adapter = keyv.store as {keys?: (pattern?: string) => Promise<string[]>};
+    const adapter = keyv.store as {scanKeys?: (pattern?: string) => Promise<string[]>};
 
-    // a Map store (memory) has its own keys() method returning an iterator: use the Keyv iterator instead
-    if (!(adapter instanceof Map) && isFunction(adapter?.keys)) {
-      return adapter.keys(pattern);
+    if (isFunction(adapter?.scanKeys)) {
+      return adapter.scanKeys(pattern);
     }
 
     if (!isFunction(keyv.iterator)) {
@@ -262,13 +267,7 @@ export class PlatformCache {
       keys.push(key as string);
     }
 
-    if (!pattern) {
-      return keys;
-    }
-
-    const {default: micromatch} = await import("micromatch");
-
-    return micromatch(keys, pattern);
+    return pattern ? filterKeys(keys, pattern) : keys;
   }
 
   async deleteKeys(patterns: string): Promise<string[]> {
@@ -284,9 +283,7 @@ export class PlatformCache {
    * @param patterns
    */
   async getMatchingKeys(patterns: string): Promise<string[]> {
-    const [keys, {default: micromatch}] = await Promise.all([this.keys(), import("micromatch")]);
-
-    return micromatch(keys, patterns);
+    return filterKeys(await this.keys(), patterns);
   }
 
   async deleteMatchingKeys(patterns: string): Promise<string[]> {
@@ -329,7 +326,7 @@ export class PlatformCache {
       return new Keyv({store: new LruMap(max), serialize: undefined, deserialize: undefined});
     }
 
-    // keys are prefixed with the namespace (`tsed:<key>`), which also scopes keys() and clear() of the adapter
+    // keys are stored as `<namespace>:<key>`: the namespace also scopes scanKeys() and clear() of the adapter
     return new Keyv({store, namespace});
   }
 }

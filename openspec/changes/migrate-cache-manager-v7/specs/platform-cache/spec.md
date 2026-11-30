@@ -93,7 +93,7 @@ Every TTL of the Ts.ED cache API SHALL be expressed in seconds: the `cache.ttl` 
 
 #### Scenario: Store without key listing
 
-- **WHEN** the primary store adapter has neither `keys()` nor a Keyv iterator
+- **WHEN** the primary store adapter has neither `scanKeys()` nor a Keyv iterator
 - **THEN** `PlatformCache.keys()` returns an empty list
 
 #### Scenario: Reset

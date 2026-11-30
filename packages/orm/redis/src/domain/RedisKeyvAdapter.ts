@@ -1,6 +1,8 @@
 import {EventEmitter} from "node:events";
 import type {RedisClientType, RedisClusterType} from "redis";
 
+const SCAN_COUNT = 1000;
+
 export type RedisKeyvAdapterClient = RedisClientType | RedisClusterType<any, any>;
 
 /**
@@ -20,7 +22,7 @@ const escapeGlob = (value: string) => value.replace(/[\\*?[\]]/g, "\\$&");
 export class RedisKeyvAdapter extends EventEmitter {
   readonly opts: {dialect: "redis"} = {dialect: "redis"};
   /**
-   * Set by Keyv. When defined, `keys()` and `clear()` are scoped to `<namespace>:*`.
+   * Set by Keyv. When defined, `scanKeys()` and `clear()` are scoped to `<namespace>:*`.
    */
   namespace?: string;
 
@@ -79,7 +81,7 @@ export class RedisKeyvAdapter extends EventEmitter {
 
     const counts = this.isCluster ? await Promise.all(keys.map((key) => this.client.del(key))) : [await this.client.del(keys)];
 
-    return counts.reduce<number>((total, count) => total + Number(count), 0) > 0;
+    return counts.some((count) => Number(count) > 0);
   }
 
   /**
@@ -98,7 +100,7 @@ export class RedisKeyvAdapter extends EventEmitter {
    * Lists the keys matching the glob `pattern` with `SCAN` (on every master node for a cluster).
    * The namespace is matched literally and keys are returned without it.
    */
-  async keys(pattern: string = "*"): Promise<string[]> {
+  async scanKeys(pattern: string = "*"): Promise<string[]> {
     const prefix = this.namespace ? `${this.namespace}:` : "";
     const keys = await this.scan(escapeGlob(prefix) + pattern);
 
@@ -108,14 +110,14 @@ export class RedisKeyvAdapter extends EventEmitter {
   private async scan(pattern: string): Promise<string[]> {
     const keys = new Set<string>();
 
-    for (const node of await this.nodes()) {
-      for await (const batch of node.scanIterator({MATCH: pattern, COUNT: 100})) {
-        // node-redis v5+ yields batches of keys, v4 yields one key at a time
-        for (const key of ([] as string[]).concat(batch as any)) {
-          keys.add(key);
+    // master nodes own distinct slots: scan them in parallel
+    await Promise.all(
+      (await this.nodes()).map(async (node) => {
+        for await (const batch of node.scanIterator({MATCH: pattern, COUNT: SCAN_COUNT})) {
+          batch.forEach((key) => keys.add(key));
         }
-      }
-    }
+      })
+    );
 
     return [...keys];
   }

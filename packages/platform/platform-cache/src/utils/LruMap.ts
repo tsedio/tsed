@@ -1,6 +1,6 @@
 /**
  * `Map` bounded to `max` entries: once full, setting a new key evicts the least recently used entry.
- * Used as the `"memory"` store of `@tsed/platform-cache` when the `max` setting is given.
+ * Used as the `"memory"` store of `@tsed/platform-cache` (`max` setting, 500 by default).
  * Being a `Map`, Keyv can iterate on it (`PlatformCache.keys()`).
  */
 export class LruMap<K = string, V = unknown> extends Map<K, V> {
@@ -9,15 +9,15 @@ export class LruMap<K = string, V = unknown> extends Map<K, V> {
   }
 
   get(key: K): V | undefined {
-    if (!super.has(key)) {
+    const value = super.get(key);
+
+    if (value === undefined && !super.has(key)) {
       return undefined;
     }
 
-    const value = super.get(key) as V;
-
     // move the key to the most recently used position
     super.delete(key);
-    super.set(key, value);
+    super.set(key, value as V);
 
     return value;
   }

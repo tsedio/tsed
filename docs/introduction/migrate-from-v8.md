@@ -81,14 +81,14 @@ Extra settings are no longer forwarded to the store: configure the adapter itsel
 
 ### PlatformCache API
 
-| v8                                                            | v9                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `PlatformCache.cache`: cache-manager v5 `Cache \| MultiCache` | cache-manager v7 `Cache` (`stores: Keyv[]`, no `store` property)         |
-| `$onCreateCacheManager(cache)` receives the v5 cache          | receives the v7 cache                                                    |
-| `set(key, value, options?: CachingConfig)`                    | `set(key, value, options?: {ttl?: number \| null})` (seconds)            |
-| `ttl(key)` from `cache.store.ttl()`                           | remaining seconds, for every store                                       |
-| `keys(...args)` from `cache.store.keys()`                     | `keys(pattern?)`: adapter `keys()` or Keyv iterator, filtered by pattern |
-| `reset()` → `cache.reset()`                                   | `reset()` → `cache.clear()` (every store)                                |
+| v8                                                            | v9                                                                           |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `PlatformCache.cache`: cache-manager v5 `Cache \| MultiCache` | cache-manager v7 `Cache` (`stores: Keyv[]`, no `store` property)             |
+| `$onCreateCacheManager(cache)` receives the v5 cache          | receives the v7 cache                                                        |
+| `set(key, value, options?: CachingConfig)`                    | `set(key, value, options?: {ttl?: number \| null})` (seconds)                |
+| `ttl(key)` from `cache.store.ttl()`                           | remaining seconds, for every store                                           |
+| `keys(...args)` from `cache.store.keys()`                     | `keys(pattern?)`: adapter `scanKeys()` or Keyv iterator, filtered by pattern |
+| `reset()` → `cache.reset()`                                   | `reset()` → `cache.clear()` (every store)                                    |
 
 With the memory store, `keys(pattern)` now applies the pattern (v8 returned every key).
 
