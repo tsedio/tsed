@@ -3,7 +3,7 @@
 ## 1. Baseline
 
 - [x] 1.1 Rebase on the head of `perf/sync-handler-fast-path` (or on `production` once tsedio/tsed#3536 is merged), and verify that the `platform-params`, `ajv` and `json-mapper` suites pass before any change.
-- [x] 1.2 Record a baseline A/B (`tools/benchmarks`, Fastify then Express and Koa one at a time, `hello,users`, light settings from `.agents/lessons.md`) and a CPU profile of `/users/:id`. Verify that the numbers are written to `design.md` > Context.
+- [ ] 1.2 Record a baseline A/B (`tools/benchmarks`, Fastify then Express and Koa one at a time, `hello,users`, light settings from `.agents/lessons.md`) and a CPU profile of `/users/:id`. Verify that the numbers are written to `design.md` > Context.
 
 ## 2. Parameter resolution (`platform-params`)
 
@@ -38,34 +38,22 @@
 ## 7. Measurement
 
 - [x] 7.1 Measure each of groups 2 to 5 on its own with the A/B loop on Fastify `/users/:id`, keep the steps whose gain is outside the noise (see `.agents/lessons.md` for the shared-utility exception), and verify by writing the numbers per step in `design.md`.
-- [x] 7.2 Run the final A/B on Express, Koa and Fastify (`hello,users`) and a profile of `/users/:id`. Verify by writing the req/s table in `tasks.md` and in the PR description.
+- [ ] 7.2 Run the final A/B on Express, Koa and Fastify (`hello,users`) and a profile of `/users/:id`. Verify by writing the req/s table in `tasks.md` and in the PR description.
 
 ### Results of 7.2
 
-A/B of this branch (`local`) against the head of tsedio/tsed#3536 (`c2ed29e05b`, `local-base`), one platform at a time, `--rounds 5 --startups 1 --no-raw`, macOS (no CPU pinning, gaps under ~3% are not reliable). Δ is the geometric mean of the per-round ratios, with its 95% interval.
+Instructions retired and promises created per request, against the head of tsedio/tsed#3536 (method in design, Measurements; median of 5, promises counted with `v8.promiseHooks` over 1,000 requests):
 
-| Platform | Route            | Base req/s | Branch req/s | Δ req/s                                | Δ CPU/req                            |
-| -------- | ---------------- | ---------: | -----------: | -------------------------------------- | ------------------------------------ |
-| Express  | `GET /hello`     |     31,106 |       31,530 | +12.9% [-12.7; +46.1], not significant | +6.5% [-8.0; +23.2], not significant |
-| Express  | `GET /users/:id` |     17,854 |       22,782 | **+39.2%** [+1.7; +90.4]               | **+32.4%** [+10.6; +58.5]            |
-| Koa      | `GET /hello`     |     46,448 |       45,789 | -6.1% [-15.8; +4.7], not significant   | -2.7% [-9.4; +4.6], not significant  |
-| Koa      | `GET /users/:id` |     24,267 |       30,914 | **+30.8%** [+21.3; +41.1]              | **+28.6%** [+22.2; +35.3]            |
-| Fastify  | `GET /hello`     |     50,646 |       52,694 | +1.2% [-8.8; +12.3], not significant   | -0.3% [-9.3; +9.5], not significant  |
-| Fastify  | `GET /users/:id` |     28,619 |       38,819 | **+28.2%** [+17.4; +40.0]              | **+29.5%** [+21.1; +38.4]            |
+| Platform | Route        | Instructions, base | Branch |                                   Δ | Promises, base → branch |
+| -------- | ------------ | -----------------: | -----: | ----------------------------------: | ----------------------- |
+| Express  | `/hello`     |             310.7k | 312.2k |                               +0.5% | 6 → 6                   |
+| Express  | `/users/:id` |             450.3k | 377.3k |                          **-16.2%** | 66 → 6                  |
+| Koa      | `/hello`     |             281.4k | 280.0k |                               -0.5% | 18 → 18                 |
+| Koa      | `/users/:id` |             419.7k | 348.6k |                          **-16.9%** | 78 → 18                 |
+| Fastify  | `/hello`     |             248.4k | 249.2k |                               +0.3% | 7 → 7                   |
+| Fastify  | `/users/:id` |             364.7k | 292.5k | **-19.8%** (-22.4% on 7 other runs) | 68 → 7                  |
 
-`/hello` has no parameter, so it does not go through the changed code: its gaps stay inside the noise, as expected. The Express interval on `/users/:id` is wide (one noisy round), but its CPU per request agrees with Koa and Fastify.
-
-CPU profile of Fastify `/users/:id` (`--cpu-prof`, 10 s under `autocannon -c 50` after a 3 s warmup, same app for both targets):
-
-|                                                                     |   Base |    Branch |
-| ------------------------------------------------------------------- | -----: | --------: |
-| Requests in the profiled window                                     |   294k |      397k |
-| Busy CPU per request (profiler on)                                  | ~43 µs |    ~30 µs |
-| Share of `@tsed/*` code in busy CPU                                 |   ~41% |      ~23% |
-| `isTypeMapperOutdated` + `syncTypeMappers` + `hasTypeMapperChanged` |  11.4% |      1.8% |
-| `getArg` (platform-params)                                          |   2.8% | no sample |
-
-What is left in `@tsed/*` is mostly the response side: `JsonSerializer.mapOptions()` (2.0%) and the compiled mapper code, which are out of scope here (see design, Non-Goals).
+The req/s of the first A/B (+28% to +39%) are withdrawn: the machine was loaded (the base was 30 to 45% below its usual req/s) and the raw results are lost. Still to do: req/s on a quiet or pinned machine, a profile with a correct per-request cost, and the table in the PR description.
 
 ## Workflow follow-up
 

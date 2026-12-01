@@ -98,9 +98,19 @@ Task 7.1, A/B on Fastify `/users/:id`, each step cumulated on the previous ones,
 | + json-mapper registry version and store options cache (group 4) | +19.4%                          |
 | + compiled value reader of `ParseExpressionPipe` (group 5)       | **+24.4%** (about 50,100 req/s) |
 
-Group 2 alone is inside the noise but is kept: groups 3 to 5 only pay off once no promise is left between pipes, and the remaining steps would otherwise wait on a microtask per parameter.
+These req/s come from a loaded machine and are kept as history only. The steps were measured again with a counter that depends less on the load: instructions retired by the server process (`/usr/bin/time -l`, difference between 100k and 20k requests, 50 connections, Node 24.18.0, shuffled runs, median of 7). An A/A control stays within ±0.4%.
 
-The final A/B and profile of task 7.2 are in `tasks.md`: +28% to +39% req/s on `/users/:id` for Express, Koa and Fastify, `/hello` unchanged.
+Fastify `GET /users/:id`, 363.5k instructions per request on the base:
+
+| Group                       | Alone               | Everything but this group |
+| --------------------------- | ------------------- | ------------------------- |
+| 2. same tick                | -9.5% (median of 5) | -12.3%                    |
+| 3. AJV and `ValidationPipe` | -6.1%               | -17.1%                    |
+| 4. json-mapper              | -9.0%               | -12.7%                    |
+| 5. value reader             | -4.3%               | -21.3%                    |
+| 2 to 5                      | -22.9%              |                           |
+
+Each group has a gain of its own, including group 2. Groups 3 to 5 do not need group 2 to pay off. Group 5 is the smallest: it adds 1.6 points on top of the others. Some runs land on a second mode about 5% higher, on the same code (probably a JIT decision, not investigated).
 
 ## Migration Plan
 
