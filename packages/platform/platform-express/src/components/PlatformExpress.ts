@@ -1,5 +1,5 @@
 import "@tsed/platform-multer/express";
-import {chain, Env, isArray, isFunction, isPromise, Type} from "@tsed/core";
+import {chain, Env, isArray, isFunction, Type} from "@tsed/core";
 import {IncomingMessage, ServerResponse} from "node:http";
 import {OptionsJson, OptionsText, OptionsUrlencoded} from "body-parser";
 import {
@@ -22,6 +22,7 @@ import {PlatformExpressHandler} from "../services/PlatformExpressHandler.js";
 import {PlatformExpressResponse} from "../services/PlatformExpressResponse.js";
 import {PlatformExpressStaticsOptions} from "../interfaces/PlatformExpressStaticsOptions.js";
 import {convertPath} from "../utils/convertPath.js";
+import {runHandler} from "../utils/runHandler.js";
 import {fileURLToPath} from "node:url";
 import {readFileSync} from "node:fs";
 import {staticsMiddleware} from "../middlewares/staticsMiddleware.js";
@@ -31,47 +32,6 @@ declare module "express" {
     id: string;
     $ctx: PlatformContext;
   }
-}
-
-function callNext(next: any, metadata: PlatformHandlerMetadata, $ctx: PlatformContext) {
-  if (metadata.type !== PlatformHandlerType.RESPONSE_FN) {
-    return next && $ctx.error && !$ctx.isDone() ? next($ctx.error) : next();
-  }
-}
-
-/**
- * Call a Ts.ED handler, then Express next(): in the same tick when the handler is synchronous, once its promise
- * settles otherwise. `$ctx.error` is the error of the handler, or undefined when it succeeds.
- */
-function runHandler(handler: Function, metadata: PlatformHandlerMetadata, $ctx: PlatformContext, next: any) {
-  let result: unknown;
-
-  try {
-    result = handler($ctx);
-  } catch (er) {
-    $ctx.error = er;
-
-    return callNext(next, metadata, $ctx);
-  }
-
-  if (isPromise(result)) {
-    return result.then(
-      () => {
-        $ctx.error = undefined;
-
-        return callNext(next, metadata, $ctx);
-      },
-      (er) => {
-        $ctx.error = er;
-
-        return callNext(next, metadata, $ctx);
-      }
-    );
-  }
-
-  $ctx.error = undefined;
-
-  return callNext(next, metadata, $ctx);
 }
 
 declare global {
