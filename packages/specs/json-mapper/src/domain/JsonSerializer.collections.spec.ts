@@ -2,7 +2,7 @@ import "../components/DateMapper.js";
 import "../components/PrimitiveMapper.js";
 import "../components/SymbolMapper.js";
 
-import {CollectionOf, Name, Property} from "@tsed/schema";
+import {CollectionOf, Enum, Name, Property} from "@tsed/schema";
 
 import {JsonSerializer} from "./JsonSerializer.js";
 
@@ -39,6 +39,24 @@ class Order {
 
   @Property()
   meta: any;
+}
+
+enum Country {
+  BE = "BE",
+  FR = "FR"
+}
+
+enum Level {
+  Low = 1,
+  High = 2
+}
+
+class Availability {
+  @Enum(Country)
+  countries: Country[];
+
+  @Enum(Level)
+  levels: Level[];
 }
 
 function line(label: string) {
@@ -107,6 +125,38 @@ describe("JsonSerializer collections and plain objects", () => {
           {label: "plain", tags: ["x"]}
         ]);
       }
+    });
+  });
+
+  describe("Array of enum values", () => {
+    it("should return a copy of an array of enum values", () => {
+      const countries = [Country.BE, Country.FR];
+      const levels = [Level.Low, Level.High];
+
+      const result = serializer.map(Object.assign(new Availability(), {countries, levels}));
+
+      expect(result).toEqual({countries: ["BE", "FR"], levels: [1, 2]});
+      expect(result.countries).not.toBe(countries);
+      expect(result.levels).not.toBe(levels);
+    });
+
+    it("should map every item when the array holds a value that is not a string, number or boolean", () => {
+      const result = serializer.map(Object.assign(new Availability(), {countries: [Country.BE, at, null]}));
+
+      expect(result).toEqual({countries: ["BE", at.toISOString(), null]});
+    });
+
+    it("should keep the holes of a sparse array of enum values", () => {
+      const result = serializer.map(Object.assign(new Availability(), {countries: [Country.BE, , Country.FR]}));
+
+      expect(result.countries).toHaveLength(3);
+      expect(1 in result.countries).toBe(false);
+    });
+
+    it("should map a single enum value given to an array property as a one-item array", () => {
+      const result = serializer.map(Object.assign(new Availability(), {countries: Country.BE}));
+
+      expect(result).toEqual({countries: ["BE"]});
     });
   });
 
