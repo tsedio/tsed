@@ -57,6 +57,25 @@ function varKey(k: string) {
 }
 
 /**
+ * True when the input is an array holding only strings, numbers and booleans, without holes.
+ */
+function isPrimitiveArray(input: any) {
+  if (!Array.isArray(input)) {
+    return false;
+  }
+
+  for (let i = 0; i < input.length; i++) {
+    const type = typeof input[i];
+
+    if (type !== "string" && type !== "number" && type !== "boolean") {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
  * A registered type mapper, with the methods its function was built from.
  */
 type SerializerTypeMapperEntry = TypeMapperEntry & {serialize: any; conversion: any};
@@ -115,14 +134,17 @@ function hasTypeMapperChanged(entry: SerializerTypeMapperEntry, mapper: JsonMapp
  * registered type mappers (e.g., components in `src/components`).
  */
 export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
+  private readonly objectMapper = this.mapObject.bind(this);
+
   constructor() {
     super();
 
-    this.addTypeMapper(Object, this.mapObject.bind(this));
+    this.addTypeMapper(Object, this.objectMapper);
     this.addTypeMapper(Array, this.mapArray.bind(this));
     this.addTypeMapper(Map, this.mapMap.bind(this));
     this.addTypeMapper(Set, this.mapSet.bind(this));
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
+    this.addGlobal("isPrimitiveArray", isPrimitiveArray);
     this.addTypeMapper("ObjectId", (value: any) => String(value));
   }
 
@@ -268,8 +290,21 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
         nestedMapper = isGeneric ? {id: ""} : this.compile(type, groups);
       }
 
-      return (writer: Writer) =>
+      const callMapper = (writer: Writer) =>
         writer.callMapper(nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
+
+      if (propertyStore.collectionType === Array && !isGeneric && !hasDiscriminator && nestedMapper.fn === this.objectMapper) {
+        // the Object mapper returns strings, numbers and booleans as is (e.g. the items of an @Enum() array):
+        // copy the array instead of calling it once per item
+        return (writer: Writer) => {
+          const copy = writer.if(`isPrimitiveArray(${varKey(key)})`);
+
+          copy.set(varKey(key), `${varKey(key)}.slice()`);
+          callMapper(copy.else());
+        };
+      }
+
+      return callMapper;
     }
 
     if (isGeneric) {
