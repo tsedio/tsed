@@ -275,6 +275,18 @@ describe("mergeSpec", () => {
       });
     });
   });
+  describe("anyOf", () => {
+    it("should keep items of the same type apart", () => {
+      const schema = () => ({
+        anyOf: [{type: "null"}, {type: "string", format: "email"}, {type: "string", enum: [""]}]
+      });
+
+      expect(mergeSpec({components: {schemas: {Sender: schema()}}}, {components: {schemas: {Sender: schema()}}})).toEqual({
+        components: {schemas: {Sender: schema()}}
+      });
+    });
+  });
+
   describe("oneOf", () => {
     it("should merge spec", () => {
       const spec1: OpenSpec3 = {
