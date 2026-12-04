@@ -5,7 +5,7 @@ import {deepMerge, type DeepMergeReducerCB, mergeReducerBuilder} from "@tsed/cor
  * @ignore
  */
 const isSameScheme = (current: any, value: any) => {
-  if (current.type && current.type && current.type === value.type && value.type === "array") {
+  if (current.type === "array" && value.type === "array") {
     return JSON.stringify(current.items) === JSON.stringify(value.items);
   }
 
@@ -19,7 +19,8 @@ const isSameScheme = (current: any, value: any) => {
  * @ignore
  */
 export const schemesReducer: DeepMergeReducerCB = (collection, value, options) => {
-  let index = collection.findIndex((item) => JSON.stringify(item) === JSON.stringify(value));
+  const serialized = JSON.stringify(value);
+  let index = collection.findIndex((item) => JSON.stringify(item) === serialized);
 
   if (index === -1) {
     const matches = collection.filter((item) => isSameScheme(item, value));
