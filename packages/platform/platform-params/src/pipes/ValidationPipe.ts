@@ -14,6 +14,32 @@ function cast(value: any, metadata: JsonParameterStore) {
   }
 }
 
+type ValidateOptions = {schema: any; type: any; collectionType: any};
+
+const VALIDATE_OPTIONS = new WeakMap<JsonParameterStore, ValidateOptions>();
+
+/**
+ * The options given to the validator depend on the parameter only: they are built on its first validation.
+ * `compile()` never invalidates its own cache, so the schema is the same object as when it was compiled on each call.
+ */
+function getValidateOptions(metadata: JsonParameterStore): ValidateOptions {
+  let options = VALIDATE_OPTIONS.get(metadata);
+
+  if (!options) {
+    options = {
+      schema: compile(metadata, {
+        customKeys: true
+      }),
+      type: metadata.isClass ? metadata.type : undefined,
+      collectionType: metadata.collectionType
+    };
+
+    VALIDATE_OPTIONS.set(metadata, options);
+  }
+
+  return options;
+}
+
 export interface ValidatorServiceMethods {
   readonly name: string;
 
@@ -81,19 +107,12 @@ export class ValidationPipe implements PipeMethods {
       return value;
     }
 
-    const schema = compile(metadata, {
-      customKeys: true
-    });
-
     // TODO retrieve the right validator from metadata
     const validator = this.validators.get("default");
 
     if (validator) {
-      return validator.validate(value, {
-        schema,
-        type: metadata.isClass ? metadata.type : undefined,
-        collectionType: metadata.collectionType
-      });
+      // a copy on each call: a validator may change the options it receives
+      return validator.validate(value, {...getValidateOptions(metadata)});
     }
 
     return value;
