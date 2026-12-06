@@ -69,12 +69,14 @@ None: internal change. Rollback is a revert.
 
 HTTP benchmark (`tools/benchmarks`), v8.50.2 from npm against this branch built locally, interleaved rounds of 5 s (warmup 2 s), 50 connections. Node v26.14.0, macOS on Apple M5, no CPU pinning: gaps under ~3% are not reliable.
 
-| Platform   | Route                     | Rounds | req/s 8.50.2 | req/s branch | Δ req/s [95% CI]          | Δ CPU/req [95% CI]        |
-| ---------- | ------------------------- | -----: | -----------: | -----------: | ------------------------- | ------------------------- |
-| Fastify    | `GET /users/:id`          |     10 |       40,973 |       47,667 | **+16.0%** [+14.4; +17.5] | **+16.0%** [+14.7; +17.4] |
-| Fastify    | `POST /orders` (20 items) |     10 |       24,926 |       25,573 | +2.1% [-0.1; +4.4] n.s.   | **+2.6%** [+1.3; +4.0]    |
-| Koa        | `GET /users/:id`          |     10 |       36,368 |       38,810 | **+7.0%** [+5.2; +8.8]    | **+7.2%** [+5.5; +8.9]    |
-| Express    | `GET /users/:id`          |     15 |       33,763 |       36,240 | **+4.6%** [+1.2; +8.1]    | **+5.4%** [+2.5; +8.4]    |
-| fulmine.js | `GET /users/:id`          |     10 |       46,198 |       48,394 | +4.7% [-0.7; +10.4] n.s.  | **+7.2%** [+3.7; +10.9]   |
+| Platform   | Route                      | Rounds | req/s 8.50.2 | req/s branch | Δ req/s [95% CI]          | Δ CPU/req [95% CI]        |
+| ---------- | -------------------------- | -----: | -----------: | -----------: | ------------------------- | ------------------------- |
+| Fastify    | `GET /users/:id`           |     10 |       41,238 |       48,758 | **+19.3%** [+14.6; +24.1] | **+18.8%** [+15.0; +22.8] |
+| Fastify    | `POST /orders` (20 items)¹ |     10 |       24,926 |       25,573 | +2.1% [-0.1; +4.4] n.s.   | **+2.6%** [+1.3; +4.0]    |
+| Koa        | `GET /users/:id`           |     10 |       36,442 |       38,864 | **+6.8%** [+5.9; +7.6]    | **+6.8%** [+6.0; +7.6]    |
+| Express    | `GET /users/:id`           |     15 |       33,955 |       36,131 | **+6.5%** [+5.8; +7.1]    | **+6.4%** [+5.8; +7.0]    |
+| fulmine.js | `GET /users/:id`           |     10 |       48,166 |       56,528 | **+18.6%** [+14.3; +23.1] | **+17.8%** [+14.7; +20.9] |
+
+The `GET /users/:id` rows measure the final code (`40767bd4e3`: every object awaited, `Promise.all()` kept). ¹ Measured on the first version, before the review fixes.
 
 A first Express run of 10 rounds was inside the noise (+0.6% [-8.3; +10.3]); the 15-round run above narrows it. `POST /orders` checks that the per-value read of the conversion method in the deserializer costs nothing measurable on a body of 20 items.
