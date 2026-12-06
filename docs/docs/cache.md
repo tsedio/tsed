@@ -495,23 +495,23 @@ the method isn't called for 1 hour.
   <!-- Ts.ED row -->
   <text x="0" y="56" style="fill: var(--vp-c-text-1); font-weight: 600">Ts.ED</text>
   <text x="0" y="72" style="fill: var(--vp-c-text-2)">threshold = age</text>
-  <rect x="150" y="44" width="121.5" height="32" style="fill: var(--vp-c-green-soft)" />
-  <rect x="271.5" y="44" width="13.5" height="32" style="fill: var(--vp-c-yellow-1); opacity: 0.35" />
-  <rect x="285" y="44" width="405" height="32" style="fill: var(--vp-c-yellow-soft)" />
+  <rect x="150" y="44" width="121.5" height="32" style="fill: var(--vp-c-brand-soft)" />
+  <rect x="271.5" y="44" width="13.5" height="32" style="fill: var(--vp-c-warning-1); opacity: 0.35" />
+  <rect x="285" y="44" width="405" height="32" style="fill: var(--vp-c-warning-soft)" />
   <text x="210" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
   <text x="487" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Next call refreshes in background, old value served</text>
-  <path d="M150 82 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-text-2)" />
-  <text x="150" y="102" style="fill: var(--vp-c-text-1)">refreshThreshold: 15 min</text>
+  <path d="M150 82 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-brand-1)" />
+  <text x="150" y="102" style="fill: var(--vp-c-brand-1); font-weight: 600">refreshThreshold: 15 min</text>
   <text x="150" y="117" style="fill: var(--vp-c-text-2)">minus a jitter of up to 10%</text>
   <!-- cache-manager row -->
   <text x="0" y="152" style="fill: var(--vp-c-text-1); font-weight: 600">cache-manager</text>
   <text x="0" y="168" style="fill: var(--vp-c-text-2)">threshold = remaining</text>
-  <rect x="150" y="140" width="405" height="32" style="fill: var(--vp-c-green-soft)" />
-  <rect x="555" y="140" width="135" height="32" style="fill: var(--vp-c-yellow-soft)" />
+  <rect x="150" y="140" width="405" height="32" style="fill: var(--vp-c-brand-soft)" />
+  <rect x="555" y="140" width="135" height="32" style="fill: var(--vp-c-warning-soft)" />
   <text x="352" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
   <text x="622" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Refresh</text>
-  <path d="M555 178 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-text-2)" />
-  <text x="690" y="198" text-anchor="end" style="fill: var(--vp-c-text-1)">refreshThreshold: 15 min</text>
+  <path d="M555 178 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-brand-1)" />
+  <text x="690" y="198" text-anchor="end" style="fill: var(--vp-c-brand-1); font-weight: 600">refreshThreshold: 15 min</text>
   <text x="690" y="213" text-anchor="end" style="fill: var(--vp-c-text-2)">refresh starts at 60 − 15 = 45 min</text>
   <!-- expiry line -->
   <line x1="690" y1="40" x2="690" y2="176" style="stroke: var(--vp-c-text-1); stroke-width: 2" />
