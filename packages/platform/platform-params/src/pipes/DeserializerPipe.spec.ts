@@ -3,6 +3,8 @@ import {DeserializerPipe} from "./DeserializerPipe.js";
 import {JsonParameterStore} from "@tsed/schema";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
+import {PathParams} from "../decorators/pathParams.js";
+import {getJsonMapperTypes} from "@tsed/json-mapper";
 
 describe("DeserializerPipe", () => {
   beforeEach(PlatformTest.create);
@@ -34,5 +36,71 @@ describe("DeserializerPipe", () => {
     const result = pipe.transform(["test"], param);
 
     expect(result).toEqual(["test"]);
+  });
+  describe("primitive value already of its type", () => {
+    class Model {}
+
+    class Test {
+      test(
+        @PathParams("id") id: number,
+        @QueryParams("name") name: string,
+        @QueryParams("active") active: boolean,
+        @QueryParams("ids", Number) ids: number[],
+        @BodyParams() model: Model
+      ) {}
+    }
+
+    async function transform(value: any, index: number) {
+      const pipe = await PlatformTest.get<DeserializerPipe>(DeserializerPipe);
+
+      return pipe.transform(value, JsonParameterStore.get(Test, "test", index));
+    }
+
+    it("should return a number, a string and a boolean unchanged", async () => {
+      expect(await transform(42, 0)).toBe(42);
+      expect(await transform(-0, 0)).toBe(-0);
+      expect(await transform("abc", 1)).toBe("abc");
+      expect(await transform(true, 2)).toBe(true);
+      expect(await transform(false, 2)).toBe(false);
+    });
+    it("should cast a raw value", async () => {
+      expect(await transform("42", 0)).toBe(42);
+      expect(await transform(42, 1)).toBe("42");
+      expect(await transform("true", 2)).toBe(true);
+    });
+    it("should throw on NaN for a number parameter", async () => {
+      await expect(transform(NaN, 0)).rejects.toThrow("Expression value is not a number.");
+    });
+    it("should deserialize a collection and a model", async () => {
+      expect(await transform([1, "2"], 3)).toEqual([1, 2]);
+      expect(await transform({}, 4)).toBeInstanceOf(Model);
+    });
+    it("should use a mapper registered for the type", async () => {
+      const types = getJsonMapperTypes();
+      const builtin = types.get(Number)!;
+
+      types.set(Number, {serialize: (value: any) => value, deserialize: (value: any) => value * 2});
+
+      try {
+        expect(await transform(42, 0)).toBe(84);
+      } finally {
+        types.set(Number, builtin);
+      }
+
+      expect(await transform(42, 0)).toBe(42);
+    });
+    it("should use a conversion method replaced on the registered mapper", async () => {
+      const mapper: any = getJsonMapperTypes().get(Number)!;
+
+      mapper.Number = (value: any) => +value + 1;
+
+      try {
+        expect(await transform(42, 0)).toBe(43);
+      } finally {
+        delete mapper.Number;
+      }
+
+      expect(await transform(42, 0)).toBe(42);
+    });
   });
 });
