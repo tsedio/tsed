@@ -31,5 +31,5 @@
 
 #### Scenario: Mapper replaced for the type
 
-- **WHEN** another mapper is registered for `Number`, or the `Number` method of the registered `PrimitiveMapper` is replaced
+- **WHEN** another mapper is registered for `Number`, or the `Number` method of the registered `PrimitiveMapper` or of `PrimitiveMapper.prototype` is replaced
 - **THEN** the pipe calls `deserialize()`, so the replaced mapper or method is used

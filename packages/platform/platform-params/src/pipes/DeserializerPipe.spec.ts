@@ -4,7 +4,7 @@ import {JsonParameterStore} from "@tsed/schema";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
 import {PathParams} from "../decorators/pathParams.js";
-import {getJsonMapperTypes} from "@tsed/json-mapper";
+import {getJsonMapperTypes, PrimitiveMapper} from "@tsed/json-mapper";
 
 describe("DeserializerPipe", () => {
   beforeEach(PlatformTest.create);
@@ -98,6 +98,20 @@ describe("DeserializerPipe", () => {
         expect(await transform(42, 0)).toBe(43);
       } finally {
         delete mapper.Number;
+      }
+
+      expect(await transform(42, 0)).toBe(42);
+    });
+    it("should use a conversion method replaced on the PrimitiveMapper prototype", async () => {
+      const proto: any = PrimitiveMapper.prototype;
+      const original = proto.Number;
+
+      proto.Number = (value: any) => +value + 1;
+
+      try {
+        expect(await transform(42, 0)).toBe(43);
+      } finally {
+        proto.Number = original;
       }
 
       expect(await transform(42, 0)).toBe(42);

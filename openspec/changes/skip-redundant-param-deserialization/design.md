@@ -18,7 +18,7 @@ The fast path runs only when all of these hold, checked on every call so that a 
 
 1. `param.collectionType` is empty;
 2. `param.getBestType()` is `Number`, `String` or `Boolean`, and `typeof value` is the matching primitive; a `Number` value is not `NaN`;
-3. `getJsonMapperTypes().get(type)` is an instance whose constructor is exactly `PrimitiveMapper`, whose method named after the type and whose `deserialize` are the ones of `PrimitiveMapper.prototype`.
+3. `getJsonMapperTypes().get(type)` is an instance whose constructor is exactly `PrimitiveMapper`, whose method named after the type and whose `deserialize` are the ones `PrimitiveMapper.prototype` had when the module was loaded (read once: comparing with the live prototype would let a method replaced on it pass).
 
 A mapper registered under the type name as a string (`"Number"`) does not change the deserialization of the class: `JsonDeserializer.compile()` finds the entry of the class first (checked on the old code).
 
