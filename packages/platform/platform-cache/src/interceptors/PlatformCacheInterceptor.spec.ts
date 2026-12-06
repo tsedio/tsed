@@ -801,7 +801,7 @@ describe("PlatformCacheInterceptor", () => {
       expect(sendResponseSpy).not.toHaveBeenCalled();
       expect($ctx.request.get).toHaveBeenCalledWith("cache-control");
       expect($ctx.response.setHeaders).toHaveBeenCalledWith({
-        "cache-control": `max-age=10000`
+        "cache-control": `max-age=10`
       });
       expect(result).toEqual({data: "fresh"});
       expect(cache.setCachedObject).not.toHaveBeenCalled();
@@ -921,7 +921,7 @@ describe("PlatformCacheInterceptor", () => {
       expect(cache.getCachedObject).toHaveBeenCalledWith("Test:test:value");
       expect(result).toEqual(undefined);
       expect($ctx.response.setHeaders).toHaveBeenCalledWith({
-        "cache-control": `max-age=10000`
+        "cache-control": `max-age=10`
       });
 
       expect(cache.setCachedObject).toHaveBeenCalledWith(

@@ -46,7 +46,7 @@ describe("PlatformCache", () => {
       await PlatformTest.create({
         cache: {
           store: {create: () => caching},
-          ttl: 300
+          ttl: 300_000
         }
       });
     });
@@ -91,7 +91,7 @@ describe("PlatformCache", () => {
       await PlatformTest.create({
         cache: {
           store: "memory",
-          ttl: 300
+          ttl: 300_000
         }
       });
     });
@@ -125,13 +125,31 @@ describe("PlatformCache", () => {
       expect(result).toBe("valuePromised");
     });
 
+    it("should disable the expiration when ttl is null", async () => {
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await platformCache.set("key", "value", {ttl: null});
+
+      expect(caching.set).toHaveBeenCalledWith("key", "value", 0);
+    });
+
+    it("should pass the ttl to the store", async () => {
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await platformCache.set("key", "value", {ttl: 1000});
+      await platformCache.set("key2", "value");
+
+      expect(caching.set).toHaveBeenCalledWith("key", "value", 1000);
+      expect(caching.set).toHaveBeenCalledWith("key2", "value", undefined);
+    });
+
     it("should return the calculated calculateTTL", () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
 
       expect(cacheManager.calculateTTL({}, 400)).toBe(400);
       expect(cacheManager.calculateTTL({}, () => 200)).toBe(200);
-      expect(cacheManager.calculateTTL({})).toBe(300);
-      expect(cacheManager.calculateTTL()).toBe(300);
+      expect(cacheManager.calculateTTL({})).toBe(300_000);
+      expect(cacheManager.calculateTTL()).toBe(300_000);
     });
 
     it("should return undefined when ttl and defaultTtl are undefined", () => {
@@ -334,7 +352,7 @@ describe("PlatformCache", () => {
       return PlatformTest.create({
         cache: {
           caches: [{}, {}] as any[],
-          ttl: 300
+          ttl: 300_000
         }
       });
     });
@@ -398,6 +416,24 @@ describe("PlatformCache", () => {
       });
 
       expect(result).toBe("valuePromised");
+    });
+  });
+
+  describe("ttl expectations in milliseconds", () => {
+    it("should accept millisecond ttl configuration", async () => {
+      const caching = createCacheFixture();
+      vi.mocked(cacheManager).mockReturnValue(caching as any);
+
+      await PlatformTest.create({
+        cache: {
+          store: "memory",
+          ttl: 60_000
+        }
+      });
+
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+      expect(platformCache.calculateTTL({})).toBe(60_000);
+      await PlatformTest.reset();
     });
   });
 });
