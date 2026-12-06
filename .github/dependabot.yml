@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Match pnpm `minimumReleaseAge` (14 days, pnpm-workspace.yaml): a newer version fails `pnpm install`
+    cooldown:
+      default-days: 14
     assignees:
       - "Romakita"
     reviewers:
