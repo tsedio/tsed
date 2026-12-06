@@ -757,7 +757,7 @@ importers:
         version: 0.13.0(supports-color@8.1.1)
       velocityjs:
         specifier: ^2.0.6
-        version: 2.0.6(supports-color@8.1.1)
+        version: 2.1.7(supports-color@8.1.1)
       vitest:
         specifier: 4.1.4
         version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
@@ -3991,7 +3991,7 @@ importers:
     devDependencies:
       '@directus/api':
         specifier: ^37.0.1
-        version: 37.0.1(a96bfd04b2fc9f5b0deb08629375793e)
+        version: 37.0.1(07b4ab5e4fe7c180368399ce42bc5e47)
       '@directus/extensions-sdk':
         specifier: ^18.0.1
         version: 18.0.1(@types/node@24.19.2)(@unhead/vue@1.11.20(vue@3.5.24(typescript@6.0.2)))(debug@4.3.6(supports-color@8.1.1))(deep-diff@1.0.2)(express@5.2.1(supports-color@8.1.1))(graphql@16.12.0)(jiti@2.6.1)(knex@3.1.0(mysql2@3.15.3)(pg@8.16.3)(sqlite3@6.0.1)(supports-color@8.1.1)(tedious@18.6.1(supports-color@8.1.1)))(mysql2@3.15.3)(nodemailer@9.0.3)(openapi3-ts@4.5.0)(pg@8.16.3)(pinia@2.3.1(typescript@6.0.2)(vue@3.5.24(typescript@6.0.2)))(pino@9.7.0)(sharp@0.34.5)(sqlite3@6.0.1)(supports-color@8.1.1)(tedious@18.6.1(supports-color@8.1.1))(terser@5.51.4)(tsx@4.22.4)(typescript@6.0.2)(ws@8.21.0)(yaml@2.8.3)
@@ -19806,10 +19806,9 @@ packages:
     engines: {node: '>= 0.10'}
     hasBin: true
 
-  velocityjs@2.0.6:
-    resolution: {integrity: sha512-QMYLeYLBX6eqekCin3OPmDAHapaUx3foNFE264ml1/yxRZ8TUUlI1+u6rtN4E8tKNqwzpRPeNgJtjLbgRNK4fw==}
-    engines: {node: '>=0.8.0'}
-    hasBin: true
+  velocityjs@2.1.7:
+    resolution: {integrity: sha512-IGvvHWzM2VJbel+RIlZv3lnNCiasoOtBvLeK3gaWfXm3ynbWpth7blyNLvDuj+sMR/NiTA4jmNzYJqQ8dT1EqA==}
+    engines: {node: '>=20.19.0'}
 
   vfile-message@2.0.4:
     resolution: {integrity: sha512-DjssxRGkMvifUOJre00juHoP9DPWuzjxKuMDrhNbk2TdaYYBNMStsNhEOt3idrtI12VQYM/1+iM0KOzXi4pxwQ==}
@@ -22698,7 +22697,7 @@ snapshots:
 
   '@directus/ai@1.3.2': {}
 
-  '@directus/api@37.0.1(a96bfd04b2fc9f5b0deb08629375793e)':
+  '@directus/api@37.0.1(07b4ab5e4fe7c180368399ce42bc5e47)':
     dependencies:
       '@ai-sdk/anthropic': 3.0.58(zod@4.1.12)
       '@ai-sdk/devtools': 0.0.15
@@ -22835,7 +22834,7 @@ snapshots:
     optionalDependencies:
       '@keyv/redis': 3.0.1(supports-color@8.1.1)
       mysql2: 3.15.3
-      nodemailer-mailgun-transport: 2.1.5(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(debug@4.3.6(supports-color@8.1.1))(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(supports-color@8.1.1)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.0.6(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0)
+      nodemailer-mailgun-transport: 2.1.5(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(debug@4.3.6(supports-color@8.1.1))(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(supports-color@8.1.1)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.1.7(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0)
       oracledb: 6.10.0
       pg: 8.16.3
       sqlite3: 6.0.1
@@ -29260,7 +29259,7 @@ snapshots:
 
   console-control-strings@1.1.0: {}
 
-  consolidate@0.15.1(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.0.6(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0):
+  consolidate@0.15.1(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.1.7(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0):
     dependencies:
       bluebird: 3.7.2
     optionalDependencies:
@@ -29302,7 +29301,7 @@ snapshots:
       twig: 1.17.1
       underscore: 1.13.8
       vash: 0.13.0(supports-color@8.1.1)
-      velocityjs: 2.0.6(supports-color@8.1.1)
+      velocityjs: 2.1.7(supports-color@8.1.1)
       walrus: 0.10.1
       whiskers: 0.4.0
     optional: true
@@ -29890,7 +29889,7 @@ snapshots:
 
   directus@12.1.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
-      '@directus/api': 37.0.1(a96bfd04b2fc9f5b0deb08629375793e)
+      '@directus/api': 37.0.1(07b4ab5e4fe7c180368399ce42bc5e47)
       '@directus/update-check': 14.0.0(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - debug
@@ -34234,9 +34233,9 @@ snapshots:
 
   node-xmllint@1.0.0: {}
 
-  nodemailer-mailgun-transport@2.1.5(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(debug@4.3.6(supports-color@8.1.1))(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(supports-color@8.1.1)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.0.6(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0):
+  nodemailer-mailgun-transport@2.1.5(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(debug@4.3.6(supports-color@8.1.1))(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(supports-color@8.1.1)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.1.7(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0):
     dependencies:
-      consolidate: 0.15.1(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.0.6(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0)
+      consolidate: 0.15.1(atpl@0.9.3)(bracket-template@1.1.5)(coffee-script@1.12.7)(dot@1.1.3)(dust@0.3.0)(dustjs-helpers@1.7.4(dustjs-linkedin@2.7.5(supports-color@8.1.1)))(dustjs-linkedin@2.7.5(supports-color@8.1.1))(eco@1.1.0-rc-3)(ect@0.5.9)(ejs@3.1.10)(haml-coffee@1.14.1)(hamlet@0.3.3)(hamljs@0.6.2)(handlebars@4.7.9)(hogan.js@3.0.2)(htmling@0.0.8)(jazz@0.0.18)(jqtpl@1.1.0)(just@0.1.8)(liquid-node@3.0.1)(liquor@0.0.5)(lodash@4.18.1)(mote@0.2.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(plates@0.4.11)(pug@3.0.3)(ractive@1.4.4)(razor-tmpl@1.3.1)(slm@2.0.0)(squirrelly@5.1.0)(swig-templates@2.0.3)(teacup@2.0.0)(templayed@0.2.3)(tinyliquid@0.2.34)(twig@1.17.1)(underscore@1.13.8)(vash@0.13.0(supports-color@8.1.1))(velocityjs@2.1.7(supports-color@8.1.1))(walrus@0.10.1)(whiskers@0.4.0)
       form-data: 4.0.5
       mailgun.js: 8.2.2(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -38336,7 +38335,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  velocityjs@2.0.6(supports-color@8.1.1):
+  velocityjs@2.1.7(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
