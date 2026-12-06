@@ -26,7 +26,7 @@ The constraints come from the issue and from `.agents/lessons.md`:
 
 ### 1. `getArg()`: await only a promise
 
-`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when `isPromise()` (from `@tsed/core`, also true for a thenable) says so.
+`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when it may be a thenable: an object or a function with a `then` property, own or inherited (`"then" in value`). `in` does not call a `then` accessor, so `await` still reads it once, and a thenable that also has a `subscribe()` method is still adopted (`isPromise()` of `@tsed/core` excludes those, so it is not used here). A primitive is never awaited: it cannot be adopted.
 
 Kept: `getArg()` is still `async`, a synchronous throw or a rejection of a pipe is still wrapped by `ParamValidationError.from()`, pipes still run one after the other in the same order, and a pipe still receives the resolved value of the previous one.
 
@@ -36,7 +36,7 @@ Alternative rejected: making `getArg()` synchronous when every pipe is (tsedio/t
 
 ### 2. `compileHandler()`: `Promise.all()` only for a promised instance
 
-For a singleton or a request-scoped provider whose dependencies are synchronous, `inj.invoke()` returns the instance. `Promise.all([instance, args])` then only adds an array and ticks. The handler checks `isPromise(instance)`: a promised instance keeps `Promise.all()` (so a rejection of either side is handled as before), otherwise it awaits the arguments alone. `getInstance()` is still called before `getArguments()`, so a synchronous throw of `invoke()` still skips the argument resolution.
+For a singleton or a request-scoped provider whose dependencies are synchronous, `inj.invoke()` returns the instance. `Promise.all([instance, args])` then only adds an array and ticks. The handler applies the same check to the instance: an instance that may be a thenable keeps `Promise.all()` (so a rejection of either side is handled as before), otherwise it awaits the arguments alone. `getInstance()` is still called before `getArguments()`, so a synchronous throw of `invoke()` still skips the argument resolution.
 
 ### 3. `ValidationPipe`: options built once per parameter
 
@@ -51,6 +51,8 @@ Risk: a store whose `type` or `collectionType` changes after its first request. 
 Kept: a mapper replaced in the container, an entry removed from or replaced in the compiler cache, and the conversion method replaced, removed or added between two calls are all followed as before (the existing tests cover each case). `JsonSerializer` is not changed.
 
 Cost moved: one property read per mapped value of a type mapper, instead of 14 per `map()` call.
+
+Changed, on purpose: a conversion method removed while one `map()` call runs makes the next values of that call fall back to `deserialize()` with the type, where the function registered before called the removed method and threw a `TypeError`. This is the behaviour between two calls, now applied within a call too.
 
 ## Risks / Trade-offs
 

@@ -8,6 +8,16 @@ export type PlatformParamsScope<Context extends DIContext = DIContext> = {$ctx: 
 export type PlatformParamsCallback<Context extends DIContext = DIContext> = (scope: PlatformParamsScope<Context>) => Promise<any> | any;
 
 /**
+ * Whether `await` could adopt the value: an object or a function with a `then` property, own or inherited, whatever
+ * its value. `in` does not call a `then` accessor, so `await` reads it once, as when every value was awaited, and a
+ * thenable that also has a `subscribe()` method is still adopted. A primitive is never adopted.
+ * @ignore
+ */
+function mayBeThenable(value: any): boolean {
+  return value !== null && (typeof value === "object" || typeof value === "function") && "then" in value;
+}
+
+/**
  * Platform Params abstraction layer.
  * @platform
  */
@@ -64,8 +74,8 @@ export class PlatformParams {
     return async (scope: PlatformParamsScope<Context>) => {
       const instance = getInstance(scope);
 
-      // the instance is built asynchronously: wait for it and for the arguments together, as before
-      if (isPromise(instance)) {
+      // the instance may be built asynchronously: wait for it and for the arguments together, as before
+      if (mayBeThenable(instance)) {
         const [resolved, args] = await Promise.all([instance, getArguments(scope)]);
 
         return resolved[propertyKey].call(resolved, ...args, scope.$ctx);
@@ -100,11 +110,11 @@ export class PlatformParams {
     try {
       let value: any = scope;
 
-      // a synchronous pipe is not awaited: only a promise (or a thenable) returned by a pipe is waited for
+      // a synchronous pipe is not awaited: only a value that may be a thenable is waited for
       for (let i = 0; i < pipes.length; i++) {
         value = pipes[i].transform(value, param);
 
-        if (isPromise(value)) {
+        if (mayBeThenable(value)) {
           value = await value;
         }
       }
