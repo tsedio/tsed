@@ -8,13 +8,13 @@ export type PlatformParamsScope<Context extends DIContext = DIContext> = {$ctx: 
 export type PlatformParamsCallback<Context extends DIContext = DIContext> = (scope: PlatformParamsScope<Context>) => Promise<any> | any;
 
 /**
- * Whether `await` could adopt the value: an object or a function with a `then` property, own or inherited, whatever
- * its value. `in` does not call a `then` accessor, so `await` reads it once, as when every value was awaited, and a
- * thenable that also has a `subscribe()` method is still adopted. A primitive is never adopted.
+ * Whether `await` could adopt the value: any object or function. A `then` method may come from an accessor, a
+ * subclass or a Proxy that does not report it, so only `await` itself can tell, reading it once. A primitive skips the
+ * microtask ticks of an `await` (a `then` added to `Number.prototype` or `String.prototype` is not supported).
  * @ignore
  */
 function mayBeThenable(value: any): boolean {
-  return value !== null && (typeof value === "object" || typeof value === "function") && "then" in value;
+  return value !== null && (typeof value === "object" || typeof value === "function");
 }
 
 /**
@@ -72,16 +72,7 @@ export class PlatformParams {
     const getArguments = this.compile<Context>(store);
 
     return async (scope: PlatformParamsScope<Context>) => {
-      const instance = getInstance(scope);
-
-      // the instance may be built asynchronously: wait for it and for the arguments together, as before
-      if (mayBeThenable(instance)) {
-        const [resolved, args] = await Promise.all([instance, getArguments(scope)]);
-
-        return resolved[propertyKey].call(resolved, ...args, scope.$ctx);
-      }
-
-      const args = await getArguments(scope);
+      const [instance, args] = await Promise.all([getInstance(scope), getArguments(scope)]);
 
       return instance[propertyKey].call(instance, ...args, scope.$ctx);
     };

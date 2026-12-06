@@ -530,6 +530,13 @@ describe("PlatformParams", () => {
 
       expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
     });
+    it("should pass the value a Proxy with a virtual then resolves with to the next pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const thenable = new Proxy({}, {get: (_, key) => (key === "then" ? (resolve: any) => resolve("a") : undefined)});
+      const pipes: any[] = [{transform: () => thenable}, {transform: (value: any) => value + "b"}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
+    });
     it("should read the then accessor of a thenable once", async () => {
       const {param, h, platformParams} = await getParam();
       let reads = 0;
