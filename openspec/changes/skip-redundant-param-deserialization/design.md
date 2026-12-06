@@ -30,3 +30,16 @@ Alternative rejected: a fast path inside `JsonDeserializer.map()`. It would need
 
 - [`deserialize()` not called] Code or tests that spy on `deserialize()` for a primitive parameter see one call less → the returned value and the errors are the same.
 - [Primitive object] `new Number(1)` has `typeof` `"object"`: not matched, deserialized as before.
+
+## Results
+
+Micro-benchmark of the users handler (path + query parameters), against tsedio/tsed#3578: 3.47 → 2.25 µs per call (-35%). Body model (one class parameter): unchanged (1.62 → 1.63 µs).
+
+HTTP benchmark (`tools/benchmarks`), tsedio/tsed#3578 (`8d19097329`) against this branch, both built locally, interleaved rounds of 5 s (warmup 2 s), 50 connections. Node v26.14.0, macOS on Apple M5, no CPU pinning: gaps under ~3% are not reliable.
+
+| Platform   | Route            | Rounds | req/s #3578 | req/s branch | Δ req/s [95% CI]          | Δ CPU/req [95% CI]        |
+| ---------- | ---------------- | -----: | ----------: | -----------: | ------------------------- | ------------------------- |
+| Fastify    | `GET /users/:id` |     10 |      48,496 |       55,642 | **+14.7%** [+13.7; +15.7] | **+14.7%** [+13.8; +15.7] |
+| Koa        | `GET /users/:id` |     10 |      39,453 |       42,781 | **+7.8%** [+5.5; +10.2]   | **+7.7%** [+5.5; +10.0]   |
+| Express    | `GET /users/:id` |     15 |      36,080 |       37,885 | **+5.6%** [+4.1; +7.2]    | **+5.6%** [+4.1; +7.2]    |
+| fulmine.js | `GET /users/:id` |     10 |      56,102 |       60,173 | **+7.4%** [+6.3; +8.4]    | **+7.3%** [+6.3; +8.2]    |
