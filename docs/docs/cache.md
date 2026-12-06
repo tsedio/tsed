@@ -207,11 +207,16 @@ You can manually specify a TTL (expiration time in milliseconds) for this specif
 await this.cache.set("key", "value", {ttl: 1000});
 ```
 
-To disable the expiration of the cache, set the `ttl` configuration property to `null`:
+To disable the expiration of a key, set its `ttl` to `0`:
 
 ```typescript
-await this.cache.set("key", "value", {ttl: null});
+await this.cache.set("key", "value", {ttl: 0});
 ```
+
+::: warning
+`{ttl: null}` does not disable the expiration of a key: the `memory` store applies the default TTL instead.
+To disable the expiration of every key, omit the `ttl` configuration property or set it to `0`.
+:::
 
 To remove an item from the cache, use the `del` method:
 
@@ -467,6 +472,10 @@ export class MyService {
 
 In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms). So, the key will be refreshed in
 background if current `ttl` is under 45 minutes.
+
+Ts.ED subtracts a jitter of up to 10% of `refreshThreshold`, derived from the key, so that keys don't all refresh at the same time.
+In this example, the refresh starts when the remaining `ttl` is between 45 and 46.5 minutes. After a refresh, the key
+cannot be refreshed again for half of the threshold (about 7 minutes here).
 
 ## Refresh cached value <Badge text="7.9.0+" />
 
