@@ -68,6 +68,7 @@ pnpm docs:serve                  # Serve user docs locally
 - **Root cause first**: identify the responsible layer (Ts.ED package, integration, third-party library) before changing code. No temporary fixes.
 - **Bugs**: reproduce with a failing test, then fix it autonomously from logs, errors and failing tests. Fix failing CI without being told how.
 - **Subagents**: offload research, exploration and parallel analysis to keep the main context clean, one focused task per subagent.
+- **Worktrees**: create every git worktree under `.claude/worktrees/<name>` (e.g. `git worktree add .claude/worktrees/pr-3561 pr-3561`), never as a sibling folder of the repository (`../tsed-*`). This includes checking out a pull request (`git fetch origin pull/<n>/head:pr-<n>`). Remove the worktree and its local branch once the PR is merged or closed.
 - **Minimal impact**: make every change as simple as possible and touch only what is necessary.
 - **Elegance, balanced**: for non-trivial changes, ask whether there is a more elegant way and challenge your own work before presenting it. Do not over-engineer obvious fixes.
 
