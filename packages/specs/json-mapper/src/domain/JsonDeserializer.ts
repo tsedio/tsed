@@ -11,36 +11,28 @@ import {alterOnDeserialize} from "../hooks/alterOnDeserialize.js";
 import {getJsonMapperTypes} from "./JsonMapperTypesContainer.js";
 
 /**
- * A registered type mapper. `hasConversion` tells whether the mapper had a method named after the type
- * (e.g. `PrimitiveMapper.String`) when it was registered: the function calls that method, otherwise `deserialize()`.
+ * The registered function reads the mapper methods when it is called. When the mapper has a callable method named
+ * after the type (e.g. `PrimitiveMapper.String`), it calls it; otherwise (no method, or a property set to another
+ * value such as `undefined` to disable the conversion) it calls `deserialize()` with the type. So a mapper that
+ * replaced, gained or lost that method needs no new registration.
  */
-type DeserializerTypeMapperEntry = TypeMapperEntry & {hasConversion: boolean};
+function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: string): TypeMapperEntry {
+  const fn: JsonMapperCallback<any> = (value, options) => {
+    const conversion = (mapper as any)[name];
 
-/**
- * Whether the mapper has a callable method named after the type. A property set to another value (e.g. `undefined`
- * to disable the conversion) falls back to `deserialize()` instead of throwing.
- */
-function hasConversionMethod(mapper: JsonMapperMethods, name: string) {
-  return isFunction((mapper as any)[name]);
+    return isFunction(conversion) ? conversion.call(mapper, value, options) : mapper.deserialize(value, {...options, type: model});
+  };
+
+  return {mapper, name, fn};
 }
 
 /**
- * The registered function reads the mapper methods at call time, so a replaced method needs no registration.
+ * The registered function follows the methods of the mapper by itself (see `createTypeMapperEntry()`): `map()` does
+ * not probe every registered mapper for its conversion method on each call. A replaced mapper, or an entry replaced or
+ * removed from the compiler cache, is still detected by `syncTypeMappers()`.
  */
-function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: string): DeserializerTypeMapperEntry {
-  const hasConversion = hasConversionMethod(mapper, name);
-  const fn: JsonMapperCallback<any> = hasConversion
-    ? (value, options) => (mapper as any)[name](value, options)
-    : (value, options) => mapper.deserialize(value, {...options, type: model});
-
-  return {mapper, name, hasConversion, fn};
-}
-
-/**
- * The function must be built again when the mapper gained or lost the method named after the type.
- */
-function hasTypeMapperChanged(entry: DeserializerTypeMapperEntry, mapper: JsonMapperMethods) {
-  return entry.hasConversion !== hasConversionMethod(mapper, entry.name);
+function hasTypeMapperChanged() {
+  return false;
 }
 
 function isDeserializable(obj: any, options: JsonDeserializerOptions) {

@@ -128,6 +128,19 @@ describe("JsonDeserializer type mappers", () => {
     expect(deserializer.map(rawItem(), {type: Item, types}).at).toEqual(`deserialized:${at}`);
   });
 
+  it("should call the conversion method with the mapper as this", () => {
+    const mapper: any = new PrimitiveMapper();
+    mapper.offset = 100;
+    mapper.Number = function (this: any, data: any) {
+      return Number(data) + this.offset;
+    };
+
+    const deserializer = new JsonDeserializer();
+    const types = typesWith(Number, mapper);
+
+    expect(deserializer.map(rawItem(), {type: Item, types}).count).toEqual(101);
+  });
+
   it("should keep the last of two mappers sharing a name when the first one changes", () => {
     const byName = {serialize: (value: any) => value, deserialize: (value: any) => `by-name:${value}`};
     const deserializer = new JsonDeserializer();
