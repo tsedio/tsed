@@ -15,6 +15,9 @@ import {getJsonMapperTypes} from "./JsonMapperTypesContainer.js";
  * after the type (e.g. `PrimitiveMapper.String`), it calls it; otherwise (no method, or a property set to another
  * value such as `undefined` to disable the conversion) it calls `deserialize()` with the type. So a mapper that
  * replaced, gained or lost that method needs no new registration.
+ *
+ * This holds within one `map()` call too: a conversion method removed while a payload is mapped makes the next values
+ * fall back to `deserialize()`, where the function registered before called the removed method and threw a `TypeError`.
  */
 function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: string): TypeMapperEntry {
   const fn: JsonMapperCallback<any> = (value, options) => {
