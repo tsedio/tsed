@@ -207,16 +207,13 @@ You can manually specify a TTL (expiration time in milliseconds) for this specif
 await this.cache.set("key", "value", {ttl: 1000});
 ```
 
-To disable the expiration of a key, set its `ttl` to `0`:
+To disable the expiration of a key, set its `ttl` to `null` (or `0`):
 
 ```typescript
-await this.cache.set("key", "value", {ttl: 0});
+await this.cache.set("key", "value", {ttl: null});
 ```
 
-::: warning
-`{ttl: null}` does not disable the expiration of a key: the `memory` store applies the default TTL instead.
 To disable the expiration of every key, omit the `ttl` configuration property or set it to `0`.
-:::
 
 To remove an item from the cache, use the `del` method:
 

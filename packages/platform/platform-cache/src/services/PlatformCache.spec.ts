@@ -125,6 +125,24 @@ describe("PlatformCache", () => {
       expect(result).toBe("valuePromised");
     });
 
+    it("should disable the expiration when ttl is null", async () => {
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await platformCache.set("key", "value", {ttl: null});
+
+      expect(caching.set).toHaveBeenCalledWith("key", "value", 0);
+    });
+
+    it("should pass the ttl to the store", async () => {
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      await platformCache.set("key", "value", {ttl: 1000});
+      await platformCache.set("key2", "value");
+
+      expect(caching.set).toHaveBeenCalledWith("key", "value", 1000);
+      expect(caching.set).toHaveBeenCalledWith("key2", "value", undefined);
+    });
+
     it("should return the calculated calculateTTL", () => {
       const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
 
