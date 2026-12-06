@@ -63,8 +63,9 @@ export class Server {}
 ```
 
 ::: warning TTL unit
-Ts.ED passes `ttl` and `refreshThreshold` to the store unchanged. The `memory` store of `cache-manager` v5 reads them
-in milliseconds, but some third-party stores read them in seconds. Check the unit of the store you use.
+Ts.ED passes `ttl` to the store unchanged, and compares `refreshThreshold` with the remaining TTL returned by the store.
+The `memory` store of `cache-manager` v5 uses milliseconds, but some third-party stores use seconds. Express `ttl` and
+`refreshThreshold` in the unit of the store you use.
 :::
 
 ### Store Engines
@@ -432,14 +433,28 @@ export class MyController {
 
 ## Refresh cache keys in background <Badge text="6.103.0+" />
 
-The `caching` module support a mechanism to refresh expiring cache `keys` in background is you use `UseCache` on a
+The `caching` module can refresh cache `keys` in background if you use `UseCache` on a
 Service method (not on controller method).
 This is done by adding a `refreshThreshold` option (in milliseconds) to the @@UseCache@@ decorator.
 
-If `refreshThreshold` is set and if the `ttl` method is available for the used store,
-after retrieving a value from cache TTL will be checked. If the remaining current `ttl` key is under the
-configured `ttl` - `refreshThreshold`, the system will spawn a background worker to update the value, following same
-rules as standard fetching.
+`refreshThreshold` is the age of a value after which Ts.ED refreshes it: a key cached with `refreshThreshold: 900_000`
+is refreshed once it is older than 15 minutes. You can read the refresh frequency directly from the option.
+
+This is the recommended strategy: set a long `ttl` and a short `refreshThreshold`.
+
+- The `refreshThreshold` keeps the value fresh: the value is refreshed in background as soon as it is older than the threshold.
+- The long `ttl` is a safety net: the value stays in cache, and is served, even if the source is slow or unavailable
+  for a while.
+
+::: tip
+`cache-manager` gives the opposite meaning to its own `refreshThreshold` option: it refreshes a key when its remaining
+TTL is under the threshold. With Ts.ED, you don't need to compute `ttl - refreshThreshold` to know when a key is
+refreshed.
+:::
+
+If `refreshThreshold` is set and the store provides a `ttl` method, Ts.ED checks the remaining TTL of the key after it
+reads a value from cache. If the remaining TTL is under `ttl - refreshThreshold`, that is, if the value is older than
+`refreshThreshold`, Ts.ED spawns a background worker to update the value, following the same rules as standard fetching.
 
 ```typescript
 const currentTTL = cache.ttl(key);
@@ -449,8 +464,7 @@ if (currentTTL < ttl - refreshThreshold) {
 }
 ```
 
-Meanwhile, the system will return the old value until expiration.
-In the meantime, the system will return the old value until expiration.
+Meanwhile, the system returns the old value.
 
 ```typescript
 import {PlatformContext} from "@tsed/platform-http";
@@ -467,11 +481,13 @@ export class MyService {
 }
 ```
 
-In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms). So, the key will be refreshed in
-background if current `ttl` is under 45 minutes.
+In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms).
+So, the key is refreshed in background once it is older than 15 minutes, that is, when its remaining `ttl` is under
+45 minutes. As long as the method is called, the value is never older than about 15 minutes, and the key expires only if
+the method isn't called for 1 hour.
 
-Ts.ED subtracts a jitter of up to 10% of `refreshThreshold`, derived from the key, so that keys don't all refresh at the same time.
-In this example, the refresh starts when the remaining `ttl` is between 45 and 46.5 minutes. After a refresh, the key
+Ts.ED subtracts a jitter of up to 10% of `refreshThreshold`, derived from the key, so that keys don't all refresh at the
+same time. In this example, a key is refreshed once it is between 13.5 and 15 minutes old. After a refresh, the key
 cannot be refreshed again for half of the threshold (about 7 minutes here).
 
 ## Refresh cached value <Badge text="7.9.0+" />
