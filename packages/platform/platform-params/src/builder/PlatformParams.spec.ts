@@ -4,6 +4,9 @@ import {ParamTypes} from "../domain/ParamTypes.js";
 import {PathParams} from "../decorators/pathParams.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
+import {UsePipe} from "../decorators/usePipe.js";
+import {BadRequest} from "@tsed/exceptions";
+import {ParamValidationError} from "../errors/ParamValidationError.js";
 
 describe("PlatformParams", () => {
   beforeEach(() => PlatformTest.create());
@@ -483,6 +486,165 @@ describe("PlatformParams", () => {
       });
 
       expect(result).toEqual("test");
+    });
+  });
+  describe("pipes resolution", () => {
+    async function getParam() {
+      return buildPlatformParams({paramType: ParamTypes.QUERY, dataPath: "$ctx.request.query", expression: "value"});
+    }
+
+    it("should pass the value returned by each synchronous pipe to the next one", async () => {
+      const {param, h, platformParams} = await getParam();
+      const calls: any[] = [];
+      const pipes: any[] = [
+        {transform: (value: any) => (calls.push(value), "a")},
+        {transform: (value: any) => (calls.push(value), value + "b")},
+        {transform: (value: any) => (calls.push(value), value + "c")}
+      ];
+
+      const result = platformParams.getArg(h, pipes, param);
+
+      expect(result).toBeInstanceOf(Promise);
+      expect(await result).toEqual("abc");
+      expect(calls).toEqual([h, "a", "ab"]);
+    });
+    it("should pass the resolved value of an asynchronous pipe to the next synchronous pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const next = vi.fn((value: any) => value + "b");
+      const pipes: any[] = [{transform: () => Promise.resolve("a")}, {transform: next}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
+      expect(next).toHaveBeenCalledWith("a", param);
+    });
+    it("should pass the value a thenable resolves with to the next pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const thenable = {then: (resolve: any) => resolve("a")};
+      const pipes: any[] = [{transform: () => thenable}, {transform: (value: any) => value + "b"}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
+    });
+    it("should reject with a ParamValidationError when a pipe throws synchronously", async () => {
+      const {param, h, platformParams} = await getParam();
+      const next = vi.fn();
+      const pipes: any[] = [
+        {
+          transform: () => {
+            throw new BadRequest("sync error");
+          }
+        },
+        {transform: next}
+      ];
+
+      const result = platformParams.getArg(h, pipes, param);
+
+      expect(result).toBeInstanceOf(Promise);
+
+      const error: any = await result.catch((er: any) => er);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.origin.message).toEqual("sync error");
+      expect(next).not.toHaveBeenCalled();
+    });
+    it("should reject with a ParamValidationError when a pipe rejects", async () => {
+      const {param, h, platformParams} = await getParam();
+      const pipes: any[] = [{transform: () => Promise.reject(new BadRequest("async error"))}];
+
+      const error: any = await platformParams.getArg(h, pipes, param).catch((er: any) => er);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.origin.message).toEqual("async error");
+    });
+  });
+
+  describe("compileHandler() with parameters", () => {
+    class FailingPipe {
+      transform() {
+        return Promise.reject(new BadRequest("argument error"));
+      }
+    }
+
+    injectable(FailingPipe);
+
+    function createContext() {
+      return PlatformTest.createRequestContext({event: {request: {query: {value: "test"}}}});
+    }
+
+    it("should call the method of a synchronous instance with the resolved arguments then the context", async () => {
+      const platformParams = await invokePlatformParams();
+      const stub = vi.fn().mockReturnValue("result");
+
+      class MySyncCtrl {
+        get(@QueryParams("value") value: string, ...rest: any[]) {
+          return stub(value, ...rest);
+        }
+      }
+
+      injectable(MySyncCtrl);
+
+      const $ctx = createContext();
+      const result = platformParams.compileHandler({token: MySyncCtrl, propertyKey: "get"})({$ctx});
+
+      expect(result).toBeInstanceOf(Promise);
+      expect(await result).toEqual("result");
+      expect(stub).toHaveBeenCalledWith("test", $ctx);
+    });
+    it("should call the method of an instance built asynchronously", async () => {
+      const platformParams = await invokePlatformParams();
+
+      class MyAsyncCtrl {
+        get(@QueryParams("value") value: string) {
+          return `async ${value}`;
+        }
+      }
+
+      injectable(MyAsyncCtrl)
+        .scope(ProviderScope.REQUEST)
+        .asyncFactory(async () => new MyAsyncCtrl());
+
+      const result = await platformParams.compileHandler({token: MyAsyncCtrl, propertyKey: "get"})({$ctx: createContext()});
+
+      expect(result).toEqual("async test");
+    });
+    it("should reject with one of the errors when the instance and an argument both reject", async () => {
+      const platformParams = await invokePlatformParams();
+
+      class MyRejectedCtrl {
+        get(@QueryParams("value") @UsePipe(FailingPipe) value: string) {
+          return value;
+        }
+      }
+
+      injectable(MyRejectedCtrl)
+        .scope(ProviderScope.REQUEST)
+        .asyncFactory(() => Promise.reject(new Error("instance error")));
+
+      const error: any = await platformParams
+        .compileHandler({token: MyRejectedCtrl, propertyKey: "get"})({$ctx: createContext()})
+        .catch((er: any) => er);
+
+      // which one comes first is a race between the factory and the pipes, as with Promise.all()
+      expect([error.message, error.origin?.message]).toEqual(
+        expect.arrayContaining([expect.stringMatching(/instance error|argument error/)])
+      );
+    });
+    it("should not call the method when an argument fails", async () => {
+      const platformParams = await invokePlatformParams();
+      const stub = vi.fn();
+
+      class MyFailingCtrl {
+        get(@QueryParams("value") @UsePipe(FailingPipe) value: string) {
+          return stub(value);
+        }
+      }
+
+      injectable(MyFailingCtrl);
+
+      const error: any = await platformParams
+        .compileHandler({token: MyFailingCtrl, propertyKey: "get"})({$ctx: createContext()})
+        .catch((er: any) => er);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(stub).not.toHaveBeenCalled();
     });
   });
 });

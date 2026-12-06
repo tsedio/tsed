@@ -62,7 +62,16 @@ export class PlatformParams {
     const getArguments = this.compile<Context>(store);
 
     return async (scope: PlatformParamsScope<Context>) => {
-      const [instance, args] = await Promise.all([getInstance(scope), getArguments(scope)]);
+      const instance = getInstance(scope);
+
+      // the instance is built asynchronously: wait for it and for the arguments together, as before
+      if (isPromise(instance)) {
+        const [resolved, args] = await Promise.all([instance, getArguments(scope)]);
+
+        return resolved[propertyKey].call(resolved, ...args, scope.$ctx);
+      }
+
+      const args = await getArguments(scope);
 
       return instance[propertyKey].call(instance, ...args, scope.$ctx);
     };
@@ -89,10 +98,15 @@ export class PlatformParams {
     param: JsonParameterStore
   ): Promise<any> {
     try {
-      let value = scope;
+      let value: any = scope;
 
-      for await (const pipe of pipes) {
-        value = await pipe.transform(value, param);
+      // a synchronous pipe is not awaited: only a promise (or a thenable) returned by a pipe is waited for
+      for (let i = 0; i < pipes.length; i++) {
+        value = pipes[i].transform(value, param);
+
+        if (isPromise(value)) {
+          value = await value;
+        }
       }
 
       return value;
