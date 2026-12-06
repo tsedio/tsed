@@ -88,6 +88,14 @@ The `@tsed/prisma` will be automatically installed. This package generates `enum
 Ts.ED decorators like @@Returns@@ and extends possibilities about the `prisma.schema`.
 It also generates `PrismaService` and `Repositories`!
 
+This tutorial uses Prisma v7. The `prisma` CLI and `@prisma/client` must be on the same major version, so check both
+in your `package.json` and install v7 of each unless both already use v7:
+
+```sh
+npm install @prisma/client@7
+npm install --save-dev prisma@7
+```
+
 ::: tip
 You can become a sponsor and help us to improve this module. A dedicated tiers is available on Github
 sponsors [here](https://github.com/sponsors/Romakita/sponsorships?sponsor=Romakita&tier_id=69644&preview=false).
@@ -105,7 +113,6 @@ to `sqlite`:
 ```groovy
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL") # before v7 set url here. With v7 create a prisma.config.ts
 }
 
 generator client {
@@ -117,9 +124,36 @@ generator tsed {
 }
 ```
 
-::: warning
-Since Prisma v7, you have to configure url in `prisma.config.ts` file. See more details
-here: https://www.prisma.io/docs/orm/reference/prisma-config-reference#engine
+Since Prisma v7, the connection URL is no longer set in `schema.prisma`. The Prisma CLI reads it from a
+`prisma.config.ts` file at the root of your project. Create this file if it doesn't exist yet:
+
+```ts
+import "dotenv/config";
+import {defineConfig, env} from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  migrations: {
+    path: "prisma/migrations"
+  },
+  datasource: {
+    url: env("DATABASE_URL")
+  }
+});
+```
+
+Prisma doesn't load the `.env` file by itself. The `dotenv/config` import does it, so install `dotenv` if your project
+doesn't depend on it yet:
+
+```sh
+npm install dotenv
+```
+
+::: tip
+Since Prisma 7.10, `prisma init` names this file `prisma7.config.ts`. The Prisma CLI loads both names. The generated
+file reads `process.env["DATABASE_URL"]` instead of `env("DATABASE_URL")`, so keep the `dotenv/config` import on its
+first line. See
+the [Prisma config reference](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for all the options.
 :::
 
 Now, open up `.env` and adjust the `DATABASE_URL` environment variable to look as follows:
@@ -145,7 +179,6 @@ If you're using PostgreSQL, you have to adjust the `schema.prisma` and `.env` fi
 ```groovy
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -166,8 +199,9 @@ what to provide for the `SCHEMA` placeholder, it's most likely the default value
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
 ```
 
-If you want to learn how to set up a PostgreSQL database, you can follow this guide
-on [setting up a free PostgreSQL database on Heroku](https://dev.to/prisma/how-to-setup-a-free-postgresql-database-on-heroku-1dc1).
+If you don't have a PostgreSQL database at hand, `npx create-db@latest` creates a
+temporary [Prisma Postgres](https://www.prisma.io/docs/postgres/npx-create-db) database without an account and prints
+a connection string that you can copy into `DATABASE_URL`.
 
 #### MySQL
 
@@ -178,7 +212,6 @@ If you're using MySQL, you have to adjust the `schema.prisma` and `.env` files a
 ```groovy
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -210,7 +243,7 @@ generator tsed {
 ```
 
 Then after running `npx prisma generate`, this will emit the generated Ts.ED classes and Enums to
-`@tsedio/prisma/.schema` in `node_modules` folder.
+`@tsed/prisma/lib/.schema` in `node_modules` folder.
 
 ### Custom Prisma Client output
 
@@ -294,21 +327,30 @@ Add the following two models to your `schema.prisma` file:
 
 ```groovy
 model User {
+  /// @TsED.Groups("!creation")
   id    Int     @default(autoincrement()) @id
   email String  @unique
   name  String?
+  /// @TsED.Groups("!creation")
   posts Post[]
 }
 
 model Post {
+  /// @TsED.Groups("!creation")
   id        Int      @default(autoincrement()) @id
   title     String
   content   String?
+  /// @TsED.Groups("!creation")
   published Boolean? @default(false)
+  /// @TsED.Groups("!creation")
   author    User?    @relation(fields: [authorId], references: [id])
+  /// @TsED.Groups("!creation")
   authorId  Int?
 }
 ```
+
+The `/// @TsED.Groups("!creation")` comments remove the generated and relation fields from the body expected by the
+routes that create a record. They are explained later in this tutorial.
 
 With your Prisma models in place, you can generate your SQL migration files and run them against the database.
 Run the following commands in your terminal:
@@ -336,12 +378,14 @@ In this case, the following migration file was created in the existing `prisma` 
 ```bash
 $ tree prisma
 prisma
-├── dev.db
 ├── migrations
-│   └── 20210507100915_init
-│       └── migration.sql
+│   ├── 20210507100915_init
+│   │   └── migration.sql
+│   └── migration_lock.toml
 └── schema.prisma
 ```
+
+With SQLite, the `dev.db` file is created at the root of your project.
 
 ### Install and generate Prisma Client
 
@@ -356,8 +400,8 @@ To install Prisma Client in your project, run the following command in your term
 $ npm install @prisma/client
 ```
 
-Note that during installation, Prisma automatically invokes the `prisma generate` command for you.
-In the future, you need to run this command after _every_ change to your Prisma models to update your generated Prisma
+Since Prisma v7, neither the installation nor `prisma migrate dev` invokes the `prisma generate` command for you.
+You need to run this command now, and after _every_ change to your Prisma models, to update your generated Prisma
 Client.
 
 The `prisma generate` command reads your Prisma schema and updates the generated Prisma Client library inside
@@ -605,12 +649,75 @@ export class UserModel implements User {
 }
 ```
 
+## Configure the driver adapter
+
+Since Prisma v7, Prisma Client needs
+a [driver adapter](https://www.prisma.io/docs/orm/overview/databases/database-drivers) to connect to your database.
+The generated `PrismaService` extends `PrismaClient` and gives the `prisma` key of the Ts.ED configuration to its
+constructor, so this is where you set the adapter. Without it, the server fails to start with
+a `PrismaClient was instantiated without any options` error.
+
+Install the adapter for your database:
+
+::: code-group
+
+```sh [SQLite]
+npm install @prisma/adapter-better-sqlite3@7
+```
+
+```sh [PostgreSQL]
+npm install @prisma/adapter-pg@7
+```
+
+:::
+
+Then create the adapter in your `Server.ts` and add it to the `prisma` configuration:
+
+::: code-group
+
+```ts [SQLite]
+import "dotenv/config";
+import {PrismaBetterSqlite3} from "@prisma/adapter-better-sqlite3";
+import {Configuration} from "@tsed/di";
+
+@Configuration({
+  prisma: {
+    adapter: new PrismaBetterSqlite3({url: process.env.DATABASE_URL})
+  }
+})
+export class Server {}
+```
+
+```ts [PostgreSQL]
+import "dotenv/config";
+import {PrismaPg} from "@prisma/adapter-pg";
+import {Configuration} from "@tsed/di";
+
+const connectionString = process.env.DATABASE_URL!;
+const schema = new URL(connectionString).searchParams.get("schema") ?? undefined;
+
+@Configuration({
+  prisma: {
+    adapter: new PrismaPg({connectionString}, {schema})
+  }
+})
+export class Server {}
+```
+
+:::
+
+The `dotenv/config` import must stay on the first line, so that `DATABASE_URL` is defined when the configuration is
+evaluated. With PostgreSQL, the adapter doesn't read the `schema` parameter of the connection URL: pass it as the
+second argument of `PrismaPg`, as above, otherwise Prisma Client queries the `public` schema while `prisma migrate`
+uses the schema of the URL. The other `PrismaClient` options, like `log`, can be set on the same `prisma` key. For MySQL and the other
+databases, pick the matching adapter in the Prisma documentation linked above.
+
 ## Create controllers
 
 Finally, you'll use the repository you generated in the previous sections to implement the different routes of your app.
 
 Now we have to create controllers to expose your business to our consumers. So create the following controllers in
-`src/controllers` directory:
+`src/controllers/rest` directory:
 
 ::: code-group
 
