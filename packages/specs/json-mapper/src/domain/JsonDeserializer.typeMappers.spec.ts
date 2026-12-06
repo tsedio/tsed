@@ -141,6 +141,23 @@ describe("JsonDeserializer type mappers", () => {
     expect(deserializer.map(rawItem(), {type: Item, types}).count).toEqual(101);
   });
 
+  it("should fall back to deserialize when the conversion method is removed during a call", () => {
+    const mapper: any = new PrimitiveMapper();
+    mapper.Number = (data: any) => {
+      mapper.Number = undefined;
+
+      return Number(data) + 1;
+    };
+    mapper.deserialize = (data: any) => `deserialized:${data}`;
+
+    const deserializer = new JsonDeserializer();
+    const types = typesWith(Number, mapper);
+
+    expect(deserializer.map(rawItem(), {type: Item, types})).toEqual(
+      expect.objectContaining({count: 2, scores: ["deserialized:1", "deserialized:2"]})
+    );
+  });
+
   it("should keep the last of two mappers sharing a name when the first one changes", () => {
     const byName = {serialize: (value: any) => value, deserialize: (value: any) => `by-name:${value}`};
     const deserializer = new JsonDeserializer();
