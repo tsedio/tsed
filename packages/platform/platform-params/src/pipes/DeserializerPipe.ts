@@ -13,8 +13,18 @@ const PRIMITIVE_TYPES = new Map<unknown, string>([
 ]);
 
 /**
+ * The methods of the built-in mapper, read once: a method replaced on its prototype later is not one of them.
+ */
+const BUILTIN_METHODS: Record<string, unknown> = {
+  Number: PrimitiveMapper.prototype.Number,
+  String: PrimitiveMapper.prototype.String,
+  Boolean: PrimitiveMapper.prototype.Boolean,
+  deserialize: PrimitiveMapper.prototype.deserialize
+};
+
+/**
  * Whether `deserialize()` would return the value unchanged. It runs on every call, so a mapper registered for the
- * type, or a method replaced on the built-in mapper, between two requests is followed.
+ * type, or a method replaced on the built-in mapper or its prototype, between two requests is followed.
  *
  * `ValidationPipe` already casts a primitive parameter: without this check, the value was deserialized a second time.
  */
@@ -41,9 +51,8 @@ function isAlreadyDeserialized(value: any, param: JsonParameterStore) {
   const name: string = type.name;
   const {constructor, deserialize: deserializeMethod} = mapper;
   const conversion = mapper[name];
-  const builtin: Record<string, unknown> = PrimitiveMapper.prototype as any;
 
-  return constructor === PrimitiveMapper && conversion === builtin[name] && deserializeMethod === builtin.deserialize;
+  return constructor === PrimitiveMapper && conversion === BUILTIN_METHODS[name] && deserializeMethod === BUILTIN_METHODS.deserialize;
 }
 
 export class DeserializerPipe implements PipeMethods {
