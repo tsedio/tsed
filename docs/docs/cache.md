@@ -62,6 +62,11 @@ import {Configuration} from "@tsed/di";
 export class Server {}
 ```
 
+::: warning TTL unit
+Ts.ED passes `ttl` and `refreshThreshold` to the store unchanged. The `memory` store of `cache-manager` v5 reads them
+in milliseconds, but some third-party stores read them in seconds. Check the unit of the store you use.
+:::
+
 ### Store Engines
 
 - [node-cache-manager-redis](https://github.com/dial-once/node-cache-manager-redis) (
@@ -89,7 +94,7 @@ const mongooseStore = require("cache-manager-mongoose");
 
 @Configuration({
   cache: {
-    ttl: 300_000, // default TTL in milliseconds
+    ttl: 300, // default TTL in seconds: cache-manager-mongoose expects seconds
     store: mongooseStore,
     mongoose,
     modelOptions: {
@@ -149,7 +154,7 @@ import redisStore from "cache-manager-ioredis";
 
 @Configuration({
   cache: {
-    ttl: 300_000, // default TTL in milliseconds
+    ttl: 300, // default TTL in seconds: cache-manager-ioredis expects seconds
     store: redisStore
   },
   redis: {
@@ -378,6 +383,9 @@ export class MyController {
   }
 }
 ```
+
+The response also gets a `Cache-Control: max-age=<seconds>` header. Ts.ED converts the TTL from milliseconds
+to whole seconds, so `ttl: 500_000` sends `max-age=500`.
 
 ## Define when a value can be cached <Badge text="7.6.0+" />
 

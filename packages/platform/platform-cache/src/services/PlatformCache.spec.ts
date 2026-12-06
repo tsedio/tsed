@@ -413,8 +413,8 @@ describe("PlatformCache", () => {
         }
       });
 
-      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
-      expect(cacheManager.calculateTTL({})).toBe(60_000);
+      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
+      expect(platformCache.calculateTTL({})).toBe(60_000);
       await PlatformTest.reset();
     });
   });

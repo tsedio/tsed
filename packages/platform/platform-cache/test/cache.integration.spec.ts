@@ -47,7 +47,7 @@ class TestCacheController {
   }
 
   @Get("/scenario-2")
-  @UseCache({ttl: 400})
+  @UseCache({ttl: 400_000})
   scenario2() {
     return {info: "hello child"};
   }
@@ -65,7 +65,7 @@ class TestCacheController {
   }
 
   @Get("/scenario-5/:id")
-  @UseCache({ttl: 400})
+  @UseCache({ttl: 400_000})
   scenario5(@PathParams("id") id: string, @QueryParams() model: MyModel) {
     return {info: "hello child", id, ...model};
   }
@@ -90,7 +90,7 @@ describe("Cache", () => {
         "/rest": [TestCacheController]
       },
       cache: {
-        ttl: 300,
+        ttl: 300_000,
         store: "memory"
       }
     })
@@ -105,11 +105,11 @@ describe("Cache", () => {
       const response2 = await request.get("/rest/caches/scenario-1").expect(200);
 
       expect(response.text).toContain("hello world");
-      expect(response.headers["cache-control"]).toMatch(/max-age=300/);
+      expect(response.headers["cache-control"]).toMatch(/max-age=300\b/);
       expect(response.headers["x-cached"]).toEqual(undefined);
 
       expect(response2.text).toContain("hello world");
-      expect(response2.headers["cache-control"]).toMatch(/max-age=300/);
+      expect(response2.headers["cache-control"]).toMatch(/max-age=300\b/);
       expect(response2.headers["x-cached"]).toEqual("true");
       expect(response2.headers["etag"]).toEqual(response.headers["etag"]);
     });
@@ -133,7 +133,7 @@ describe("Cache", () => {
       const response2 = await request.get("/rest/caches/scenario-1").set("cache-control", "no-cache").expect(200);
 
       expect(response2.text).toContain("hello world");
-      expect(response2.headers["cache-control"]).toMatch(/max-age=300/);
+      expect(response2.headers["cache-control"]).toMatch(/max-age=300\b/);
       expect(response2.headers["x-cached"]).toEqual(undefined);
       expect(response2.headers["etag"]).toEqual(response2.headers["etag"]);
     });
@@ -145,11 +145,11 @@ describe("Cache", () => {
       const response2 = await request.get("/rest/caches/scenario-2").expect(200);
 
       expect(response.body).toEqual({info: "hello child"});
-      expect(response.headers["cache-control"]).toMatch(/max-age=400/);
+      expect(response.headers["cache-control"]).toMatch(/max-age=400\b/);
       expect(response.headers["x-cached"]).toEqual(undefined);
 
       expect(response2.body).toEqual({info: "hello child"});
-      expect(response2.headers["cache-control"]).toMatch(/max-age=400/);
+      expect(response2.headers["cache-control"]).toMatch(/max-age=400\b/);
       expect(response2.headers["x-cached"]).toEqual("true");
       expect(response2.headers["etag"]).toEqual(response.headers["etag"]);
     });
