@@ -2,7 +2,7 @@
 
 ### Requirement: Parameter pipes are awaited only when they return a promise
 
-`PlatformParams.getArg()` SHALL run the pipes of a parameter in priority order, pass each pipe the resolved value of the previous one, and await a pipe result only when it is a promise or a thenable. It SHALL keep returning a promise.
+`PlatformParams.getArg()` SHALL run the pipes of a parameter in priority order, pass each pipe the resolved value of the previous one, and await a pipe result whenever it is an object or a function. It SHALL keep returning a promise.
 
 #### Scenario: Synchronous pipes
 
@@ -33,7 +33,7 @@
 
 ### Requirement: The compiled handler waits for a promised instance and its arguments together
 
-The handler returned by `PlatformParams.compileHandler()` for a method with parameters SHALL return a promise, and SHALL wait for the controller instance with `Promise.all()` only when the injector returns a promise.
+The handler returned by `PlatformParams.compileHandler()` for a method with parameters SHALL return a promise, and SHALL wait for the controller instance and the arguments with `Promise.all()`.
 
 #### Scenario: Synchronous instance
 
