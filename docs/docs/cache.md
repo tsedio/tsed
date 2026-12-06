@@ -486,6 +486,54 @@ So, the key is refreshed in background once it is older than 15 minutes, that is
 45 minutes. As long as the method is called, the value is never older than about 15 minutes, and the key expires only if
 the method isn't called for 1 hour.
 
+<svg viewBox="0 0 720 270" width="100%" role="img" aria-labelledby="cache-refresh-title cache-refresh-desc" style="max-width: 720px; font-family: var(--vp-font-family-base); font-size: 13px">
+  <title id="cache-refresh-title">refreshThreshold in Ts.ED and in cache-manager</title>
+  <desc id="cache-refresh-desc">With ttl 1 hour and refreshThreshold 15 minutes, Ts.ED refreshes a value once it is older than 15 minutes. cache-manager refreshes it once its remaining TTL is under 15 minutes, that is, after 45 minutes.</desc>
+  <!-- ttl bracket -->
+  <path d="M150 34 v-6 h540 v6" style="fill: none; stroke: var(--vp-c-text-2)" />
+  <text x="420" y="22" text-anchor="middle" style="fill: var(--vp-c-text-1)">ttl: 1 h</text>
+  <!-- Ts.ED row -->
+  <text x="0" y="56" style="fill: var(--vp-c-text-1); font-weight: 600">Ts.ED</text>
+  <text x="0" y="72" style="fill: var(--vp-c-text-2)">threshold = age</text>
+  <rect x="150" y="44" width="121.5" height="32" style="fill: var(--vp-c-green-soft)" />
+  <rect x="271.5" y="44" width="13.5" height="32" style="fill: var(--vp-c-yellow-1); opacity: 0.35" />
+  <rect x="285" y="44" width="405" height="32" style="fill: var(--vp-c-yellow-soft)" />
+  <text x="210" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
+  <text x="487" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Next call refreshes in background, old value served</text>
+  <path d="M150 82 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-text-2)" />
+  <text x="150" y="102" style="fill: var(--vp-c-text-1)">refreshThreshold: 15 min</text>
+  <text x="150" y="117" style="fill: var(--vp-c-text-2)">minus a jitter of up to 10%</text>
+  <!-- cache-manager row -->
+  <text x="0" y="152" style="fill: var(--vp-c-text-1); font-weight: 600">cache-manager</text>
+  <text x="0" y="168" style="fill: var(--vp-c-text-2)">threshold = remaining</text>
+  <rect x="150" y="140" width="405" height="32" style="fill: var(--vp-c-green-soft)" />
+  <rect x="555" y="140" width="135" height="32" style="fill: var(--vp-c-yellow-soft)" />
+  <text x="352" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
+  <text x="622" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Refresh</text>
+  <path d="M555 178 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-text-2)" />
+  <text x="690" y="198" text-anchor="end" style="fill: var(--vp-c-text-1)">refreshThreshold: 15 min</text>
+  <text x="690" y="213" text-anchor="end" style="fill: var(--vp-c-text-2)">refresh starts at 60 − 15 = 45 min</text>
+  <!-- expiry line -->
+  <line x1="690" y1="40" x2="690" y2="176" style="stroke: var(--vp-c-text-1); stroke-width: 2" />
+  <!-- axis -->
+  <line x1="150" y1="236" x2="690" y2="236" style="stroke: var(--vp-c-divider)" />
+  <g style="stroke: var(--vp-c-divider)">
+    <line x1="150" y1="232" x2="150" y2="240" />
+    <line x1="285" y1="232" x2="285" y2="240" />
+    <line x1="420" y1="232" x2="420" y2="240" />
+    <line x1="555" y1="232" x2="555" y2="240" />
+    <line x1="690" y1="232" x2="690" y2="240" />
+  </g>
+  <g style="fill: var(--vp-c-text-2)" text-anchor="middle">
+    <text x="150" y="254">0</text>
+    <text x="285" y="254">15 min</text>
+    <text x="420" y="254">30 min</text>
+    <text x="555" y="254">45 min</text>
+    <text x="690" y="254" text-anchor="end">60 min: expires</text>
+  </g>
+  <text x="0" y="254" style="fill: var(--vp-c-text-2)">Age of the value</text>
+</svg>
+
 Ts.ED subtracts a jitter of up to 10% of `refreshThreshold`, derived from the key, so that keys don't all refresh at the
 same time. In this example, a key is refreshed once it is between 13.5 and 15 minutes old. After a refresh, the key
 cannot be refreshed again for half of the threshold (about 7 minutes here).
