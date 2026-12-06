@@ -21,8 +21,8 @@ Micro-benchmark of the handler (µs per call, Node 26, same machine and session)
 
 ## What Changes
 
-- `PlatformParams.getArg()` iterates the pipes with a plain loop and awaits a pipe result only when it is a promise (or a thenable). It stays `async`: callers still get a promise, and a pipe error is still wrapped in `ParamValidationError`.
-- `PlatformParams.compileHandler()` waits for the controller instance and the arguments with `Promise.all()` only when the instance is a promise (async factory, request-scoped provider with async dependencies). Otherwise it awaits the arguments alone. The returned handler stays `async`.
+- `PlatformParams.getArg()` iterates the pipes with a plain loop and awaits a pipe result only when it is an object or a function (a primitive cannot be a thenable). It stays `async`: callers still get a promise, and a pipe error is still wrapped in `ParamValidationError`.
+- `PlatformParams.compileHandler()` is unchanged: it still waits for the instance and the arguments with `Promise.all()` (dropped from the first version after review, see design.md).
 - `ValidationPipe` builds the options it passes to the validator (`schema`, `type`, `collectionType`) once per parameter. `compile()` already caches the schema forever, so the validator receives the same schema object as before.
 - `JsonDeserializer` no longer probes every registered type mapper on each `map()` call to detect a mapper that gained or lost the method named after its type: the registered function checks for that method when it is called.
 

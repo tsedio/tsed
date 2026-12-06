@@ -26,7 +26,7 @@ The constraints come from the issue and from `.agents/lessons.md`:
 
 ### 1. `getArg()`: await only a promise
 
-`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when it may be a thenable: an object or a function with a `then` property, own or inherited (`"then" in value`). `in` does not call a `then` accessor, so `await` still reads it once, and a thenable that also has a `subscribe()` method is still adopted (`isPromise()` of `@tsed/core` excludes those, so it is not used here). A primitive is never awaited: it cannot be adopted.
+`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when it is an object or a function: only `await` itself can tell whether such a value is a thenable (a `then` accessor, a subclass, a Proxy that does not report `then` to `in`), and it reads `then` once. A primitive is not awaited (a `then` added to `Number.prototype` or `String.prototype` is not supported).
 
 Kept: `getArg()` is still `async`, a synchronous throw or a rejection of a pipe is still wrapped by `ParamValidationError.from()`, pipes still run one after the other in the same order, and a pipe still receives the resolved value of the previous one.
 
@@ -34,9 +34,9 @@ Changed, on purpose: fewer microtask ticks before the handler runs. Nothing in T
 
 Alternative rejected: making `getArg()` synchronous when every pipe is (tsedio/tsed#3536). It changes the return type of public methods.
 
-### 2. `compileHandler()`: `Promise.all()` only for a promised instance
+### 2. `compileHandler()`: `Promise.all()` kept
 
-For a singleton or a request-scoped provider whose dependencies are synchronous, `inj.invoke()` returns the instance. `Promise.all([instance, args])` then only adds an array and ticks. The handler applies the same check to the instance: an instance that may be a thenable keeps `Promise.all()` (so a rejection of either side is handled as before), otherwise it awaits the arguments alone. `getInstance()` is still called before `getArguments()`, so a synchronous throw of `invoke()` still skips the argument resolution.
+The first version skipped `Promise.all()` when the controller instance was not a promise. The review showed that any object may be adopted by `await` (a Proxy with a virtual `then`), and an instance is always an object, so the exact rule keeps `Promise.all([instance, args])` as on `production`. Cost measured against the first version: +4% on the users handler, +13% on the body handler, still far below `production`.
 
 ### 3. `ValidationPipe`: options built once per parameter
 
