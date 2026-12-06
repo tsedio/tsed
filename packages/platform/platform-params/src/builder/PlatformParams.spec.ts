@@ -523,6 +523,51 @@ describe("PlatformParams", () => {
 
       expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
     });
+    it("should pass the value a thenable with a subscribe() method resolves with to the next pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const thenable = {then: (resolve: any) => resolve("a"), subscribe() {}};
+      const pipes: any[] = [{transform: () => thenable}, {transform: (value: any) => value + "b"}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toEqual("ab");
+    });
+    it("should read the then accessor of a thenable once", async () => {
+      const {param, h, platformParams} = await getParam();
+      let reads = 0;
+      const thenable = {
+        get then() {
+          reads++;
+
+          if (reads > 1) {
+            throw new Error("then read twice");
+          }
+
+          return (resolve: any) => resolve("a");
+        }
+      };
+      const pipes: any[] = [{transform: () => thenable}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toEqual("a");
+      expect(reads).toEqual(1);
+    });
+    it("should reject with a ParamValidationError when a thenable with a subscribe() method rejects in the last pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const thenable = {then: (_: any, reject: any) => reject(new BadRequest("thenable error")), subscribe() {}};
+      const pipes: any[] = [{transform: () => thenable}];
+
+      const error: any = await platformParams.getArg(h, pipes, param).catch((er: any) => er);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.origin.message).toEqual("thenable error");
+    });
+    it("should pass an object without then to the next pipe", async () => {
+      const {param, h, platformParams} = await getParam();
+      const object = {value: "a"};
+      const next = vi.fn((value: any) => value);
+      const pipes: any[] = [{transform: () => object}, {transform: next}];
+
+      expect(await platformParams.getArg(h, pipes, param)).toBe(object);
+      expect(next).toHaveBeenCalledWith(object, param);
+    });
     it("should reject with a ParamValidationError when a pipe throws synchronously", async () => {
       const {param, h, platformParams} = await getParam();
       const next = vi.fn();
