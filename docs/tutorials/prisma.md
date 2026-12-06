@@ -89,7 +89,7 @@ Ts.ED decorators like @@Returns@@ and extends possibilities about the `prisma.sc
 It also generates `PrismaService` and `Repositories`!
 
 This tutorial uses Prisma v7. The `prisma` CLI and `@prisma/client` must be on the same major version, so check both
-in your `package.json` and install v7 of each if they differ:
+in your `package.json` and install v7 of each unless both already use v7:
 
 ```sh
 npm install @prisma/client@7
@@ -150,7 +150,9 @@ npm install dotenv
 ```
 
 ::: tip
-Since Prisma 7.10, `prisma init` names this file `prisma7.config.ts`. The Prisma CLI loads both names. See
+Since Prisma 7.10, `prisma init` names this file `prisma7.config.ts`. The Prisma CLI loads both names. The generated
+file reads `process.env["DATABASE_URL"]` instead of `env("DATABASE_URL")`, so keep the `dotenv/config` import on its
+first line. See
 the [Prisma config reference](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for all the options.
 :::
 
@@ -691,9 +693,12 @@ import "dotenv/config";
 import {PrismaPg} from "@prisma/adapter-pg";
 import {Configuration} from "@tsed/di";
 
+const connectionString = process.env.DATABASE_URL!;
+const schema = new URL(connectionString).searchParams.get("schema") ?? undefined;
+
 @Configuration({
   prisma: {
-    adapter: new PrismaPg({connectionString: process.env.DATABASE_URL})
+    adapter: new PrismaPg({connectionString}, {schema})
   }
 })
 export class Server {}
@@ -702,7 +707,9 @@ export class Server {}
 :::
 
 The `dotenv/config` import must stay on the first line, so that `DATABASE_URL` is defined when the configuration is
-evaluated. The other `PrismaClient` options, like `log`, can be set on the same `prisma` key. For MySQL and the other
+evaluated. With PostgreSQL, the adapter doesn't read the `schema` parameter of the connection URL: pass it as the
+second argument of `PrismaPg`, as above, otherwise Prisma Client queries the `public` schema while `prisma migrate`
+uses the schema of the URL. The other `PrismaClient` options, like `log`, can be set on the same `prisma` key. For MySQL and the other
 databases, pick the matching adapter in the Prisma documentation linked above.
 
 ## Create controllers
