@@ -867,13 +867,13 @@ importers:
         version: 8.18.1
       graphql-ws:
         specifier: 6.0.5
-        version: 6.0.5(graphql@16.12.0)(ws@8.20.1)
+        version: 6.0.5(graphql@16.12.0)(ws@8.23.0)
       typescript:
         specifier: 6.0.2
         version: 6.0.2
       ws:
-        specifier: 8.20.1
-        version: 8.20.1
+        specifier: 8.23.0
+        version: 8.23.0
 
   packages/graphql/typegraphql:
     dependencies:
@@ -2065,7 +2065,7 @@ importers:
         version: 5.25.7
       graphql-ws:
         specifier: 6.0.5
-        version: 6.0.5(graphql@16.12.0)(ws@8.21.1)
+        version: 6.0.5(graphql@16.12.0)(ws@8.23.1)
       method-override:
         specifier: 3.0.0
         version: 3.0.0(supports-color@8.1.1)
@@ -20220,18 +20220,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.20.1:
-    resolution: {integrity: sha512-It4dO0K5v//JtTXuPkfEOaI3uUN87iYPnqo/ZzqCoG3g8uhA66QUMs/SrM0YK7/NAu+r4LMh/9dq2A7k+rHs+w==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.21.0:
     resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
     engines: {node: '>=10.0.0'}
@@ -20244,8 +20232,20 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.21.1:
-    resolution: {integrity: sha512-+0NTnW77fFN/DjQi6k/Sq/Yvk4Sgajw7urW8V+asjXnRgDs9gyGkdb7EzgfhA4goXsRIZKE28fzIXBHEzhuiWw==}
+  ws@8.23.0:
+    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -31597,7 +31597,7 @@ snapshots:
       express: 4.22.2(supports-color@8.1.1)
       graphql: 15.8.0
       subscriptions-transport-ws: 0.11.0(graphql@15.8.0)
-      ws: 8.21.1
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -31631,17 +31631,17 @@ snapshots:
     dependencies:
       graphql: 16.12.0
 
-  graphql-ws@6.0.5(graphql@16.12.0)(ws@8.20.1):
+  graphql-ws@6.0.5(graphql@16.12.0)(ws@8.23.0):
     dependencies:
       graphql: 16.12.0
     optionalDependencies:
-      ws: 8.20.1
+      ws: 8.23.0
 
-  graphql-ws@6.0.5(graphql@16.12.0)(ws@8.21.1):
+  graphql-ws@6.0.5(graphql@16.12.0)(ws@8.23.1):
     dependencies:
       graphql: 16.12.0
     optionalDependencies:
-      ws: 8.21.1
+      ws: 8.23.1
 
   graphql-ws@6.0.6(graphql@16.12.0)(ws@8.21.0):
     dependencies:
@@ -32604,7 +32604,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.21.1
+      ws: 8.23.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -38804,11 +38804,11 @@ snapshots:
 
   ws@8.17.1: {}
 
-  ws@8.20.1: {}
-
   ws@8.21.0: {}
 
-  ws@8.21.1: {}
+  ws@8.23.0: {}
+
+  ws@8.23.1: {}
 
   wsl-utils@0.1.0:
     dependencies:
