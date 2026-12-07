@@ -179,8 +179,8 @@ importers:
         specifier: 8.17.1
         version: 8.17.1
       axios:
-        specifier: 1.15.2
-        version: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+        specifier: 1.21.1
+        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       change-case:
         specifier: 5.4.4
         version: 5.4.4
@@ -316,7 +316,7 @@ importers:
         version: link:tools/vitest
       '@types/axios':
         specifier: 0.14.0
-        version: 0.14.0(debug@4.4.3(supports-color@8.1.1))
+        version: 0.14.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@types/globby':
         specifier: 9.1.0
         version: 9.1.0
@@ -1372,8 +1372,8 @@ importers:
         specifier: 0.0.35
         version: 0.0.35
       axios:
-        specifier: 1.15.2
-        version: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+        specifier: 1.21.1
+        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       body-parser:
         specifier: 2.2.1
         version: 2.2.1(supports-color@8.1.1)
@@ -2875,8 +2875,8 @@ importers:
         specifier: ^8.17.1
         version: 8.17.1
       axios:
-        specifier: 1.15.2
-        version: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+        specifier: 1.21.1
+        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       read-pkg-up:
         specifier: 7.0.1
         version: 7.0.1
@@ -4945,8 +4945,8 @@ importers:
         specifier: 0.0.35
         version: 0.0.35
       axios:
-        specifier: 1.15.2
-        version: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+        specifier: 1.21.1
+        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       typescript:
         specifier: 6.0.2
         version: 6.0.2
@@ -11012,11 +11012,11 @@ packages:
     peerDependencies:
       axios: ^1
 
-  axios@1.15.2:
-    resolution: {integrity: sha512-wLrXxPtcrPTsNlJmKjkPnNPK2Ihe0hn0wGSaTEiHRPxwjvJwT3hKmXF4dpqxmPO9SoNb2FsYXj/xEo0gHN+D5A==}
-
   axios@1.16.1:
     resolution: {integrity: sha512-caYkukvroVPO8KrzuJEb50Hm07KwfBZPEC3VeFHTsqWHvKTsy54hjJz9BS/cdaypROE2rH6xvm9mHX4fgWkr3A==}
+
+  axios@1.21.1:
+    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
 
   b4a@1.6.6:
     resolution: {integrity: sha512-5Tk1HLk6b6ctmjIkAcU/Ujv/1WqiDl0F0JdRCR80VsOcUlHcu7pWeWRlOqQLHfDEsVx9YH/aif5AG4ehoCtTmg==}
@@ -13428,6 +13428,15 @@ packages:
       debug:
         optional: true
 
+  follow-redirects@1.16.3:
+    resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
+    engines: {node: '>=4.0'}
+    peerDependencies:
+      debug: '*'
+    peerDependenciesMeta:
+      debug:
+        optional: true
+
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
@@ -13453,6 +13462,10 @@ packages:
 
   form-data@4.0.5:
     resolution: {integrity: sha512-8RipRLol37bNs2bhoV67fiTEvdTrbMUYcFTiy3+wuuOnUog2QBHCZWXDRijWQfAkhBj2Uf5UnVaiWwA5vdd82w==}
+    engines: {node: '>= 6'}
+
+  form-data@4.0.6:
+    resolution: {integrity: sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==}
     engines: {node: '>= 6'}
 
   formdata-polyfill@4.0.10:
@@ -14014,6 +14027,10 @@ packages:
 
   hasown@2.0.2:
     resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
+    engines: {node: '>= 0.4'}
+
+  hasown@2.0.4:
+    resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
   hdr-histogram-js@3.0.1:
@@ -24470,7 +24487,7 @@ snapshots:
       '@npmcli/arborist': 7.5.4(bluebird@3.7.2)(supports-color@8.1.1)
       '@npmcli/package-json': 5.2.0(bluebird@3.7.2)
       '@npmcli/run-script': 8.1.0(bluebird@3.7.2)(supports-color@8.1.1)
-      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))
+      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))
       '@octokit/plugin-enterprise-rest': 6.0.1
       '@octokit/rest': 19.0.11(encoding@0.1.13)
       aproba: 2.0.0
@@ -24509,7 +24526,7 @@ snapshots:
       npm-package-arg: 11.0.2
       npm-packlist: 8.0.2
       npm-registry-fetch: 17.1.0(supports-color@8.1.1)
-      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))
+      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       p-map: 4.0.0
       p-map-series: 2.1.0
       p-queue: 6.6.2
@@ -24924,29 +24941,30 @@ snapshots:
       - bluebird
       - supports-color
 
-  '@nrwl/devkit@19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))':
+  '@nrwl/devkit@19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))':
     dependencies:
-      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))
+      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))
     transitivePeerDependencies:
       - nx
 
-  '@nrwl/tao@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))':
+  '@nrwl/tao@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))
+      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@swc-node/register'
       - '@swc/core'
       - debug
+      - supports-color
 
-  '@nx/devkit@19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))':
+  '@nx/devkit@19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))':
     dependencies:
-      '@nrwl/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))
+      '@nrwl/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))
       ejs: 3.1.10
       enquirer: 2.3.6
       ignore: 5.3.1
       minimatch: 9.0.3
-      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))
+      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       semver: 7.8.5
       tmp: 0.2.7
       tslib: 2.8.1
@@ -26853,7 +26871,7 @@ snapshots:
       '@samverschueren/stream-to-observable': 0.3.1(rxjs@7.8.2)(zen-observable@0.8.15)
       '@typescript-eslint/typescript-estree': 6.20.0(supports-color@8.1.1)(typescript@6.0.2)
       any-observable: 0.6.0(rxjs@7.8.2)(zen-observable@0.8.15)
-      axios: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 5.6.2
       cli-table3: 0.6.5
       commander: 14.0.2
@@ -26885,7 +26903,7 @@ snapshots:
       '@samverschueren/stream-to-observable': 0.3.1(rxjs@7.8.2)(zen-observable@0.8.15)
       '@typescript-eslint/typescript-estree': 6.20.0(supports-color@8.1.1)(typescript@6.0.2)
       any-observable: 0.6.0(rxjs@7.8.2)(zen-observable@0.8.15)
-      axios: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 5.6.2
       cli-table3: 0.6.5
       commander: 14.0.2
@@ -26974,11 +26992,12 @@ snapshots:
 
   '@types/aws-lambda@8.10.145': {}
 
-  '@types/axios@0.14.0(debug@4.4.3(supports-color@8.1.1))':
+  '@types/axios@0.14.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      axios: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - debug
+      - supports-color
 
   '@types/body-parser@1.19.5':
     dependencies:
@@ -28323,18 +28342,31 @@ snapshots:
       object-code: 2.0.0
       try: 1.0.3
 
-  axios@1.15.2(debug@4.4.3(supports-color@8.1.1)):
-    dependencies:
-      follow-redirects: 1.16.0(debug@4.4.3(supports-color@8.1.1))
-      form-data: 4.0.5
-      proxy-from-env: 2.1.0
-    transitivePeerDependencies:
-      - debug
-
   axios@1.16.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.0(debug@4.3.6(supports-color@8.1.1))
       form-data: 4.0.5
+      https-proxy-agent: 5.0.1(supports-color@8.1.1)
+      proxy-from-env: 2.1.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  axios@1.21.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
+    dependencies:
+      follow-redirects: 1.16.3(debug@4.3.6(supports-color@8.1.1))
+      form-data: 4.0.6
+      https-proxy-agent: 5.0.1(supports-color@8.1.1)
+      proxy-from-env: 2.1.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+    optional: true
+
+  axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+    dependencies:
+      follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
+      form-data: 4.0.6
       https-proxy-agent: 5.0.1(supports-color@8.1.1)
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
@@ -31012,7 +31044,12 @@ snapshots:
     optionalDependencies:
       debug: 4.3.6(supports-color@8.1.1)
 
-  follow-redirects@1.16.0(debug@4.4.3(supports-color@8.1.1)):
+  follow-redirects@1.16.3(debug@4.3.6(supports-color@8.1.1)):
+    optionalDependencies:
+      debug: 4.3.6(supports-color@8.1.1)
+    optional: true
+
+  follow-redirects@1.16.3(debug@4.4.3(supports-color@8.1.1)):
     optionalDependencies:
       debug: 4.4.3(supports-color@8.1.1)
 
@@ -31049,6 +31086,14 @@ snapshots:
       combined-stream: 1.0.8
       es-set-tostringtag: 2.1.0
       hasown: 2.0.2
+      mime-types: 2.1.35
+
+  form-data@4.0.6:
+    dependencies:
+      asynckit: 0.4.0
+      combined-stream: 1.0.8
+      es-set-tostringtag: 2.1.0
+      hasown: 2.0.4
       mime-types: 2.1.35
 
   formdata-polyfill@4.0.10:
@@ -31768,6 +31813,10 @@ snapshots:
       function-bind: 1.1.2
 
   hasown@2.0.2:
+    dependencies:
+      function-bind: 1.1.2
+
+  hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
 
@@ -32923,7 +32972,7 @@ snapshots:
       '@npmcli/arborist': 7.5.4(bluebird@3.7.2)(supports-color@8.1.1)
       '@npmcli/package-json': 5.2.0(bluebird@3.7.2)
       '@npmcli/run-script': 8.1.0(bluebird@3.7.2)(supports-color@8.1.1)
-      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)))
+      '@nx/devkit': 19.8.4(nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))
       '@octokit/plugin-enterprise-rest': 6.0.1
       '@octokit/rest': 19.0.11(encoding@0.1.13)
       aproba: 2.0.0
@@ -32968,7 +33017,7 @@ snapshots:
       npm-package-arg: 11.0.2
       npm-packlist: 8.0.2
       npm-registry-fetch: 17.1.0(supports-color@8.1.1)
-      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))
+      nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       p-map: 4.0.0
       p-map-series: 2.1.0
       p-pipe: 3.1.0
@@ -33453,7 +33502,7 @@ snapshots:
 
   mailgun.js@8.2.2(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
-      axios: 1.16.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.21.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
       base-64: 1.0.0
       url-join: 4.0.1
     transitivePeerDependencies:
@@ -34452,14 +34501,14 @@ snapshots:
 
   nwsapi@2.2.24: {}
 
-  nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1)):
+  nx@19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@napi-rs/wasm-runtime': 0.2.4
-      '@nrwl/tao': 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))
+      '@nrwl/tao': 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@yarnpkg/lockfile': 1.1.0
       '@yarnpkg/parsers': 3.0.0-rc.46
       '@zkochan/js-yaml': 0.0.7
-      axios: 1.15.2(debug@4.4.3(supports-color@8.1.1))
+      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 4.1.0
       cli-cursor: 3.1.0
       cli-spinners: 2.6.1
@@ -34503,6 +34552,7 @@ snapshots:
       '@swc/core': 1.7.28(@swc/helpers@0.5.13)
     transitivePeerDependencies:
       - debug
+      - supports-color
 
   nypm@0.6.2:
     dependencies:
