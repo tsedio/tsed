@@ -274,6 +274,447 @@ describe("mergeSpec", () => {
         swagger: "2.0"
       });
     });
+    it("should preserve distinct same-type schemas when merging identical specs", () => {
+      const createSpec = (): OpenSpec3 => ({
+        openapi: "3.0.1",
+        info: {
+          title: "title",
+          version: "1.0.0"
+        },
+        components: {
+          schemas: {
+            PatternModel: {
+              type: "object",
+              properties: {
+                code: {
+                  allOf: [
+                    {type: "string", pattern: "^a"},
+                    {type: "string", pattern: "z$"}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+
+      expect(mergeSpec(createSpec(), createSpec())).toEqual({
+        openapi: "3.0.1",
+        info: {
+          title: "title",
+          version: "1.0.0"
+        },
+        components: {
+          schemas: {
+            PatternModel: {
+              type: "object",
+              properties: {
+                code: {
+                  allOf: [
+                    {type: "string", pattern: "^a"},
+                    {type: "string", pattern: "z$"}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+    });
+  });
+  describe("anyOf", () => {
+    it("should preserve distinct same-type primitive schemas when merging identical specs", () => {
+      const createSpec = (): OpenSpec3 => ({
+        openapi: "3.0.1",
+        info: {
+          title: "title",
+          version: "1.0.0"
+        },
+        components: {
+          schemas: {
+            Contact: {
+              type: "object",
+              properties: {
+                email: {
+                  anyOf: [
+                    {type: "string", format: "email"},
+                    {type: "string", enum: [""]}
+                  ]
+                },
+                score: {
+                  anyOf: [
+                    {type: "number", minimum: 10},
+                    {type: "number", maximum: 5}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+
+      expect(mergeSpec(createSpec(), createSpec())).toEqual({
+        openapi: "3.0.1",
+        info: {
+          title: "title",
+          version: "1.0.0"
+        },
+        components: {
+          schemas: {
+            Contact: {
+              type: "object",
+              properties: {
+                email: {
+                  anyOf: [
+                    {type: "string", format: "email"},
+                    {type: "string", enum: [""]}
+                  ]
+                },
+                score: {
+                  anyOf: [
+                    {type: "number", minimum: 10},
+                    {type: "number", maximum: 5}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+    });
+    it("should preserve distinct same-type primitive schemas when merging distinct specs", () => {
+      const spec1: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Contact: {
+              type: "object",
+              properties: {
+                email: {
+                  anyOf: [{type: "string", format: "email"}]
+                },
+                score: {
+                  anyOf: [{type: "number", minimum: 10}]
+                }
+              }
+            }
+          }
+        }
+      };
+
+      const spec2: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Contact: {
+              type: "object",
+              properties: {
+                email: {
+                  anyOf: [{type: "string", enum: [""]}]
+                },
+                score: {
+                  anyOf: [{type: "number", maximum: 5}]
+                }
+              }
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec(spec1, spec2)).toEqual({
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Contact: {
+              type: "object",
+              properties: {
+                email: {
+                  anyOf: [
+                    {type: "string", format: "email"},
+                    {type: "string", enum: [""]}
+                  ]
+                },
+                score: {
+                  anyOf: [
+                    {type: "number", minimum: 10},
+                    {type: "number", maximum: 5}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+    });
+    it("should preserve distinct inline object schemas", () => {
+      const createSpec = (): OpenSpec3 => ({
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Payload: {
+              anyOf: [
+                {type: "object", properties: {a: {type: "string"}}, required: ["a"]},
+                {type: "object", properties: {b: {type: "number"}}, required: ["b"]}
+              ]
+            }
+          }
+        }
+      });
+
+      expect(mergeSpec(createSpec(), createSpec())).toEqual(createSpec());
+    });
+    it("should deduplicate array items regardless of key insertion order and preserve distinct items", () => {
+      const spec1: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionArray: {
+              anyOf: [
+                {type: "array", items: {type: "string", format: "email"}},
+                {type: "array", items: {type: "number"}}
+              ]
+            }
+          }
+        }
+      };
+
+      const spec2: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionArray: {
+              anyOf: [
+                {type: "array", items: {format: "email", type: "string"}},
+                {type: "array", items: {type: "boolean"}}
+              ]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec(spec1, spec2)).toEqual({
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionArray: {
+              anyOf: [
+                {type: "array", items: {type: "string", format: "email"}},
+                {type: "array", items: {type: "number"}},
+                {type: "array", items: {type: "boolean"}}
+              ]
+            }
+          }
+        }
+      });
+    });
+    it("should deduplicate equal schemas without type or $ref and preserve distinct ones", () => {
+      const spec1 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Mixed: {
+              anyOf: [{nullable: true}, {const: "x"}, {enum: ["a", "b"]}]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Mixed: {
+              anyOf: [{nullable: true}, {const: "x"}, {const: "y"}, {enum: ["a", "b"]}, {enum: ["c", "d"]}]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Mixed: {
+              anyOf: [{nullable: true}, {const: "x"}, {enum: ["a", "b"]}, {const: "y"}, {enum: ["c", "d"]}]
+            }
+          }
+        }
+      });
+    });
+    it("should deduplicate equal OpenAPI 3.1 type arrays and preserve distinct ones", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            NullableUnion: {
+              anyOf: [{type: ["string", "null"]}]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            NullableUnion: {
+              anyOf: [{type: ["string", "null"]}, {type: ["number", "null"]}]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            NullableUnion: {
+              anyOf: [{type: ["string", "null"]}, {type: ["number", "null"]}]
+            }
+          }
+        }
+      });
+    });
+    it("should deduplicate identical $ref objects and preserve $ref objects with differing sibling keywords", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            RefUnion: {
+              anyOf: [{$ref: "#/components/schemas/User", description: "Primary"}]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            RefUnion: {
+              anyOf: [
+                {$ref: "#/components/schemas/User", description: "Primary"},
+                {$ref: "#/components/schemas/User", description: "Secondary"}
+              ]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            RefUnion: {
+              anyOf: [
+                {$ref: "#/components/schemas/User", description: "Primary"},
+                {$ref: "#/components/schemas/User", description: "Secondary"}
+              ]
+            }
+          }
+        }
+      });
+    });
+    it("should handle boolean schemas without throwing and deduplicate or preserve them", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            BoolUnion: {
+              anyOf: [true, false]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            BoolUnion: {
+              anyOf: [true, false, {type: "string"}]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            BoolUnion: {
+              anyOf: [true, false, {type: "string"}]
+            }
+          }
+        }
+      });
+    });
+    it("should preserve RegExp properties without throwing when merging anyOf and oneOf schemas", () => {
+      const spec1 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            RegexUnion: {
+              anyOf: [{xPattern: /abc/gi}],
+              oneOf: [{xPattern: /abc/gi}]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            RegexUnion: {
+              anyOf: [{xPattern: /abc/gi}, {xPattern: /abc/g}],
+              oneOf: [{xPattern: /abc/gi}, {xPattern: /abc/g}]
+            }
+          }
+        }
+      };
+
+      const merged = mergeSpec<any>(spec1, spec2);
+      const anyOf = merged.components.schemas.RegexUnion.anyOf;
+      const oneOf = merged.components.schemas.RegexUnion.oneOf;
+
+      expect(anyOf).toHaveLength(2);
+      expect(anyOf[0].xPattern).toBeInstanceOf(RegExp);
+      expect(anyOf[0].xPattern.source).toBe("abc");
+      expect(anyOf[0].xPattern.flags).toBe("gi");
+      expect(anyOf[1].xPattern).toBeInstanceOf(RegExp);
+      expect(anyOf[1].xPattern.source).toBe("abc");
+      expect(anyOf[1].xPattern.flags).toBe("g");
+
+      expect(oneOf).toHaveLength(2);
+      expect(oneOf[0].xPattern).toBeInstanceOf(RegExp);
+      expect(oneOf[0].xPattern.source).toBe("abc");
+      expect(oneOf[0].xPattern.flags).toBe("gi");
+      expect(oneOf[1].xPattern).toBeInstanceOf(RegExp);
+      expect(oneOf[1].xPattern.source).toBe("abc");
+      expect(oneOf[1].xPattern.flags).toBe("g");
+    });
   });
   describe("oneOf", () => {
     it("should merge spec", () => {
@@ -407,6 +848,131 @@ describe("mergeSpec", () => {
                   description: "Partial Content"
                 }
               }
+            }
+          }
+        }
+      });
+    });
+    it("should preserve distinct same-type primitive schemas when merging identical and distinct specs", () => {
+      const spec1: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Code: {
+              oneOf: [
+                {type: "string", minLength: 5},
+                {type: "number", minimum: 10}
+              ]
+            }
+          }
+        }
+      };
+
+      const spec2: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Code: {
+              oneOf: [
+                {type: "string", maxLength: 2},
+                {type: "number", maximum: 5}
+              ]
+            }
+          }
+        }
+      };
+
+      const mergedDistinct = mergeSpec(spec1, spec2);
+      expect(mergedDistinct).toEqual({
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            Code: {
+              oneOf: [
+                {type: "string", minLength: 5},
+                {type: "number", minimum: 10},
+                {type: "string", maxLength: 2},
+                {type: "number", maximum: 5}
+              ]
+            }
+          }
+        }
+      });
+
+      expect(mergeSpec(mergedDistinct, structuredClone(mergedDistinct))).toEqual(mergedDistinct);
+    });
+    it("should preserve distinct inline object schemas and deduplicate nullable, type arrays, key-reordered array items, $ref siblings, and booleans", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionModel: {
+              oneOf: [
+                {type: "object", properties: {a: {type: "string"}}, required: ["a"]},
+                {type: "array", items: {type: "string", format: "email"}},
+                {nullable: true},
+                {const: "x"},
+                {enum: ["a", "b"]},
+                {type: ["string", "null"]},
+                {$ref: "#/components/schemas/User", description: "Primary"},
+                true,
+                false
+              ]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionModel: {
+              oneOf: [
+                {type: "object", properties: {b: {type: "number"}}, required: ["b"]},
+                {type: "array", items: {format: "email", type: "string"}},
+                {nullable: true},
+                {const: "x"},
+                {const: "y"},
+                {enum: ["a", "b"]},
+                {type: ["string", "null"]},
+                {type: ["number", "null"]},
+                {$ref: "#/components/schemas/User", description: "Primary"},
+                {$ref: "#/components/schemas/User", description: "Secondary"},
+                true,
+                false
+              ]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        components: {
+          schemas: {
+            UnionModel: {
+              oneOf: [
+                {type: "object", properties: {a: {type: "string"}}, required: ["a"]},
+                {type: "array", items: {type: "string", format: "email"}},
+                {nullable: true},
+                {const: "x"},
+                {enum: ["a", "b"]},
+                {type: ["string", "null"]},
+                {$ref: "#/components/schemas/User", description: "Primary"},
+                true,
+                false,
+                {type: "object", properties: {b: {type: "number"}}, required: ["b"]},
+                {const: "y"},
+                {type: ["number", "null"]},
+                {$ref: "#/components/schemas/User", description: "Secondary"}
+              ]
             }
           }
         }

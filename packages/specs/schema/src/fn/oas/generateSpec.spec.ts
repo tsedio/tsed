@@ -6,6 +6,8 @@ import {
   In,
   Min,
   Name,
+  Nullable,
+  OneOf,
   OperationPath,
   Path,
   Post,
@@ -16,6 +18,8 @@ import {
   s
 } from "../../index.js";
 import {BodyParams} from "@tsed/platform-params";
+import {Ajv} from "ajv";
+import AjvFormats from "ajv-formats";
 import fs from "fs-extra";
 import {join} from "node:path";
 import {validateSpec} from "../../../test/helpers/validateSpec.js";
@@ -298,6 +302,173 @@ describe("s.oas.compile()", () => {
       });
 
       expect(result).toMatchSnapshot();
+    });
+    it("should preserve distinct same-type anyOf schemas on a shared model across controllers and validate with Ajv", async () => {
+      class SharedEmailModel {
+        @AnyOf(s.string().format("email"), s.string().const(""))
+        email: string;
+      }
+
+      @Path("/controller1")
+      class Controller1 {
+        @Post("/post")
+        method(@BodyParams() body: SharedEmailModel) {}
+      }
+
+      @Path("/controller2")
+      class Controller2 {
+        @Post("/post")
+        method(@BodyParams() body: SharedEmailModel) {}
+      }
+
+      const result = s.oas.compile({
+        tokens: [
+          {token: Controller1, rootPath: "/rest"},
+          {token: Controller2, rootPath: "/rest"}
+        ],
+        specVersion: "3.0.1"
+      });
+
+      const modelSchema = (result as any).components.schemas.SharedEmailModel;
+      expect(modelSchema.properties.email).toEqual({
+        anyOf: [
+          {type: "string", format: "email"},
+          {type: "string", enum: [""]}
+        ]
+      });
+      expect(await validateSpec(result, SpecTypes.OPENAPI)).toBe(true);
+
+      const ajv = new Ajv({strict: false});
+      // @ts-ignore
+      AjvFormats(ajv as any);
+      const validate = ajv.compile(modelSchema);
+
+      expect(validate({email: "user@example.com"})).toBe(true);
+      expect(validate({email: ""})).toBe(true);
+      expect(validate({email: "not-an-email"})).toBe(false);
+    });
+    it("should preserve distinct same-type oneOf schemas on a shared model across controllers", async () => {
+      class SharedOneOfModel {
+        @OneOf(s.string().minLength(5), s.string().maxLength(2))
+        code: string;
+      }
+
+      @Path("/controller1")
+      class Controller1 {
+        @Post("/post")
+        method(@BodyParams() body: SharedOneOfModel) {}
+      }
+
+      @Path("/controller2")
+      class Controller2 {
+        @Post("/post")
+        method(@BodyParams() body: SharedOneOfModel) {}
+      }
+
+      const result = s.oas.compile({
+        tokens: [
+          {token: Controller1, rootPath: "/rest"},
+          {token: Controller2, rootPath: "/rest"}
+        ],
+        specVersion: "3.0.1"
+      });
+
+      const modelSchema = (result as any).components.schemas.SharedOneOfModel;
+      expect(modelSchema.properties.code).toEqual({
+        oneOf: [
+          {type: "string", minLength: 5},
+          {type: "string", maxLength: 2}
+        ]
+      });
+      expect(await validateSpec(result, SpecTypes.OPENAPI)).toBe(true);
+
+      const ajv = new Ajv({strict: false});
+      const validate = ajv.compile(modelSchema);
+
+      expect(validate({code: "abcdef"})).toBe(true);
+      expect(validate({code: "a"})).toBe(true);
+      expect(validate({code: "abcd"})).toBe(false);
+    });
+    it("should not duplicate nullable entry when @Nullable(Nested) model is shared across controllers", async () => {
+      class Nested {
+        @Property()
+        id: string;
+      }
+
+      class SharedNullableModel {
+        @Nullable(Nested)
+        nested: Nested | null;
+      }
+
+      @Path("/controller1")
+      class Controller1 {
+        @Post("/post")
+        method(@BodyParams() body: SharedNullableModel) {}
+      }
+
+      @Path("/controller2")
+      class Controller2 {
+        @Post("/post")
+        method(@BodyParams() body: SharedNullableModel) {}
+      }
+
+      const result = s.oas.compile({
+        tokens: [
+          {token: Controller1, rootPath: "/rest"},
+          {token: Controller2, rootPath: "/rest"}
+        ],
+        specVersion: "3.0.1"
+      });
+
+      expect((result as any).components.schemas.SharedNullableModel.properties.nested).toEqual({
+        oneOf: [{$ref: "#/components/schemas/Nested"}, {nullable: true}]
+      });
+      expect(await validateSpec(result, SpecTypes.OPENAPI)).toBe(true);
+    });
+    it("should preserve distinct inline object schemas in @AnyOf on a shared model across controllers", async () => {
+      class SharedInlineObjectModel {
+        @AnyOf(
+          {type: "object", properties: {a: {type: "string"}}, required: ["a"]},
+          {type: "object", properties: {b: {type: "number"}}, required: ["b"]}
+        )
+        payload: {a: string} | {b: number};
+      }
+
+      @Path("/controller1")
+      class Controller1 {
+        @Post("/post")
+        method(@BodyParams() body: SharedInlineObjectModel) {}
+      }
+
+      @Path("/controller2")
+      class Controller2 {
+        @Post("/post")
+        method(@BodyParams() body: SharedInlineObjectModel) {}
+      }
+
+      const result = s.oas.compile({
+        tokens: [
+          {token: Controller1, rootPath: "/rest"},
+          {token: Controller2, rootPath: "/rest"}
+        ],
+        specVersion: "3.0.1"
+      });
+
+      const modelSchema = (result as any).components.schemas.SharedInlineObjectModel;
+      expect(modelSchema.properties.payload).toEqual({
+        anyOf: [
+          {type: "object", properties: {a: {type: "string"}}, required: ["a"]},
+          {type: "object", properties: {b: {type: "number"}}, required: ["b"]}
+        ]
+      });
+      expect(await validateSpec(result, SpecTypes.OPENAPI)).toBe(true);
+
+      const ajv = new Ajv({strict: false});
+      const validate = ajv.compile(modelSchema);
+
+      expect(validate({payload: {a: "hello"}})).toBe(true);
+      expect(validate({payload: {b: 42}})).toBe(true);
+      expect(validate({payload: {}})).toBe(false);
     });
   });
   describe("Swagger 2", () => {
