@@ -396,7 +396,8 @@ export class MyController {
 
 The response also gets a `Cache-Control: max-age=<seconds>` header. Ts.ED converts the TTL from milliseconds
 to whole seconds, so `ttl: 500_000` sends `max-age=500`. This conversion assumes a TTL in milliseconds, the unit of the
-`cache-manager` v5 stores: with a store that reads seconds, the header is 1000 times shorter than the store expiration.
+`cache-manager` v5 stores: with a store that reads seconds, the result is also rounded down, so `ttl: 300` sends
+`max-age=0` and disables HTTP caching.
 
 ## Define when a value can be cached <Badge text="7.6.0+" />
 
@@ -450,7 +451,8 @@ is refreshed once it is older than 15 minutes. You can read the refresh frequenc
 
 This is the recommended strategy: set a long `ttl` and a short `refreshThreshold`.
 
-- The `refreshThreshold` keeps the value fresh: the value is refreshed in background as soon as it is older than the threshold.
+- The `refreshThreshold` keeps the value fresh: the first read of a value older than the threshold starts a background
+  refresh.
 - The long `ttl` is a safety net: the value stays in cache, and is served, even if the source is slow or unavailable
   for a while.
 
@@ -463,8 +465,9 @@ refreshed.
 If `refreshThreshold` is set and the store provides a `ttl` method, Ts.ED checks the remaining TTL of the key after it
 reads a value from cache. If the remaining TTL is under `ttl - refreshThreshold`, that is, if the value is older than
 `refreshThreshold`, Ts.ED spawns a background worker to update the value, following the same rules as standard fetching.
-If the store has no `ttl` method, Ts.ED cannot know the age of the value: it refreshes the key in background on each
-read, at most once per cooldown (see below).
+If the store has no `ttl` method, Ts.ED cannot know the age of the value: when a TTL is set, by the decorator or by the
+`cache.ttl` configuration, it refreshes the key in background on each read, at most once per cooldown (see below).
+Without a TTL, the key is never refreshed in background.
 
 ```typescript
 const currentTTL = cache.ttl(key);
@@ -493,8 +496,9 @@ export class MyService {
 
 In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms).
 So, the key is refreshed in background once it is older than 15 minutes, that is, when its remaining `ttl` is under
-45 minutes. Only a read starts a refresh, and that read still returns the old value: a value read for the first time
-after 50 minutes is served 50 minutes old, and refreshed for the next reads. Freshness also depends on the refresh
+45 minutes (between 45 and 46.5 minutes with the jitter described below). Only a read starts a refresh, and that read
+still returns the old value: a value read for the first time after 50 minutes is served 50 minutes old. Reads that
+arrive before the refresh completes also get the old value; later reads get the refreshed one. Freshness also depends on the refresh
 succeeding: if every refresh fails, the key expires after 1 hour, even if the method is called often.
 
 <svg viewBox="0 0 720 270" width="100%" role="img" aria-labelledby="cache-refresh-title cache-refresh-desc" style="max-width: 720px; font-family: var(--vp-font-family-base); font-size: 13px">
