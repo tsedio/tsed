@@ -16,14 +16,13 @@ function cast(value: any, metadata: JsonParameterStore) {
 
 type ValidateOptions = {schema: any; type: any; collectionType: any};
 
-const VALIDATE_OPTIONS = new WeakMap<JsonParameterStore, ValidateOptions>();
-
 /**
- * The options given to the validator depend on the parameter only: they are built on its first validation.
- * `compile()` never invalidates its own cache, so the schema is the same object as when it was compiled on each call.
+ * The options given to the validator depend on the parameter only: they are built on its first validation and kept
+ * in its metadata. `compile()` never invalidates its own cache, so the schema is the same object as when it was
+ * compiled on each call.
  */
 function getValidateOptions(metadata: JsonParameterStore): ValidateOptions {
-  let options = VALIDATE_OPTIONS.get(metadata);
+  let options = metadata.get<ValidateOptions | undefined>("validate_opts");
 
   if (!options) {
     options = {
@@ -34,7 +33,7 @@ function getValidateOptions(metadata: JsonParameterStore): ValidateOptions {
       collectionType: metadata.collectionType
     };
 
-    VALIDATE_OPTIONS.set(metadata, options);
+    metadata.set("validate_opts", options);
   }
 
   return options;
