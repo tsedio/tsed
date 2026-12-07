@@ -72,10 +72,10 @@ jobs:
         with:
           package_json_file: head/package.json
 
-      - name: Use Node.js 24.18.0
+      - name: Use Node.js 24.23.0
         uses: actions/setup-node@v4
         with:
-          node-version: 24.18.0
+          node-version: 24.23.0
           cache: "pnpm"
           cache-dependency-path: head/pnpm-lock.yaml
 
@@ -195,10 +195,10 @@ jobs:
           sparse-checkout: tools/benchmarks/src
           persist-credentials: false
 
-      - name: Use Node.js 24.18.0
+      - name: Use Node.js 24.23.0
         uses: actions/setup-node@v4
         with:
-          node-version: 24.18.0
+          node-version: 24.23.0
 
       - name: Download the results
         uses: actions/download-artifact@v4
