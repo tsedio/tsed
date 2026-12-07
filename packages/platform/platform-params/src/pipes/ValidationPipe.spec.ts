@@ -1,4 +1,17 @@
-import {AllOf, AnyOf, CollectionOf, JsonParameterStore, OneOf, Post, Property, Required, SpecTypes, getSpec} from "@tsed/schema";
+import {
+  AllOf,
+  AnyOf,
+  CollectionOf,
+  Integer,
+  JsonParameterStore,
+  OneOf,
+  Post,
+  Property,
+  Required,
+  SpecTypes,
+  compile,
+  getSpec
+} from "@tsed/schema";
 import {BodyParams} from "../decorators/bodyParams.js";
 import {PathParams} from "../decorators/pathParams.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
@@ -644,5 +657,61 @@ describe("ValidationPipe", () => {
     // THEN
     expect(result).toEqual(undefined);
     expect(defaultValidator.validate).not.toHaveBeenCalled();
+  });
+  describe("validation options", () => {
+    async function setup() {
+      const pipe = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
+      const calls: any[] = [];
+      const validator = {
+        name: "fake",
+        validate: vi.fn(async (value: any, options: any) => {
+          calls.push({...options});
+          options.schema = "mutated";
+          options.type = "mutated";
+
+          return value;
+        })
+      };
+
+      (pipe as any).validators.set("default", validator);
+
+      class Model {
+        @Property()
+        name: string;
+      }
+
+      class Test {
+        @Post("/")
+        test(@QueryParams("id") @Integer() id: number, @BodyParams() @Required() model: Model) {}
+      }
+
+      return {pipe, validator, calls, Test, Model};
+    }
+
+    it("should give the validator a new options object holding the same schema on each call", async () => {
+      const {pipe, validator, calls, Test} = await setup();
+      const param = JsonParameterStore.get(Test, "test", 0);
+
+      await pipe.transform("1", param);
+      await pipe.transform("2", param);
+
+      expect(validator.validate).toHaveBeenCalledTimes(2);
+      const [first, second] = validator.validate.mock.calls.map(([, options]) => options);
+
+      expect(first).not.toBe(second);
+      expect(calls[0].schema).toBe(calls[1].schema);
+      expect(calls[0]).toEqual({schema: compile(param, {customKeys: true}), type: undefined, collectionType: undefined});
+      expect(calls[0].schema).toBe(compile(param, {customKeys: true}));
+    });
+    it("should give the type of a class parameter", async () => {
+      const {pipe, calls, Test, Model} = await setup();
+      const param = JsonParameterStore.get(Test, "test", 1);
+
+      await pipe.transform({name: "name"}, param);
+      await pipe.transform({name: "name"}, param);
+
+      expect(calls[1].type).toBe(Model);
+      expect(calls[1].schema).toBe(compile(param, {customKeys: true}));
+    });
   });
 });
