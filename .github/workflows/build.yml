@@ -9,6 +9,7 @@ on:
   pull_request:
     branches: [production, alpha, beta, rc]
     types: [opened, synchronize, closed]
+  merge_group:
   workflow_dispatch:
     inputs:
       tag:
@@ -277,13 +278,13 @@ jobs:
             team.json
             packages/third-parties/*/vitest.config.mts
 
-  # Single required status check for branch protection (used by the Dependabot auto-merge):
+  # Single required status check for branch protection and the merge queue (used by the Dependabot auto-merge):
   # job names carry the matrix Node.js version, which changes over time.
   ci-status:
     name: CI status
     runs-on: ubuntu-latest
     needs: [lint, test-core, test-specs, test-platform, test-orm, test-security, test-graphql, test-third-parties]
-    if: always() && github.event_name == 'pull_request' && github.event.action != 'closed'
+    if: always() && (github.event_name == 'merge_group' || (github.event_name == 'pull_request' && github.event.action != 'closed'))
     steps:
       - name: Check jobs result
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
