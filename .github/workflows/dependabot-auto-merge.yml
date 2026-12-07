@@ -26,4 +26,6 @@ jobs:
           gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Not GITHUB_TOKEN: a PR it queues starts no workflow, so the merge queue CI never runs.
+          # GH_TOKEN must be a Dependabot secret too: Dependabot runs only read those.
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
