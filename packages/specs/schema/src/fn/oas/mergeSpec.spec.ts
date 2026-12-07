@@ -1056,6 +1056,124 @@ describe("mergeSpec", () => {
       expect(validateRequired({a: "1", b: "2"})).toBe(true);
       expect(validateRequired({a: "1"})).toBe(false);
     });
+    it("should preserve distinct reordered nested arrays inside literal JSON values while deduplicating schema-level enum, required, type, and property named const", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            ConstLiteral: {
+              anyOf: [{const: {type: ["a", "b"]}}],
+              oneOf: [{const: {type: ["a", "b"]}}]
+            },
+            EnumLiteral: {
+              anyOf: [{enum: [{type: ["a", "b"]}]}],
+              oneOf: [{enum: [{type: ["a", "b"]}]}]
+            },
+            DefaultLiteral: {
+              anyOf: [{default: {required: ["a", "b"]}}],
+              oneOf: [{default: {required: ["a", "b"]}}]
+            },
+            ExamplesLiteral: {
+              anyOf: [{examples: [{type: ["a", "b"]}]}],
+              oneOf: [{examples: [{type: ["a", "b"]}]}]
+            },
+            TypeOrderInsensitive: {
+              oneOf: [{type: ["string", "null"]}]
+            },
+            PropertyNamedConst: {
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    const: {type: "string", enum: ["a", "b"]}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            ConstLiteral: {
+              anyOf: [{const: {type: ["b", "a"]}}],
+              oneOf: [{const: {type: ["b", "a"]}}]
+            },
+            EnumLiteral: {
+              anyOf: [{enum: [{type: ["b", "a"]}]}],
+              oneOf: [{enum: [{type: ["b", "a"]}]}]
+            },
+            DefaultLiteral: {
+              anyOf: [{default: {required: ["b", "a"]}}],
+              oneOf: [{default: {required: ["b", "a"]}}]
+            },
+            ExamplesLiteral: {
+              anyOf: [{examples: [{type: ["b", "a"]}]}],
+              oneOf: [{examples: [{type: ["b", "a"]}]}]
+            },
+            TypeOrderInsensitive: {
+              oneOf: [{type: ["null", "string"]}]
+            },
+            PropertyNamedConst: {
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    const: {type: "string", enum: ["b", "a"]}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            ConstLiteral: {
+              anyOf: [{const: {type: ["a", "b"]}}, {const: {type: ["b", "a"]}}],
+              oneOf: [{const: {type: ["a", "b"]}}, {const: {type: ["b", "a"]}}]
+            },
+            EnumLiteral: {
+              anyOf: [{enum: [{type: ["a", "b"]}]}, {enum: [{type: ["b", "a"]}]}],
+              oneOf: [{enum: [{type: ["a", "b"]}]}, {enum: [{type: ["b", "a"]}]}]
+            },
+            DefaultLiteral: {
+              anyOf: [{default: {required: ["a", "b"]}}, {default: {required: ["b", "a"]}}],
+              oneOf: [{default: {required: ["a", "b"]}}, {default: {required: ["b", "a"]}}]
+            },
+            ExamplesLiteral: {
+              anyOf: [{examples: [{type: ["a", "b"]}]}, {examples: [{type: ["b", "a"]}]}],
+              oneOf: [{examples: [{type: ["a", "b"]}]}, {examples: [{type: ["b", "a"]}]}]
+            },
+            TypeOrderInsensitive: {
+              oneOf: [{type: ["string", "null"]}]
+            },
+            PropertyNamedConst: {
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {
+                    const: {type: "string", enum: ["a", "b"]}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      });
+    });
     it("should preserve distinct inline object schemas and deduplicate nullable, type arrays, key-reordered array items, $ref siblings, and booleans", () => {
       const spec1 = {
         openapi: "3.1.0",

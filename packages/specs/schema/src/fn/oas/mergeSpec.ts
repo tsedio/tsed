@@ -2,6 +2,8 @@ import {OpenSpec2, OpenSpec3} from "@tsed/openspec";
 import {type DeepMergeReducerCB, deepMerge, mergeReducerBuilder} from "@tsed/core";
 
 const UNORDERED_ARRAY_KEYS = new Set(["enum", "required", "type"]);
+const LITERAL_VALUE_KEYS = new Set(["const", "default", "example", "examples"]);
+const SCHEMA_MAP_KEYS = new Set(["properties", "patternProperties", "definitions", "$defs", "dependentSchemas", "dependencies"]);
 
 function isDate(value: unknown): value is Date {
   return Object.prototype.toString.call(value) === "[object Date]";
@@ -12,10 +14,13 @@ function isRegExp(value: unknown): value is RegExp {
 }
 
 function isArraySetEqual(a: unknown[], b: unknown[]): boolean {
-  return a.every((item) => b.some((other) => isDeepEqual(item, other))) && b.every((item) => a.some((other) => isDeepEqual(item, other)));
+  return (
+    a.every((item) => b.some((other) => isDeepEqual(item, other, true))) &&
+    b.every((item) => a.some((other) => isDeepEqual(item, other, true)))
+  );
 }
 
-function isDeepEqual(a: unknown, b: unknown): boolean {
+function isDeepEqual(a: unknown, b: unknown, inLiteral = false, inSchemaMap = false): boolean {
   if (Object.is(a, b)) {
     return true;
   }
@@ -29,7 +34,7 @@ function isDeepEqual(a: unknown, b: unknown): boolean {
       return false;
     }
 
-    return a.every((item, index) => isDeepEqual(item, b[index]));
+    return a.every((item, index) => isDeepEqual(item, b[index], inLiteral));
   }
 
   if (isDate(a) || isDate(b)) {
@@ -57,11 +62,19 @@ function isDeepEqual(a: unknown, b: unknown): boolean {
     const valueA = recordA[key];
     const valueB = recordB[key];
 
+    if (inLiteral) {
+      return isDeepEqual(valueA, valueB, true);
+    }
+
+    if (inSchemaMap) {
+      return isDeepEqual(valueA, valueB, false, false);
+    }
+
     if (UNORDERED_ARRAY_KEYS.has(key) && Array.isArray(valueA) && Array.isArray(valueB)) {
       return isArraySetEqual(valueA, valueB);
     }
 
-    return isDeepEqual(valueA, valueB);
+    return isDeepEqual(valueA, valueB, LITERAL_VALUE_KEYS.has(key), SCHEMA_MAP_KEYS.has(key));
   });
 }
 
