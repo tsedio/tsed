@@ -1,6 +1,8 @@
 import {BaseContext, ProviderScope, ProviderType, inject, injectable, runInContext} from "@tsed/di";
 import {PlatformCache} from "./PlatformCache.js";
 
+const REFRESH_QUEUE_TTL = 2 * 60 * 1000;
+
 /**
  * @platform
  */
@@ -14,7 +16,7 @@ export class PlatformCacheRefreshService {
   }
 
   async addKeyToQueue(key: string) {
-    await this.cache.set(this.cache.buildInternalKey("queue", key), true, {ttl: 120});
+    await this.cache.set(this.cache.buildInternalKey("queue", key), true, {ttl: REFRESH_QUEUE_TTL});
   }
 
   async deleteKeyFromQueue(key: string) {

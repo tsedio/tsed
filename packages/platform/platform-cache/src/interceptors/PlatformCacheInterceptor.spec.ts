@@ -127,7 +127,7 @@ describe("PlatformCacheInterceptor", () => {
       });
 
       expect(cache.get).toHaveBeenCalledWith("$$queue:key");
-      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.del).toHaveBeenCalledWith("$$queue:key");
       expect(cache.ttl).toHaveBeenCalledWith("key");
       expect(next).toHaveBeenCalledWith();
@@ -154,7 +154,7 @@ describe("PlatformCacheInterceptor", () => {
 
       expect(cache.get).toHaveBeenCalledWith("$$queue:key");
       expect(cache.ttl).toHaveBeenCalledWith("key");
-      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.del).toHaveBeenCalledWith("$$queue:key");
       expect(next).not.toHaveBeenCalled();
     });
@@ -179,7 +179,7 @@ describe("PlatformCacheInterceptor", () => {
 
       expect(cache.get).toHaveBeenCalledWith("$$queue:key");
       expect(cache.ttl).toHaveBeenCalledWith("key");
-      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.del).toHaveBeenCalledWith("$$queue:key");
       expect(next).toHaveBeenCalledWith();
     });
@@ -203,7 +203,7 @@ describe("PlatformCacheInterceptor", () => {
 
       expect(cache.get).toHaveBeenCalledWith("$$queue:key");
       expect(cache.get).toHaveBeenCalledWith("$$refresh-cooldown:key");
-      expect(cache.set).not.toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).not.toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.ttl).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
@@ -226,7 +226,7 @@ describe("PlatformCacheInterceptor", () => {
         );
       });
 
-      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.set).toHaveBeenCalledWith("$$refresh-cooldown:key", true, expect.objectContaining({ttl: expect.any(Number)}));
       expect(next).toHaveBeenCalledWith();
     });
@@ -278,7 +278,7 @@ describe("PlatformCacheInterceptor", () => {
       ]);
 
       expect(next).toHaveBeenCalledTimes(1);
-      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+      expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
       expect(cache.set).toHaveBeenCalledWith("$$refresh-cooldown:key", true, expect.objectContaining({ttl: expect.any(Number)}));
     });
   });
