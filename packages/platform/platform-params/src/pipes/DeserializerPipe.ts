@@ -15,11 +15,13 @@ const PRIMITIVE_TYPES = new Map<unknown, string>([
 /**
  * The methods of the built-in mapper, read once: a method replaced on its prototype later is not one of them.
  */
+// the conversion methods are protected: read them through `any`
+const builtin: any = PrimitiveMapper.prototype;
 const BUILTIN_METHODS: Record<string, unknown> = {
-  Number: PrimitiveMapper.prototype.Number,
-  String: PrimitiveMapper.prototype.String,
-  Boolean: PrimitiveMapper.prototype.Boolean,
-  deserialize: PrimitiveMapper.prototype.deserialize
+  Number: builtin.Number,
+  String: builtin.String,
+  Boolean: builtin.Boolean,
+  deserialize: builtin.deserialize
 };
 
 /**
