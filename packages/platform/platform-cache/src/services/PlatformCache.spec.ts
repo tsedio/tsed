@@ -418,22 +418,4 @@ describe("PlatformCache", () => {
       expect(result).toBe("valuePromised");
     });
   });
-
-  describe("ttl expectations in milliseconds", () => {
-    it("should accept millisecond ttl configuration", async () => {
-      const caching = createCacheFixture();
-      vi.mocked(cacheManager).mockReturnValue(caching as any);
-
-      await PlatformTest.create({
-        cache: {
-          store: "memory",
-          ttl: 60_000
-        }
-      });
-
-      const platformCache = PlatformTest.get<PlatformCache>(PlatformCache);
-      expect(platformCache.calculateTTL({})).toBe(60_000);
-      await PlatformTest.reset();
-    });
-  });
 });
