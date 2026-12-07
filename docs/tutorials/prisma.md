@@ -124,8 +124,9 @@ generator tsed {
 }
 ```
 
-Since Prisma v7, the connection URL is no longer set in `schema.prisma`. The Prisma CLI reads it from a
-`prisma.config.ts` file at the root of your project. Create this file if it doesn't exist yet:
+Since Prisma v7, the connection URL is no longer set in `schema.prisma`. The Prisma CLI reads it from a config file
+at the root of your project. If `prisma init` already created `prisma7.config.ts`, edit that file. Otherwise, create
+a `prisma.config.ts` file:
 
 ```ts
 import "dotenv/config";
@@ -150,7 +151,8 @@ npm install dotenv
 ```
 
 ::: tip
-Since Prisma 7.10, `prisma init` names this file `prisma7.config.ts`. The Prisma CLI loads both names. The generated
+Since Prisma 7.10, `prisma init` names this file `prisma7.config.ts`. The Prisma CLI reads `prisma7.config.*` first
+and uses `prisma.config.*` only when no `prisma7.config.*` file exists, so keep a single config file. The generated
 file reads `process.env["DATABASE_URL"]` instead of `env("DATABASE_URL")`, so keep the `dotenv/config` import on its
 first line. See
 the [Prisma config reference](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for all the options.
