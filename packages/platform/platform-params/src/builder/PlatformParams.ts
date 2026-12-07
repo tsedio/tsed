@@ -1,4 +1,4 @@
-import {isPromise} from "@tsed/core";
+import {isPromise, mayBeThenable} from "@tsed/core";
 import {DIContext, injectable, injector, ProviderScope, TokenProvider} from "@tsed/di";
 import {JsonMethodStore, JsonParameterStore, PipeMethods} from "@tsed/schema";
 import {ParamValidationError} from "../errors/ParamValidationError.js";
@@ -6,16 +6,6 @@ import {ParseExpressionPipe} from "../pipes/ParseExpressionPipe.js";
 
 export type PlatformParamsScope<Context extends DIContext = DIContext> = {$ctx: Context} & Record<string, any>;
 export type PlatformParamsCallback<Context extends DIContext = DIContext> = (scope: PlatformParamsScope<Context>) => Promise<any> | any;
-
-/**
- * Whether `await` could adopt the value: any object or function. A `then` method may come from an accessor, a
- * subclass or a Proxy that does not report it, so only `await` itself can tell, reading it once. A primitive skips the
- * microtask ticks of an `await` (a `then` added to `Number.prototype` or `String.prototype` is not supported).
- * @ignore
- */
-function mayBeThenable(value: any): boolean {
-  return value !== null && (typeof value === "object" || typeof value === "function");
-}
 
 /**
  * Platform Params abstraction layer.
