@@ -50,7 +50,7 @@
     "@types/method-override": "0.0.35",
     "axios": "1.21.1",
     "body-parser": "2.4.0",
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "cookie-parser": "1.4.7",
     "method-override": "3.0.0",
     "mongoose": "8.9.5",

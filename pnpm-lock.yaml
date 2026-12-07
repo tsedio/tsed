@@ -948,8 +948,8 @@ importers:
         specifier: ~0.14.1
         version: 0.14.1
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -1299,8 +1299,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -1378,8 +1378,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -1442,8 +1442,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -1855,8 +1855,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -2049,8 +2049,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -2173,8 +2173,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -2429,8 +2429,8 @@ importers:
         specifier: 1.7.5
         version: 1.7.5
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       express:
         specifier: 5.2.1
         version: 5.2.1(supports-color@8.1.1)
@@ -2536,8 +2536,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       fastify:
         specifier: 5.12.8
         version: 5.12.8
@@ -2781,8 +2781,8 @@ importers:
         specifier: 1.7.5
         version: 1.7.5
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       serverless-http:
         specifier: 4.0.0
         version: 4.0.0
@@ -3092,8 +3092,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -3241,8 +3241,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -3516,8 +3516,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -3729,8 +3729,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -3882,8 +3882,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4069,8 +4069,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4175,8 +4175,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4301,8 +4301,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4426,8 +4426,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4649,8 +4649,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -4728,8 +4728,8 @@ importers:
   packages/third-parties/vike:
     dependencies:
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       sirv:
         specifier: ^2.0.4
         version: 2.0.4
@@ -4884,8 +4884,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
       compression:
-        specifier: 1.8.0
-        version: 1.8.0(supports-color@8.1.1)
+        specifier: 1.8.2
+        version: 1.8.2(supports-color@8.1.1)
       cookie-parser:
         specifier: 1.4.7
         version: 1.4.7
@@ -11776,8 +11776,8 @@ packages:
     resolution: {integrity: sha512-AF3r7P5dWxL8MxyITRMlORQNaOA2IkAFaTr4k7BUumjPtRpGDTZpl0Pb1XCO6JeDCBdp126Cgs9sMxqSjgYyRg==}
     engines: {node: '>= 0.6'}
 
-  compression@1.8.0:
-    resolution: {integrity: sha512-k6WLKfunuqCYD3t6AsuPGvQWaKwuLLh2/xHNcX4qE+vIfDNXpSqnrhwA7O53R7WVQUnt8dVAIW+YHr7xTgOgGA==}
+  compression@1.8.2:
+    resolution: {integrity: sha512-o8vI5RE5A6EVVOd9o41jKp41aJom+QTEO/Bx8MYNjexMo/Bv2WOjUfZr+aL0WnYSgymUy6zeguqLTsIhV0gMvQ==}
     engines: {node: '>= 0.8.0'}
 
   concat-map@0.0.1:
@@ -16675,6 +16675,10 @@ packages:
 
   on-headers@1.0.2:
     resolution: {integrity: sha512-pZAE+FJLoyITytdqK0U5s+FIpjN0JP3OzFi/u8Rx+EV5/W+JTWGXG8xFzevE7AjBfDqHv/8vL8qQsIhHnqRkrA==}
+    engines: {node: '>= 0.8'}
+
+  on-headers@1.1.0:
+    resolution: {integrity: sha512-737ZY3yNnXy37FHkQxPzt4UZ2UWPWiCZWLvFZ4fu5cueciegX0zGPnrlY6bwRg4FdQOe9YU8MkmJwGhoMybl8A==}
     engines: {node: '>= 0.8'}
 
   on-net-listen@1.1.2:
@@ -29253,13 +29257,14 @@ snapshots:
     dependencies:
       mime-db: 1.54.0
 
-  compression@1.8.0(supports-color@8.1.1):
+  compression@1.8.2(supports-color@8.1.1):
     dependencies:
       bytes: 3.1.2
       compressible: 2.0.18
       debug: 2.6.9(supports-color@8.1.1)
+      destroy: 1.2.0
       negotiator: 0.6.4
-      on-headers: 1.0.2
+      on-headers: 1.1.0
       safe-buffer: 5.2.1
       vary: 1.1.2
     transitivePeerDependencies:
@@ -34651,6 +34656,8 @@ snapshots:
       ee-first: 1.1.1
 
   on-headers@1.0.2: {}
+
+  on-headers@1.1.0: {}
 
   on-net-listen@1.1.2: {}
 

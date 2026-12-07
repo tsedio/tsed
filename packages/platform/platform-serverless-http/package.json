@@ -75,7 +75,7 @@
     "@tsed/typescript": "workspace:*",
     "@types/aws-lambda": "^8.10.145",
     "@types/compression": "1.7.5",
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "serverless-http": "4.0.0",
     "typescript": "6.0.2",
     "vitest": "4.1.4"
