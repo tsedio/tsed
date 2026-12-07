@@ -14,6 +14,7 @@ import {
   isNil,
   isObject,
   isPrimitive,
+  isPrimitiveArray,
   nameOf
 } from "@tsed/core";
 import {DateMapper} from "../components/DateMapper.js";
@@ -115,14 +116,17 @@ function hasTypeMapperChanged(entry: SerializerTypeMapperEntry, mapper: JsonMapp
  * registered type mappers (e.g., components in `src/components`).
  */
 export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
+  private readonly objectMapper = this.mapObject.bind(this);
+
   constructor() {
     super();
 
-    this.addTypeMapper(Object, this.mapObject.bind(this));
+    this.addTypeMapper(Object, this.objectMapper);
     this.addTypeMapper(Array, this.mapArray.bind(this));
     this.addTypeMapper(Map, this.mapMap.bind(this));
     this.addTypeMapper(Set, this.mapSet.bind(this));
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
+    this.addGlobal("canCopyPrimitiveArray", this.canCopyPrimitiveArray.bind(this));
     this.addTypeMapper("ObjectId", (value: any) => String(value));
   }
 
@@ -268,8 +272,21 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
         nestedMapper = isGeneric ? {id: ""} : this.compile(type, groups);
       }
 
-      return (writer: Writer) =>
+      const callMapper = (writer: Writer) =>
         writer.callMapper(nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
+
+      if (propertyStore.collectionType === Array && !isGeneric && !hasDiscriminator && nestedMapper.fn === this.objectMapper) {
+        // the Object mapper returns strings, numbers and booleans as is (e.g. the items of an @Enum() array):
+        // copy the array instead of calling it once per item
+        return (writer: Writer) => {
+          const copy = writer.if(`canCopyPrimitiveArray(${varKey(key)})`);
+
+          copy.set(varKey(key), `${varKey(key)}.slice()`);
+          callMapper(copy.else());
+        };
+      }
+
+      return callMapper;
     }
 
     if (isGeneric) {
@@ -339,6 +356,14 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
 
       return writer;
     }
+  }
+
+  /**
+   * An array of primitives is copied instead of mapped item by item only while the built-in Object mapper is registered:
+   * it is read at run time, so an Object mapper registered after the model was compiled still receives every item.
+   */
+  private canCopyPrimitiveArray(input: any) {
+    return this.mappers.Object === this.objectMapper && isPrimitiveArray(input);
   }
 
   private mapObject(input: any, {type, ...options}: JsonSerializerOptions) {

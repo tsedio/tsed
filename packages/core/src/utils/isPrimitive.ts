@@ -48,3 +48,28 @@ export function isPrimitiveClass(target: any): boolean {
   // plain comparisons: no array allocated on each call
   return target === String || target === Number || target === Boolean;
 }
+
+/**
+ * Checks if a value is an array holding only primitives (string, number, or boolean), without holes.
+ *
+ * An empty array is accepted. Boxed values (`new String("a")`) and constructors are not primitives.
+ *
+ * @public
+ * @since v8.51.0
+ */
+export function isPrimitiveArray(target: any): target is (string | number | boolean)[] {
+  if (!Array.isArray(target)) {
+    return false;
+  }
+
+  for (let i = 0; i < target.length; i++) {
+    const type = typeof target[i];
+
+    // inlined isPrimitive(): called per item
+    if (type !== "string" && type !== "number" && type !== "boolean") {
+      return false;
+    }
+  }
+
+  return true;
+}

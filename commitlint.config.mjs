@@ -1,4 +1,3 @@
-import {RuleConfigSeverity} from "@commitlint/types";
 import {basename} from "node:path";
 import {globbySync} from "globby";
 import {readFileSync} from "node:fs";
@@ -19,10 +18,11 @@ function findPackages() {
   });
 }
 
+// Rule severity: 0 = disabled, 1 = warning, 2 = error (`@commitlint/types` is not a direct dependency).
 export default {
   extends: ["@commitlint/config-conventional"],
   rules: {
-    "scope-enum": [RuleConfigSeverity.Error, "always", findPackages()],
+    "scope-enum": [2, "always", findPackages()],
     "header-max-length": [0, "always", 120],
     "footer-max-line-length": [0, "always", 200],
     "body-max-line-length": [0, "always", 300]
