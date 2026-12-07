@@ -336,6 +336,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        # The release commit is pushed with these credentials: an admin token bypasses the merge queue
+        # ruleset, while the default GITHUB_TOKEN (github-actions) is rejected with GH013.
+        with:
+          token: ${{ secrets.GH_TOKEN }}
       - name: Install pnpm
         uses: pnpm/action-setup@v6
       - name: Use Node.js ${{ matrix.node-version }}
