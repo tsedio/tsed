@@ -82,7 +82,7 @@
     "@types/koa": "2.15.0",
     "@types/koa-session": "6.4.5",
     "@types/multer": "^2.0.0",
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "fastify": "5.12.8",
     "fastify-plugin": "^5.0.1",
     "koa": "3.1.2",

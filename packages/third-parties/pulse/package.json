@@ -44,7 +44,7 @@
     "@types/cookie-parser": "1.4.7",
     "@types/method-override": "0.0.35",
     "body-parser": "2.4.0",
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "cookie-parser": "1.4.7",
     "method-override": "3.0.0",
     "typescript": "6.0.2",

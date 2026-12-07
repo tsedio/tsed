@@ -61,7 +61,7 @@
     "@tsed/schema": "workspace:*",
     "@tsed/typescript": "workspace:*",
     "@types/compression": "1.7.5",
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "express": "5.2.1",
     "jose": "^6.1.3",
     "supertest": "7.0.0",

@@ -28,7 +28,7 @@
     "test:ci": "vitest run --coverage.thresholds.autoUpdate=true"
   },
   "dependencies": {
-    "compression": "1.8.0",
+    "compression": "1.8.2",
     "sirv": "^2.0.4"
   },
   "devDependencies": {
