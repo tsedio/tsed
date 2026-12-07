@@ -1,4 +1,5 @@
 import {OpenSpec2, OpenSpec3} from "@tsed/openspec";
+import {Ajv} from "ajv";
 import {mergeSpec} from "./mergeSpec.js";
 
 describe("mergeSpec", () => {
@@ -281,6 +282,7 @@ describe("mergeSpec", () => {
           title: "title",
           version: "1.0.0"
         },
+        paths: {},
         components: {
           schemas: {
             PatternModel: {
@@ -304,6 +306,7 @@ describe("mergeSpec", () => {
           title: "title",
           version: "1.0.0"
         },
+        paths: {},
         components: {
           schemas: {
             PatternModel: {
@@ -321,6 +324,67 @@ describe("mergeSpec", () => {
         }
       });
     });
+    it("should preserve distinct array-valued type constraints across separate specs and deduplicate identical ones", () => {
+      const spec1 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            PatternModel: {
+              type: "object",
+              properties: {
+                code: {
+                  allOf: [{type: ["string", "null"], pattern: "^a"}]
+                }
+              }
+            }
+          }
+        }
+      };
+
+      const spec2 = {
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            PatternModel: {
+              type: "object",
+              properties: {
+                code: {
+                  allOf: [
+                    {type: ["string", "null"], pattern: "^a"},
+                    {type: ["string", "null"], pattern: "z$"}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      };
+
+      expect(mergeSpec<any>(spec1, spec2)).toEqual({
+        openapi: "3.1.0",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            PatternModel: {
+              type: "object",
+              properties: {
+                code: {
+                  allOf: [
+                    {type: ["string", "null"], pattern: "^a"},
+                    {type: ["string", "null"], pattern: "z$"}
+                  ]
+                }
+              }
+            }
+          }
+        }
+      });
+    });
   });
   describe("anyOf", () => {
     it("should preserve distinct same-type primitive schemas when merging identical specs", () => {
@@ -330,6 +394,7 @@ describe("mergeSpec", () => {
           title: "title",
           version: "1.0.0"
         },
+        paths: {},
         components: {
           schemas: {
             Contact: {
@@ -359,6 +424,7 @@ describe("mergeSpec", () => {
           title: "title",
           version: "1.0.0"
         },
+        paths: {},
         components: {
           schemas: {
             Contact: {
@@ -386,6 +452,7 @@ describe("mergeSpec", () => {
       const spec1: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Contact: {
@@ -406,6 +473,7 @@ describe("mergeSpec", () => {
       const spec2: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Contact: {
@@ -426,6 +494,7 @@ describe("mergeSpec", () => {
       expect(mergeSpec(spec1, spec2)).toEqual({
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Contact: {
@@ -453,6 +522,7 @@ describe("mergeSpec", () => {
       const createSpec = (): OpenSpec3 => ({
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Payload: {
@@ -471,6 +541,7 @@ describe("mergeSpec", () => {
       const spec1: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             UnionArray: {
@@ -486,6 +557,7 @@ describe("mergeSpec", () => {
       const spec2: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             UnionArray: {
@@ -501,6 +573,7 @@ describe("mergeSpec", () => {
       expect(mergeSpec(spec1, spec2)).toEqual({
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             UnionArray: {
@@ -857,6 +930,7 @@ describe("mergeSpec", () => {
       const spec1: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Code: {
@@ -872,6 +946,7 @@ describe("mergeSpec", () => {
       const spec2: OpenSpec3 = {
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Code: {
@@ -888,6 +963,7 @@ describe("mergeSpec", () => {
       expect(mergedDistinct).toEqual({
         openapi: "3.0.1",
         info: {title: "title", version: "1.0.0"},
+        paths: {},
         components: {
           schemas: {
             Code: {
@@ -903,6 +979,82 @@ describe("mergeSpec", () => {
       });
 
       expect(mergeSpec(mergedDistinct, structuredClone(mergedDistinct))).toEqual(mergedDistinct);
+    });
+    it("should deduplicate enum and required arrays regardless of element order in oneOf and anyOf", () => {
+      const spec1: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            EnumOneOf: {
+              oneOf: [{type: "string", enum: ["a", "b"]}]
+            },
+            RequiredOneOf: {
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {a: {type: "string"}, b: {type: "string"}},
+                  required: ["a", "b"]
+                }
+              ]
+            },
+            RequiredAnyOf: {
+              anyOf: [
+                {
+                  type: "object",
+                  properties: {a: {type: "string"}, b: {type: "string"}},
+                  required: ["a", "b"]
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      const spec2: OpenSpec3 = {
+        openapi: "3.0.1",
+        info: {title: "title", version: "1.0.0"},
+        paths: {},
+        components: {
+          schemas: {
+            EnumOneOf: {
+              oneOf: [{type: "string", enum: ["b", "a"]}]
+            },
+            RequiredOneOf: {
+              oneOf: [
+                {
+                  type: "object",
+                  properties: {a: {type: "string"}, b: {type: "string"}},
+                  required: ["b", "a"]
+                }
+              ]
+            },
+            RequiredAnyOf: {
+              anyOf: [
+                {
+                  type: "object",
+                  properties: {a: {type: "string"}, b: {type: "string"}},
+                  required: ["b", "a"]
+                }
+              ]
+            }
+          }
+        }
+      };
+
+      const merged = mergeSpec(spec1, spec2);
+
+      expect(merged).toEqual(spec1);
+
+      const ajv = new Ajv({strict: false});
+      const validateEnum = ajv.compile(merged.components!.schemas!.EnumOneOf as any);
+      expect(validateEnum("a")).toBe(true);
+      expect(validateEnum("c")).toBe(false);
+
+      const validateRequired = ajv.compile(merged.components!.schemas!.RequiredOneOf as any);
+      expect(validateRequired({a: "1", b: "2"})).toBe(true);
+      expect(validateRequired({a: "1"})).toBe(false);
     });
     it("should preserve distinct inline object schemas and deduplicate nullable, type arrays, key-reordered array items, $ref siblings, and booleans", () => {
       const spec1 = {

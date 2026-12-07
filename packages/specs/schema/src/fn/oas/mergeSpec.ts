@@ -1,12 +1,18 @@
 import {OpenSpec2, OpenSpec3} from "@tsed/openspec";
 import {type DeepMergeReducerCB, deepMerge, mergeReducerBuilder} from "@tsed/core";
 
+const UNORDERED_ARRAY_KEYS = new Set(["enum", "required", "type"]);
+
 function isDate(value: unknown): value is Date {
   return Object.prototype.toString.call(value) === "[object Date]";
 }
 
 function isRegExp(value: unknown): value is RegExp {
   return Object.prototype.toString.call(value) === "[object RegExp]";
+}
+
+function isArraySetEqual(a: unknown[], b: unknown[]): boolean {
+  return a.every((item) => b.some((other) => isDeepEqual(item, other))) && b.every((item) => a.some((other) => isDeepEqual(item, other)));
 }
 
 function isDeepEqual(a: unknown, b: unknown): boolean {
@@ -43,10 +49,20 @@ function isDeepEqual(a: unknown, b: unknown): boolean {
     return false;
   }
 
-  return keysA.every(
-    (key) =>
-      Object.hasOwn(recordB, key) && Object.prototype.propertyIsEnumerable.call(recordB, key) && isDeepEqual(recordA[key], recordB[key])
-  );
+  return keysA.every((key) => {
+    if (!Object.hasOwn(recordB, key) || !Object.prototype.propertyIsEnumerable.call(recordB, key)) {
+      return false;
+    }
+
+    const valueA = recordA[key];
+    const valueB = recordB[key];
+
+    if (UNORDERED_ARRAY_KEYS.has(key) && Array.isArray(valueA) && Array.isArray(valueB)) {
+      return isArraySetEqual(valueA, valueB);
+    }
+
+    return isDeepEqual(valueA, valueB);
+  });
 }
 
 /**
@@ -65,7 +81,7 @@ const allOfTypeOrRefReducer = mergeReducerBuilder((current, value) => {
     return isDeepEqual(current, value);
   }
 
-  if (current.type && isDeepEqual(current.type, value.type)) {
+  if (typeof current.type === "string" && current.type === value.type) {
     if (value.type === "array") {
       return isDeepEqual(current.items, value.items);
     }
