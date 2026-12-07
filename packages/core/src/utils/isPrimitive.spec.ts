@@ -1,5 +1,5 @@
 import {isClass} from "./isClass.js";
-import {isPrimitive, isPrimitiveClass, isPrimitiveOrPrimitiveClass} from "./isPrimitive.js";
+import {isPrimitive, isPrimitiveArray, isPrimitiveClass, isPrimitiveOrPrimitiveClass} from "./isPrimitive.js";
 
 describe("isPrimitive", () => {
   it("should test if an variable content is a primitive", () => {
@@ -43,5 +43,27 @@ describe("isPrimitiveOrPrimitiveClass", () => {
 
   it.each([[Boolean], [String], [Number]])("should keep isClass(%o) false", (value) => {
     expect(isClass(value)).toBe(false);
+  });
+});
+
+describe("isPrimitiveArray", () => {
+  it.each([[[]], [["a", "b"]], [[1, 2]], [[true, false]], [["a", 1, true]]])("should return true for %o", (value) => {
+    expect(isPrimitiveArray(value)).toBe(true);
+  });
+
+  it.each([
+    [[null]],
+    [[undefined]],
+    [["a", {}]],
+    [[new String("a")]],
+    [[String]],
+    [[["a"]]],
+    [["a", , "b"]],
+    ["a"],
+    [{0: "a", length: 1}],
+    [null],
+    [undefined]
+  ])("should return false for %o", (value) => {
+    expect(isPrimitiveArray(value)).toBe(false);
   });
 });

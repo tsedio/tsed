@@ -158,6 +158,17 @@ describe("JsonSerializer collections and plain objects", () => {
 
       expect(result).toEqual({countries: ["BE"]});
     });
+
+    it("should map every item with an Object mapper registered after the model was compiled", () => {
+      const lateSerializer = new JsonSerializer();
+      const countries = [Country.BE, Country.FR];
+
+      expect(lateSerializer.map(Object.assign(new Availability(), {countries}))).toEqual({countries: ["BE", "FR"]});
+
+      lateSerializer.addTypeMapper(Object, (value: any) => `mapped:${value}`);
+
+      expect(lateSerializer.map(Object.assign(new Availability(), {countries}))).toEqual({countries: ["mapped:BE", "mapped:FR"]});
+    });
   });
 
   describe("Set and Map", () => {

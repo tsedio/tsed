@@ -14,6 +14,7 @@ import {
   isNil,
   isObject,
   isPrimitive,
+  isPrimitiveArray,
   nameOf
 } from "@tsed/core";
 import {DateMapper} from "../components/DateMapper.js";
@@ -54,25 +55,6 @@ function getBestType(type: Type<any>, obj: any) {
 
 function varKey(k: string) {
   return `__${k}`;
-}
-
-/**
- * True when the input is an array holding only strings, numbers and booleans, without holes.
- */
-function isPrimitiveArray(input: any) {
-  if (!Array.isArray(input)) {
-    return false;
-  }
-
-  for (let i = 0; i < input.length; i++) {
-    const type = typeof input[i];
-
-    if (type !== "string" && type !== "number" && type !== "boolean") {
-      return false;
-    }
-  }
-
-  return true;
 }
 
 /**
@@ -144,7 +126,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     this.addTypeMapper(Map, this.mapMap.bind(this));
     this.addTypeMapper(Set, this.mapSet.bind(this));
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
-    this.addGlobal("isPrimitiveArray", isPrimitiveArray);
+    this.addGlobal("canCopyPrimitiveArray", this.canCopyPrimitiveArray.bind(this));
     this.addTypeMapper("ObjectId", (value: any) => String(value));
   }
 
@@ -297,7 +279,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
         // the Object mapper returns strings, numbers and booleans as is (e.g. the items of an @Enum() array):
         // copy the array instead of calling it once per item
         return (writer: Writer) => {
-          const copy = writer.if(`isPrimitiveArray(${varKey(key)})`);
+          const copy = writer.if(`canCopyPrimitiveArray(${varKey(key)})`);
 
           copy.set(varKey(key), `${varKey(key)}.slice()`);
           callMapper(copy.else());
@@ -374,6 +356,14 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
 
       return writer;
     }
+  }
+
+  /**
+   * An array of primitives is copied instead of mapped item by item only while the built-in Object mapper is registered:
+   * it is read at run time, so an Object mapper registered after the model was compiled still receives every item.
+   */
+  private canCopyPrimitiveArray(input: any) {
+    return this.mappers.Object === this.objectMapper && isPrimitiveArray(input);
   }
 
   private mapObject(input: any, {type, ...options}: JsonSerializerOptions) {
