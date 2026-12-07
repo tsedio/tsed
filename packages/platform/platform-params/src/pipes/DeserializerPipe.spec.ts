@@ -4,7 +4,8 @@ import {JsonParameterStore} from "@tsed/schema";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
 import {PathParams} from "../decorators/pathParams.js";
-import {getJsonMapperTypes, PrimitiveMapper} from "@tsed/json-mapper";
+import {getJsonMapperTypes, JsonDeserializer, PrimitiveMapper} from "@tsed/json-mapper";
+import {UseDeserialization} from "../decorators/useDeserialization.js";
 
 describe("DeserializerPipe", () => {
   beforeEach(PlatformTest.create);
@@ -62,6 +63,33 @@ describe("DeserializerPipe", () => {
       expect(await transform("abc", 1)).toBe("abc");
       expect(await transform(true, 2)).toBe(true);
       expect(await transform(false, 2)).toBe(false);
+    });
+    it("should not call the deserializer for a value already of its type", async () => {
+      const map = vi.spyOn(JsonDeserializer.prototype, "map");
+
+      try {
+        await transform(42, 0);
+        await transform("abc", 1);
+        await transform(true, 2);
+
+        expect(map).not.toHaveBeenCalled();
+
+        await transform("42", 0);
+
+        expect(map).toHaveBeenCalledTimes(1);
+      } finally {
+        map.mockRestore();
+      }
+    });
+    it("should follow the deserializer options that change the mapping", async () => {
+      class WithOptions {
+        // applied after @PathParams(), which registers its own deserializer options
+        test(@UseDeserialization({store: undefined, type: String}) @PathParams("id") id: number) {}
+      }
+
+      const pipe = await PlatformTest.get<DeserializerPipe>(DeserializerPipe);
+
+      expect(pipe.transform(42, JsonParameterStore.get(WithOptions, "test", 0))).toBe("42");
     });
     it("should cast a raw value", async () => {
       expect(await transform("42", 0)).toBe(42);

@@ -57,16 +57,27 @@ function isAlreadyDeserialized(value: any, param: JsonParameterStore) {
   return constructor === PrimitiveMapper && conversion === BUILTIN_METHODS[name] && deserializeMethod === BUILTIN_METHODS.deserialize;
 }
 
+/**
+ * The deserializer options that can change how a primitive value is mapped (`@UseDeserialization()`).
+ */
+const MAPPING_OPTIONS = ["store", "type", "types", "collectionType"];
+
+function overridesMapping(options: Record<string, unknown> | undefined) {
+  return !!options && MAPPING_OPTIONS.some((key) => key in options);
+}
+
 export class DeserializerPipe implements PipeMethods {
   transform(value: any, param: JsonParameterStore) {
-    if (isAlreadyDeserialized(value, param)) {
+    const options = param.store.get(DeserializerPipe);
+
+    if (!overridesMapping(options) && isAlreadyDeserialized(value, param)) {
       return value;
     }
 
     return deserialize(value, {
       useAlias: true,
       store: param,
-      ...(param.store.get(DeserializerPipe) || {})
+      ...(options || {})
     });
   }
 }
