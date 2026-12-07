@@ -63,9 +63,10 @@ export class Server {}
 ```
 
 ::: warning TTL unit
-Ts.ED passes `ttl` to the store unchanged, and compares `refreshThreshold` with the remaining TTL returned by the store.
-The `memory` store of `cache-manager` v5 uses milliseconds, but some third-party stores use seconds. Express `ttl` and
-`refreshThreshold` in the unit of the store you use.
+Ts.ED passes `ttl` to the store unchanged. To decide when to refresh a key, it compares the remaining TTL returned by
+the store with `ttl - refreshThreshold`. The `memory` store of `cache-manager` v5 uses milliseconds, but some third-party
+stores use seconds. Express `ttl` and `refreshThreshold` in the unit of the store you use. The `Cache-Control` header
+assumes milliseconds (see [Configure TTL](#configure-ttl)).
 :::
 
 ### Store Engines
@@ -208,13 +209,19 @@ You can manually specify a TTL (expiration time in milliseconds) for this specif
 await this.cache.set("key", "value", {ttl: 1000});
 ```
 
-To disable the expiration of a key, set its `ttl` to `null` (or `0`):
+To disable the expiration of a key in the `memory` store, set its `ttl` to `null` (or `0`):
 
 ```typescript
 await this.cache.set("key", "value", {ttl: null});
 ```
 
-To disable the expiration of every key, omit the `ttl` configuration property or set it to `0`.
+To disable the expiration of every key in the `memory` store, omit the `ttl` configuration property or set it to `0`.
+A key stored with its own `ttl` still expires.
+
+::: warning
+Third-party stores can replace a missing or `0` TTL with their own default TTL. Check the documentation of your store
+before relying on keys that never expire.
+:::
 
 To remove an item from the cache, use the `del` method:
 
@@ -388,7 +395,8 @@ export class MyController {
 ```
 
 The response also gets a `Cache-Control: max-age=<seconds>` header. Ts.ED converts the TTL from milliseconds
-to whole seconds, so `ttl: 500_000` sends `max-age=500`.
+to whole seconds, so `ttl: 500_000` sends `max-age=500`. This conversion assumes a TTL in milliseconds, the unit of the
+`cache-manager` v5 stores: with a store that reads seconds, the header is 1000 times shorter than the store expiration.
 
 ## Define when a value can be cached <Badge text="7.6.0+" />
 
@@ -455,6 +463,8 @@ refreshed.
 If `refreshThreshold` is set and the store provides a `ttl` method, Ts.ED checks the remaining TTL of the key after it
 reads a value from cache. If the remaining TTL is under `ttl - refreshThreshold`, that is, if the value is older than
 `refreshThreshold`, Ts.ED spawns a background worker to update the value, following the same rules as standard fetching.
+If the store has no `ttl` method, Ts.ED cannot know the age of the value: it refreshes the key in background on each
+read, at most once per cooldown (see below).
 
 ```typescript
 const currentTTL = cache.ttl(key);
@@ -483,8 +493,9 @@ export class MyService {
 
 In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms).
 So, the key is refreshed in background once it is older than 15 minutes, that is, when its remaining `ttl` is under
-45 minutes. As long as the method is called, the value is never older than about 15 minutes, and the key expires only if
-the method isn't called for 1 hour.
+45 minutes. Only a read starts a refresh, and that read still returns the old value: a value read for the first time
+after 50 minutes is served 50 minutes old, and refreshed for the next reads. Freshness also depends on the refresh
+succeeding: if every refresh fails, the key expires after 1 hour, even if the method is called often.
 
 <svg viewBox="0 0 720 270" width="100%" role="img" aria-labelledby="cache-refresh-title cache-refresh-desc" style="max-width: 720px; font-family: var(--vp-font-family-base); font-size: 13px">
   <title id="cache-refresh-title">refreshThreshold in Ts.ED and in cache-manager</title>
