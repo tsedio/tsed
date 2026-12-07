@@ -53,7 +53,7 @@ import {Configuration} from "@tsed/di";
 
 @Configuration({
   cache: {
-    ttl: 300, // default TTL
+    ttl: 300_000, // default TTL in milliseconds (e.g. 5 minutes)
     store: "memory",
     prefix: "myPrefix" // to namespace all keys related to the cache
     // options depending on the chosen storage type
@@ -61,6 +61,13 @@ import {Configuration} from "@tsed/di";
 })
 export class Server {}
 ```
+
+::: warning TTL unit
+Ts.ED passes `ttl` to the store unchanged. To decide when to refresh a key, it compares the remaining TTL returned by
+the store with `ttl - refreshThreshold`. The `memory` store of `cache-manager` v5 uses milliseconds, but some third-party
+stores use seconds. Express `ttl` and `refreshThreshold` in the unit of the store you use. The `Cache-Control` header
+assumes milliseconds (see [Configure TTL](#configure-ttl)).
+:::
 
 ### Store Engines
 
@@ -89,7 +96,7 @@ const mongooseStore = require("cache-manager-mongoose");
 
 @Configuration({
   cache: {
-    ttl: 300, // default TTL
+    ttl: 300, // default TTL in seconds: cache-manager-mongoose expects seconds
     store: mongooseStore,
     mongoose,
     modelOptions: {
@@ -149,7 +156,7 @@ import redisStore from "cache-manager-ioredis";
 
 @Configuration({
   cache: {
-    ttl: 300, // default TTL
+    ttl: 300, // default TTL in seconds: cache-manager-ioredis expects seconds
     store: redisStore
   },
   redis: {
@@ -194,19 +201,27 @@ To add an item to the cache, use the `set` method:
 await this.cache.set("key", "value");
 ```
 
-The default expiration time of the cache depends on the configured TTL on Server configuration level.
+The default expiration time of the cache depends on the configured TTL (in milliseconds) on Server configuration level.
 
-You can manually specify a TTL (expiration time) for this specific key, as follows:
+You can manually specify a TTL (expiration time in milliseconds) for this specific key, as follows:
 
 ```typescript
 await this.cache.set("key", "value", {ttl: 1000});
 ```
 
-To disable the expiration of the cache, set the `ttl` configuration property to `null`:
+To disable the expiration of a key in the `memory` store, set its `ttl` to `null` (or `0`):
 
 ```typescript
 await this.cache.set("key", "value", {ttl: null});
 ```
+
+To disable the expiration of every key in the `memory` store, omit the `ttl` configuration property or set it to `0`.
+A key stored with its own `ttl` still expires.
+
+::: warning
+Third-party stores can replace a missing or `0` TTL with their own default TTL. Check the documentation of your store
+before relying on keys that never expire.
+:::
 
 To remove an item from the cache, use the `del` method:
 
@@ -361,7 +376,7 @@ export class MyController {
 
 ## Configure TTL
 
-TTL can be defined per endpoint with @@UseCache@@:
+TTL can be defined per endpoint with @@UseCache@@ (in milliseconds):
 
 ```typescript
 import {PlatformContext} from "@tsed/platform-http";
@@ -372,12 +387,17 @@ import {Controller} from "@tsed/di";
 @Controller("/my-path")
 export class MyController {
   @Get("/:id")
-  @UseCache({ttl: 500})
+  @UseCache({ttl: 500_000})
   get(@PathParams("id") id: string) {
     return "something with  " + id;
   }
 }
 ```
+
+The response also gets a `Cache-Control: max-age=<seconds>` header. Ts.ED converts the TTL from milliseconds
+to whole seconds, so `ttl: 500_000` sends `max-age=500`. This conversion assumes a TTL in milliseconds, the unit of the
+`cache-manager` v5 stores: with a store that reads seconds, the result is also rounded down, so `ttl: 300` sends
+`max-age=0`: HTTP caches may still store the response, but treat it as stale at once and revalidate it before reuse.
 
 ## Define when a value can be cached <Badge text="7.6.0+" />
 
@@ -393,7 +413,7 @@ import {Controller} from "@tsed/di";
 @Controller("/my-path")
 export class MyController {
   @Get("/:id")
-  @UseCache({ttl: 500, canCache: "non-nullish"})
+  @UseCache({ttl: 500_000, canCache: "non-nullish"})
   get(@PathParams("id") id: string) {
     return null;
   }
@@ -413,7 +433,7 @@ import {Controller} from "@tsed/di";
 @Controller("/my-path")
 export class MyController {
   @Get("/:id")
-  @UseCache({ttl: 500, canCache: (item: any) => item !== null})
+  @UseCache({ttl: 500_000, canCache: (item: any) => item !== null})
   get(@PathParams("id") id: string) {
     return null;
   }
@@ -422,14 +442,33 @@ export class MyController {
 
 ## Refresh cache keys in background <Badge text="6.103.0+" />
 
-The `caching` module support a mechanism to refresh expiring cache `keys` in background is you use `UseCache` on a
+The `caching` module can refresh cache `keys` in background if you use `UseCache` on a
 Service method (not on controller method).
-This is done by adding a `refreshThreshold` option to the @@UseCache@@ decorator.
+This is done by adding a `refreshThreshold` option to the @@UseCache@@ decorator. Like `ttl`, it is expressed in the unit
+of the store (milliseconds for the `memory` store): Ts.ED compares them with the remaining TTL without any conversion.
 
-If `refreshThreshold` is set and if the `ttl` method is available for the used store,
-after retrieving a value from cache TTL will be checked. If the remaining current `ttl` key is under the
-configured `ttl` - `refreshThreshold`, the system will spawn a background worker to update the value, following same
-rules as standard fetching.
+`refreshThreshold` is the age of a value after which Ts.ED refreshes it: a key cached with `refreshThreshold: 900_000`
+is refreshed once it is older than 15 minutes. You can read the refresh frequency directly from the option.
+
+This is the recommended strategy: set a long `ttl` and a short `refreshThreshold`.
+
+- The `refreshThreshold` keeps the value fresh: a read of a value older than the threshold starts a background refresh,
+  unless a refresh is already running or a previous refresh is still in its cooldown.
+- The long `ttl` is a safety net: the value stays in cache, and is served, even if the source is slow or unavailable
+  for a while.
+
+::: tip
+`cache-manager` gives the opposite meaning to its own `refreshThreshold` option: it refreshes a key when its remaining
+TTL is under the threshold. With Ts.ED, you don't need to compute `ttl - refreshThreshold` to know when a key is
+refreshed.
+:::
+
+If `refreshThreshold` is set and the store provides a `ttl` method, Ts.ED checks the remaining TTL of the key after it
+reads a value from cache. If the remaining TTL is under `ttl - refreshThreshold`, that is, if the value is older than
+`refreshThreshold`, Ts.ED spawns a background worker to update the value, following the same rules as standard fetching.
+If the store has no `ttl` method, Ts.ED cannot know the age of the value: when a TTL is set, by the decorator or by the
+`cache.ttl` configuration, it refreshes the key in background on each read, at most once per cooldown (see below).
+Without a TTL, the key is never refreshed in background.
 
 ```typescript
 const currentTTL = cache.ttl(key);
@@ -439,8 +478,7 @@ if (currentTTL < ttl - refreshThreshold) {
 }
 ```
 
-Meanwhile, the system will return the old value until expiration.
-In the meantime, the system will return the old value until expiration.
+Meanwhile, the system returns the old value.
 
 ```typescript
 import {PlatformContext} from "@tsed/platform-http";
@@ -450,15 +488,71 @@ import {Controller} from "@tsed/di";
 
 @Injectable()
 export class MyService {
-  @UseCache({ttl: 3600, refreshThreshold: 900})
+  @UseCache({ttl: 3_600_000, refreshThreshold: 900_000})
   get(id: string) {
     return "something with " + id;
   }
 }
 ```
 
-In this example, the configured `ttl` is 1 hour and the threshold is 15 minutes. So, the key will be refreshed in
-background if current `ttl` is under 45 minutes.
+In this example, the configured `ttl` is 1 hour (`3_600_000` ms) and the threshold is 15 minutes (`900_000` ms).
+So, the key is refreshed in background once it is older than 15 minutes, that is, when its remaining `ttl` is under
+45 minutes (between 45 and 46.5 minutes with the jitter described below). Only a read starts a refresh, and that read
+still returns the old value: a value read for the first time after 50 minutes is served 50 minutes old. Reads that
+arrive before the refresh completes also get the old value; later reads get the refreshed one. Freshness also depends on the refresh
+succeeding: if every refresh fails, the key expires after 1 hour, even if the method is called often.
+
+<svg viewBox="0 0 720 270" width="100%" role="img" aria-labelledby="cache-refresh-title cache-refresh-desc" style="max-width: 720px; font-family: var(--vp-font-family-base); font-size: 13px">
+  <title id="cache-refresh-title">refreshThreshold in Ts.ED and in cache-manager</title>
+  <desc id="cache-refresh-desc">With ttl 1 hour and refreshThreshold 15 minutes, Ts.ED refreshes a value once it is older than 15 minutes. cache-manager refreshes it once its remaining TTL is under 15 minutes, that is, after 45 minutes.</desc>
+  <!-- ttl bracket -->
+  <path d="M150 34 v-6 h540 v6" style="fill: none; stroke: var(--vp-c-text-2)" />
+  <text x="420" y="22" text-anchor="middle" style="fill: var(--vp-c-text-1)">ttl: 1 h</text>
+  <!-- Ts.ED row -->
+  <text x="0" y="56" style="fill: var(--vp-c-text-1); font-weight: 600">Ts.ED</text>
+  <text x="0" y="72" style="fill: var(--vp-c-text-2)">threshold = age</text>
+  <rect x="150" y="44" width="121.5" height="32" style="fill: var(--vp-c-brand-soft)" />
+  <rect x="271.5" y="44" width="13.5" height="32" style="fill: var(--vp-c-warning-1); opacity: 0.35" />
+  <rect x="285" y="44" width="405" height="32" style="fill: var(--vp-c-warning-soft)" />
+  <text x="210" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
+  <text x="487" y="64" text-anchor="middle" style="fill: var(--vp-c-text-1)">Next call refreshes in background, old value served</text>
+  <path d="M150 82 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-brand-1)" />
+  <text x="150" y="102" style="fill: var(--vp-c-brand-1); font-weight: 600">refreshThreshold: 15 min</text>
+  <text x="150" y="117" style="fill: var(--vp-c-text-2)">minus a jitter of up to 10%</text>
+  <!-- cache-manager row -->
+  <text x="0" y="152" style="fill: var(--vp-c-text-1); font-weight: 600">cache-manager</text>
+  <text x="0" y="168" style="fill: var(--vp-c-text-2)">threshold = remaining</text>
+  <rect x="150" y="140" width="405" height="32" style="fill: var(--vp-c-brand-soft)" />
+  <rect x="555" y="140" width="135" height="32" style="fill: var(--vp-c-warning-soft)" />
+  <text x="352" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Fresh</text>
+  <text x="622" y="160" text-anchor="middle" style="fill: var(--vp-c-text-1)">Refresh</text>
+  <path d="M555 178 v6 h135 v-6" style="fill: none; stroke: var(--vp-c-brand-1)" />
+  <text x="690" y="198" text-anchor="end" style="fill: var(--vp-c-brand-1); font-weight: 600">refreshThreshold: 15 min</text>
+  <text x="690" y="213" text-anchor="end" style="fill: var(--vp-c-text-2)">refresh starts at 60 − 15 = 45 min</text>
+  <!-- expiry line -->
+  <line x1="690" y1="40" x2="690" y2="176" style="stroke: var(--vp-c-text-1); stroke-width: 2" />
+  <!-- axis -->
+  <line x1="150" y1="236" x2="690" y2="236" style="stroke: var(--vp-c-divider)" />
+  <g style="stroke: var(--vp-c-divider)">
+    <line x1="150" y1="232" x2="150" y2="240" />
+    <line x1="285" y1="232" x2="285" y2="240" />
+    <line x1="420" y1="232" x2="420" y2="240" />
+    <line x1="555" y1="232" x2="555" y2="240" />
+    <line x1="690" y1="232" x2="690" y2="240" />
+  </g>
+  <g style="fill: var(--vp-c-text-2)" text-anchor="middle">
+    <text x="150" y="254">0</text>
+    <text x="285" y="254">15 min</text>
+    <text x="420" y="254">30 min</text>
+    <text x="555" y="254">45 min</text>
+    <text x="690" y="254" text-anchor="end">60 min: expires</text>
+  </g>
+  <text x="0" y="254" style="fill: var(--vp-c-text-2)">Age of the value</text>
+</svg>
+
+Ts.ED subtracts a jitter of up to 10% of `refreshThreshold`, derived from the key, so that keys don't all refresh at the
+same time. In this example, a key is refreshed once it is between 13.5 and 15 minutes old. After a refresh, the key
+cannot be refreshed again for half of the threshold (about 7 minutes here).
 
 ## Refresh cached value <Badge text="7.9.0+" />
 
@@ -477,7 +571,7 @@ export class ProductsService {
   @Inject()
   protected pimClient: PimClient;
 
-  @UseCache({prefix: "products", ttl: 3600})
+  @UseCache({prefix: "products", ttl: 3_600_000})
   async getById(id: string) {
     return this.pimClient.get("/products/" + id);
   }
@@ -532,7 +626,7 @@ import {Configuration} from "@tsed/di";
 
 @Configuration({
   cache: {
-    ttl: 300, // default TTL
+    ttl: 300_000, // default TTL in milliseconds
     caches: [memoryCache, someOtherCache]
     // options depending on the chosen storage type
   }

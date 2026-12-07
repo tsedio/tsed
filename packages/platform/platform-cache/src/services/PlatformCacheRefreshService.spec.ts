@@ -36,7 +36,7 @@ describe("PlatformCacheRefreshService", () => {
 
     await service.addKeyToQueue("key");
 
-    expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120});
+    expect(cache.set).toHaveBeenCalledWith("$$queue:key", true, {ttl: 120_000});
     expect(await service.hasKeyInQueue("key")).toBe(true);
 
     await service.deleteKeyFromQueue("key");

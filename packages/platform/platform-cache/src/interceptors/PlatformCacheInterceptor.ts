@@ -19,6 +19,11 @@ import {PlatformCacheRefreshService} from "../services/PlatformCacheRefreshServi
 import {PlatformCachedObject} from "../interfaces/PlatformCachedObject.js";
 import {isEndpoint} from "../utils/isEndpoint.js";
 
+/**
+ * Cache TTLs are in milliseconds, while `Cache-Control: max-age` is in seconds.
+ */
+const toMaxAge = (ttl: number) => `max-age=${Math.max(0, Math.floor(ttl / 1000))}`;
+
 const cleanHeaders = (headers: Record<string, unknown>, blacklist: string[]) => {
   return Object.entries(headers)
     .filter(([key]) => !blacklist.includes(key.toLowerCase()))
@@ -162,7 +167,7 @@ export class PlatformCacheInterceptor implements InterceptorMethods {
 
     if (calculatedTTL !== undefined) {
       currentCtx.response?.setHeaders({
-        "cache-control": `max-age=${calculatedTTL}`
+        "cache-control": toMaxAge(calculatedTTL)
       });
     }
 
@@ -275,7 +280,7 @@ export class PlatformCacheInterceptor implements InterceptorMethods {
         .setHeaders({
           ...headers,
           "x-cached": "true",
-          ...(ttl !== undefined && {"cache-control": `max-age=${ttl}`})
+          ...(ttl !== undefined && {"cache-control": toMaxAge(ttl)})
         })
         .body(data);
 

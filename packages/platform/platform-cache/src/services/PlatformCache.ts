@@ -117,8 +117,13 @@ export class PlatformCache {
     return Promise.resolve(deserialize(this.cache?.get<T>(key), options));
   }
 
-  async set<T>(key: string, value: any, options?: CachingConfig<T>): Promise<T | undefined> {
-    await this.cache?.set(key, value, options?.ttl);
+  /**
+   * Store a value. `ttl` is read by the store (milliseconds for the `memory` store). Use `null` or `0` to disable the expiration.
+   */
+  async set<T>(key: string, value: any, options?: CachingConfig<T> | {ttl?: number | null}): Promise<T | undefined> {
+    const ttl = options?.ttl;
+    // cache-manager stores replace a null ttl by the default ttl: 0 is the value that disables the expiration
+    await this.cache?.set(key, value, ttl === null ? 0 : ttl);
     return;
   }
 
