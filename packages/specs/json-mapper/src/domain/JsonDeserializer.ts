@@ -29,15 +29,6 @@ function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: stri
   return {mapper, name, fn};
 }
 
-/**
- * The registered function follows the methods of the mapper by itself (see `createTypeMapperEntry()`): `map()` does
- * not probe every registered mapper for its conversion method on each call. A replaced mapper, or an entry replaced or
- * removed from the compiler cache, is still detected by `syncTypeMappers()`.
- */
-function hasTypeMapperChanged() {
-  return false;
-}
-
 function isDeserializable(obj: any, options: JsonDeserializerOptions) {
   if ((!!options.collectionType && isNil(obj)) || obj === undefined) {
     return false;
@@ -347,7 +338,8 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
 
     const customMappers: Record<string, any> = {};
 
-    this.syncTypeMappers(types || getJsonMapperTypes(), createTypeMapperEntry, hasTypeMapperChanged);
+    // the registered function follows the methods of the mapper by itself (see createTypeMapperEntry())
+    this.syncTypeMappers(types || getJsonMapperTypes(), createTypeMapperEntry);
 
     const strictGroups = options.strictGroups ?? JsonMapperSettings.strictGroups;
 
