@@ -26,7 +26,7 @@ Micro-benchmark of the handler (µs per call, Node 26, same machine and session)
 - `ValidationPipe` builds the options it passes to the validator (`schema`, `type`, `collectionType`) once per parameter. `compile()` already caches the schema forever, so the validator receives the same schema object as before.
 - `JsonDeserializer` no longer probes every registered type mapper on each `map()` call to detect a mapper that gained or lost the method named after its type: the registered function checks for that method when it is called.
 
-No public API changes, at runtime or in typings: no signature, return type or exported symbol changes, and `runInContext()` is not touched. `chain()`, `AnyToPromise.run()` and `MaybePromise` from tsedio/tsed#3536 are not used.
+No breaking change of a public API, at runtime or in typings: no signature, return type or existing export changes (one export is added: `mayBeThenable()` in `@tsed/core`), and `runInContext()` is not touched. `chain()`, `AnyToPromise.run()` and `MaybePromise` from tsedio/tsed#3536 are not used.
 
 ## Capabilities
 
