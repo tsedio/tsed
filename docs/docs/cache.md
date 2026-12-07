@@ -397,7 +397,7 @@ export class MyController {
 The response also gets a `Cache-Control: max-age=<seconds>` header. Ts.ED converts the TTL from milliseconds
 to whole seconds, so `ttl: 500_000` sends `max-age=500`. This conversion assumes a TTL in milliseconds, the unit of the
 `cache-manager` v5 stores: with a store that reads seconds, the result is also rounded down, so `ttl: 300` sends
-`max-age=0` and disables HTTP caching.
+`max-age=0`: HTTP caches may still store the response, but treat it as stale at once and revalidate it before reuse.
 
 ## Define when a value can be cached <Badge text="7.6.0+" />
 
@@ -444,15 +444,16 @@ export class MyController {
 
 The `caching` module can refresh cache `keys` in background if you use `UseCache` on a
 Service method (not on controller method).
-This is done by adding a `refreshThreshold` option (in milliseconds) to the @@UseCache@@ decorator.
+This is done by adding a `refreshThreshold` option to the @@UseCache@@ decorator. Like `ttl`, it is expressed in the unit
+of the store (milliseconds for the `memory` store): Ts.ED compares them with the remaining TTL without any conversion.
 
 `refreshThreshold` is the age of a value after which Ts.ED refreshes it: a key cached with `refreshThreshold: 900_000`
 is refreshed once it is older than 15 minutes. You can read the refresh frequency directly from the option.
 
 This is the recommended strategy: set a long `ttl` and a short `refreshThreshold`.
 
-- The `refreshThreshold` keeps the value fresh: the first read of a value older than the threshold starts a background
-  refresh.
+- The `refreshThreshold` keeps the value fresh: a read of a value older than the threshold starts a background refresh,
+  unless a refresh is already running or a previous refresh is still in its cooldown.
 - The long `ttl` is a safety net: the value stays in cache, and is served, even if the source is slow or unavailable
   for a while.
 
