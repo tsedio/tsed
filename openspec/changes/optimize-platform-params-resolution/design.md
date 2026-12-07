@@ -26,7 +26,7 @@ The constraints come from the issue and from `.agents/lessons.md`:
 
 ### 1. `getArg()`: await only a promise
 
-`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when it is an object or a function: only `await` itself can tell whether such a value is a thenable (a `then` accessor, a subclass, a Proxy that does not report `then` to `in`), and it reads `then` once. A primitive is not awaited (a `then` added to `Number.prototype` or `String.prototype` is not supported).
+`for await (const pipe of pipes)` over an array awaits each pipe object, then `await pipe.transform()` awaits each result: 6 ticks per parameter for 3 synchronous pipes. The loop becomes a plain `for`, and the result of a pipe is awaited only when it is an object or a function: only `await` itself can tell whether such a value is a thenable (a `then` accessor, a subclass, a Proxy that does not report `then` to `in`), and it reads `then` once. A primitive is not awaited (a `then` added to `Number.prototype` or `String.prototype` is not supported). The check is `mayBeThenable()`, exported by `@tsed/core`.
 
 Kept: `getArg()` is still `async`, a synchronous throw or a rejection of a pipe is still wrapped by `ParamValidationError.from()`, pipes still run one after the other in the same order, and a pipe still receives the resolved value of the previous one.
 
@@ -40,13 +40,13 @@ The first version skipped `Promise.all()` when the controller instance was not a
 
 ### 3. `ValidationPipe`: options built once per parameter
 
-`compile(metadata, {customKeys: true})` returns the schema from a cache that is never invalidated, but each call copies the options and builds a `JSON.stringify` key. `metadata.isClass` is a getter. The pipe keeps the `{schema, type, collectionType}` of a parameter in a module `WeakMap` keyed by the `JsonParameterStore`, and passes a copy to the validator on each call, so a validator that mutates its options cannot corrupt the cache. The class gains no member: no new public or protected surface.
+`compile(metadata, {customKeys: true})` returns the schema from a cache that is never invalidated, but each call copies the options and builds a `JSON.stringify` key. `metadata.isClass` is a getter. The pipe keeps the `{schema, type, collectionType}` of a parameter in its metadata (`metadata.get("validate_opts")`), and passes a copy to the validator on each call, so a validator that mutates its options cannot corrupt the cache. The class gains no member: no new public or protected surface.
 
 Risk: a store whose `type` or `collectionType` changes after its first request. `compile()` already ignores such a change (its cache), and decorators run before the first request.
 
 ### 4. `JsonDeserializer`: check the conversion method when mapping
 
-`syncTypeMappers()` runs on every `map()` and calls `hasTypeMapperChanged()` for the 14 registered mappers, which reads `mapper[name]` (a keyed load on several classes, the most expensive check of the loop) to detect a mapper that gained or lost its conversion method (`PrimitiveMapper.String`...). The registered function now reads `mapper[name]` when it is called and picks the conversion method or `deserialize()` then, so the entry never needs to be rebuilt for that reason, and `hasTypeMapperChanged()` returns `false`.
+`syncTypeMappers()` runs on every `map()` and calls `hasTypeMapperChanged()` for the 14 registered mappers, which reads `mapper[name]` (a keyed load on several classes, the most expensive check of the loop) to detect a mapper that gained or lost its conversion method (`PrimitiveMapper.String`...). The registered function now reads `mapper[name]` when it is called and picks the conversion method or `deserialize()` then, so the entry never needs to be rebuilt for that reason: the deserializer gives `syncTypeMappers()` no `hasChanged` check (the parameter becomes optional).
 
 Kept: a mapper replaced in the container, an entry removed from or replaced in the compiler cache, and the conversion method replaced, removed or added between two calls are all followed as before (the existing tests cover each case). `JsonSerializer` is not changed.
 
