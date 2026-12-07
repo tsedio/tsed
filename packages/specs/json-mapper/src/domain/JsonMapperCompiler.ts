@@ -18,6 +18,7 @@ import {
 } from "@tsed/core";
 import {JsonSchema} from "@tsed/schema";
 import type {JsonMapperMethods} from "../interfaces/JsonMapperMethods.js";
+import {Writer} from "./Writer.js";
 
 /**
  * Signature exposed by compiled mappers. They accept an input value plus contextual options
@@ -48,6 +49,14 @@ export type TypeMapperEntry = {
 };
 
 /**
+ * Value of a removed type mapper slot: never registered in the mapper table, so the guard of the generated code
+ * fails and the call goes through `execMapper()`, which fails as before when nothing registered the id again.
+ */
+function removedTypeMapper(): never {
+  throw new Error("Removed type mapper");
+}
+
+/**
  * Base compiler that turns schema metadata into executable (de)serialization functions.
  * Subclasses supply `map`, `alterValue`, and `createMapper` implementations to specialize
  * the pipeline for serialization or deserialization.
@@ -74,6 +83,12 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    * @protected
    */
   protected mappers: Record<string, JsonMapperCallback<Options>> = {};
+  /**
+   * The function each type mapper was registered with by `addTypeMapper()`, by id. The generated mappers call it
+   * directly while `mappers[id]` is still this function.
+   * @protected
+   */
+  protected typeMapperFns: Record<string, JsonMapperCallback<Options>> = {};
   /**
    * Cached schemas
    * @protected
@@ -108,6 +123,9 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     this.addGlobal("alterValue", this.alterValue.bind(this));
     this.addGlobal("execMapper", this.execMapper.bind(this));
     this.addGlobal("compileAndMap", this.map.bind(this));
+    this.addGlobal("isObjectID", isObjectID);
+    this.addGlobal("mappers", this.mappers);
+    this.addGlobal("typeMapperFns", this.typeMapperFns);
   }
 
   addTypeMapper(model: Type<any> | string, fn: any) {
@@ -122,6 +140,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     );
 
     this.mappers[id] = fn;
+    this.typeMapperFns[id] = fn;
 
     return this;
   }
@@ -133,6 +152,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
       const {id} = store.get("typeMapper")!;
 
       delete this.mappers[id];
+      this.typeMapperFns[id] = removedTypeMapper;
       this.cache.delete(model);
     }
   }
@@ -287,8 +307,34 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     );
   }
 
+  /**
+   * Expression calling the mapper `id` on `key`. A type mapper is called directly, which lets V8 inline it at this
+   * call site, while the mapper table still holds the function `addTypeMapper()` registered and the value is not an
+   * ObjectID. Any other case goes through `execMapper()`, with the same arguments.
+   */
+  protected mapperCall(id: string, key: string, options: string) {
+    const call = Writer.mapper(id, key, options);
+
+    if (!Object.prototype.hasOwnProperty.call(this.typeMapperFns, id)) {
+      return call;
+    }
+
+    const slot = JSON.stringify(id);
+    const isNotObjectID = `((typeof ${key} !== "object" && typeof ${key} !== "function") || !isObjectID(${key}))`;
+
+    return `mappers[${slot}] === typeMapperFns[${slot}] && ${isNotObjectID} ? typeMapperFns[${slot}](${key}, ${options}) : ${call}`;
+  }
+
+  /**
+   * Assign to `key` the result of the mapper `id` (see `mapperCall()`).
+   */
+  protected callMapper(writer: Writer, id: string, key: string, ...options: string[]) {
+    return writer.set(key, this.mapperCall(id, key, Writer.options(...options)));
+  }
+
   protected execMapper(id: string, value: any, options: Options) {
-    if (isObjectID(value)) {
+    // a primitive has no own _bsontype: check objects only
+    if ((typeof value === "object" || typeof value === "function") && isObjectID(value)) {
       return value.toString();
     }
 

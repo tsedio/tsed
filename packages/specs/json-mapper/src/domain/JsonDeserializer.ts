@@ -306,7 +306,8 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
         this.schemes[schemaId] = propertyStore.itemSchema;
 
         return (writer: Writer) => {
-          return writer.callMapper(
+          return this.callMapper(
+            writer,
             nameOf(propertyStore.collectionType),
             varKey(key),
             `id: '${nestedMapper.id}'`,
@@ -317,18 +318,18 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
       }
 
       return (writer: Writer) =>
-        writer.callMapper(nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
+        this.callMapper(writer, nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
     }
 
     if (propertyStore.schema.getGenericOf()) {
       this.schemes[schemaId] = propertyStore.schema;
 
       return (writer: Writer) => {
-        return writer.callMapper(nestedMapper.id, varKey(key), formatOpts, `generics: schemes['${schemaId}'].getGenericOf()`);
+        return this.callMapper(writer, nestedMapper.id, varKey(key), formatOpts, `generics: schemes['${schemaId}'].getGenericOf()`);
       };
     }
 
-    return (writer: Writer) => writer.callMapper(nestedMapper.id, varKey(key), formatOpts);
+    return (writer: Writer) => this.callMapper(writer, nestedMapper.id, varKey(key), formatOpts);
   }
 
   private mapOptions({groups, useAlias = true, types, ...options}: JsonDeserializerOptions<any, any>): JsonDeserializerOptions {
@@ -393,7 +394,7 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     if (additionalProperties && additionalProperties instanceof JsonSchema) {
       const nestedMapper = this.compile(additionalProperties.class, groups);
 
-      each.set("obj[key]", Writer.mapper(nestedMapper.id, "input[key]", "options"));
+      each.set("obj[key]", this.mapperCall(nestedMapper.id, "input[key]", "options"));
 
       return writer;
     }
