@@ -24,6 +24,7 @@ How to use
 - [x] packages/core/src/utils/chain.ts — `chain` documents the same-tick and the promise paths, and the rejection without `onError`
 - [x] packages/core/src/utils/deepClone.ts — `deepClone` lists the supported values, primitive wrappers included
 - [x] packages/core/src/utils/isBoolean.ts — `isBoolean` is primitive only and points to `isBooleanOrBooleanClass` for constructors and wrappers
+- [x] packages/core/src/utils/mayBeThenable.ts — `mayBeThenable` tells whether `await` could adopt a value, without reading `then`
 - [x] packages/core/src/utils/isPrimitive.ts — `isPrimitive` is primitive only and points to `isPrimitiveOrPrimitiveClass` for constructors and wrappers; `isPrimitiveArray` documents holes, boxed values and the empty array
 
 #### types
@@ -32,4 +33,4 @@ How to use
 
 ---
 
-Last updated: 2026-11-10
+Last updated: 2026-12-07

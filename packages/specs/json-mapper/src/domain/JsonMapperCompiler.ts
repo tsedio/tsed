@@ -246,11 +246,12 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    * @param types The type mappers by model.
    * @param create Build the entry, and the function, a type mapper is registered with.
    * @param hasChanged Tell whether the mapper changed since its entry was built, beyond being replaced by another mapper.
+   * Omit it when the registered function follows the mapper methods by itself.
    */
   protected syncTypeMappers<Entry extends TypeMapperEntry>(
     types: Map<Type | Symbol | string, JsonMapperMethods>,
     create: (mapper: JsonMapperMethods, model: any, name: string) => Entry,
-    hasChanged: (entry: Entry, mapper: JsonMapperMethods) => boolean
+    hasChanged?: (entry: Entry, mapper: JsonMapperMethods) => boolean
   ) {
     types.forEach((mapper, model) => {
       if (model !== Array && model !== Set && model !== Map && this.isTypeMapperOutdated(model, mapper, hasChanged)) {
@@ -269,7 +270,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
   private isTypeMapperOutdated<Entry extends TypeMapperEntry>(
     model: any,
     mapper: JsonMapperMethods,
-    hasChanged: (entry: Entry, mapper: JsonMapperMethods) => boolean
+    hasChanged?: (entry: Entry, mapper: JsonMapperMethods) => boolean
   ) {
     const registered = this.typeMappers.get(model) as Entry | undefined;
 
@@ -279,7 +280,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
 
     return (
       registered.mapper !== mapper ||
-      hasChanged(registered, mapper) ||
+      !!hasChanged?.(registered, mapper) ||
       // two models with the same name (Date and "Date") share the mapper table entry: the last registered one wins
       this.cache.get(model)?.get("typeMapper")?.fn !== registered.fn ||
       this.mappers[registered.name] !== registered.fn

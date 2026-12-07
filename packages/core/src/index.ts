@@ -65,6 +65,7 @@ export * from "./utils/isStream.js";
 export * from "./utils/isString.js";
 export * from "./utils/isSymbol.js";
 export * from "./utils/isTemporal.js";
+export * from "./utils/mayBeThenable.js";
 export * from "./utils/methodsOf.js";
 export * from "./utils/nameOf.js";
 export * from "./utils/objectKeys.js";

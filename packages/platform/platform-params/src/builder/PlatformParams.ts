@@ -1,4 +1,4 @@
-import {isPromise} from "@tsed/core";
+import {isPromise, mayBeThenable} from "@tsed/core";
 import {DIContext, injectable, injector, ProviderScope, TokenProvider} from "@tsed/di";
 import {JsonMethodStore, JsonParameterStore, PipeMethods} from "@tsed/schema";
 import {ParamValidationError} from "../errors/ParamValidationError.js";
@@ -89,10 +89,15 @@ export class PlatformParams {
     param: JsonParameterStore
   ): Promise<any> {
     try {
-      let value = scope;
+      let value: any = scope;
 
-      for await (const pipe of pipes) {
-        value = await pipe.transform(value, param);
+      // a synchronous pipe is not awaited: only a value that may be a thenable is waited for
+      for (let i = 0; i < pipes.length; i++) {
+        value = pipes[i].transform(value, param);
+
+        if (mayBeThenable(value)) {
+          value = await value;
+        }
       }
 
       return value;
