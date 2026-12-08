@@ -394,7 +394,8 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     if (additionalProperties && additionalProperties instanceof JsonSchema) {
       const nestedMapper = this.compile(additionalProperties.class, groups);
 
-      each.set("obj[key]", this.mapperCall(nestedMapper.id, "input[key]", "options"));
+      // read the value once: the mapper call reads it several times
+      each.const("value", "input[key]").set("obj[key]", this.mapperCall(nestedMapper.id, "value", "options"));
 
       return writer;
     }

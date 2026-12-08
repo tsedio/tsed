@@ -28,13 +28,17 @@
 
 ### A slot per type mapper, guarded by identity
 
-`typeMapperFns` is a plain object owned by the compiler and injected once in the globals. `addTypeMapper(model, fn)` writes `typeMapperFns[id] = fn` next to `mappers[id] = fn`. Before the direct call, the generated code checks `mappers[id] === typeMapperFns[id]`. So a direct write to `this.mappers`, by a subclass for example, falls back to `execMapper()` and its lookup, as today.
+`typeMapperFns` is a plain object owned by the compiler and injected once in the globals. `addTypeMapper(model, fn)` writes `typeMapperFns[id] = fn` next to `mappers[id] = fn`. Before the direct call, the generated code checks `mappers[id] === typeMapperFns[id]`. So a direct write to `this.mappers`, by a subclass for example, falls back to `execTypeMapper()`, which reads the current table, as `execMapper()` does today.
 
-`removeTypeMapper()` deletes `mappers[id]` and sets `typeMapperFns[id]` to `removedTypeMapper`, a function that is never registered. The guard then fails. When nothing has registered the id again, `execMapper()` throws the same `TypeError` as today.
+`removeTypeMapper()` deletes `mappers[id]` and sets `typeMapperFns[id]` to `removedTypeMapper`, a function that is never registered. The guard then fails. When nothing has registered the id again, `execTypeMapper()` throws the same `TypeError` as `execMapper()` today.
 
 Two models with the same name (`Date` and `"Date"`) share the id. The last `addTypeMapper()` call wins in both tables, as it already does in `mappers`.
 
 Rejected: no guard, calling `typeMapperFns[id]` alone. It is cheaper, but a direct write to `mappers` would be ignored. The guard costs one keyed load per value, and the measurements report both variants.
+
+### A mapper table replaced by a subclass
+
+The compiled mappers hold the `mappers` and `typeMapperFns` objects they were compiled with. A subclass can replace `this.mappers` with a new object. `syncTypeMappers()`, run by every `map()` call, compares `this.mappers` with the injected table. When they differ, it sets every slot of the old `typeMapperFns` to `removedTypeMapper`, so the compiled mappers fall back to the current table. It then injects the new table and a new `typeMapperFns`, holding the type mapper ids that the new table defines, for the next compiled mappers. The check costs one comparison per `map()` call.
 
 ### Which ids are called directly
 
@@ -55,7 +59,9 @@ The discriminator switch calls model mappers only, so it is unchanged.
 
 ### `isObjectID()` only for an object or a function
 
-`isObjectID(v)` is `!!(v && v._bsontype)`. A primitive has no own `_bsontype`, so the generated guard and `execMapper()` call `isObjectID()` only when `typeof v` is `"object"` or `"function"`. An ObjectID still reaches `execMapper()`, which returns `value.toString()`. A polluted `String.prototype._bsontype` is not supported.
+`isObjectID(v)` is `!!(v && v._bsontype)`. A primitive has no own `_bsontype`, so the generated code and `execMapper()` call `isObjectID()` only when `typeof v` is `"object"` or `"function"`. A polluted `String.prototype._bsontype` is not supported.
+
+As in `execMapper()`, the ObjectID check comes first and the mapper table is read after it, and the marker is read once: an ObjectID is mapped to `value.toString()` in the generated code, and the fallback `execTypeMapper()` does not check it again.
 
 ### Options
 
@@ -65,7 +71,7 @@ The direct call passes the same options expression as `execMapper()`, so a custo
 
 - [The generated source is longer] → the snapshot tests of the generated mappers change. The source is only read when debugging a mapper.
 - [A spy on `execMapper` sees fewer calls] → this is not a public contract.
-- [A value expression is read several times] → the generated code reads the property variable (`__key`) or `input[key]`, both free of side effects.
+- [A value expression is read several times] → the generated code reads a variable: the property variable (`__key`), or `value`, which holds `input[key]` for the additional properties (an accessor is read once).
 
 ## Results
 

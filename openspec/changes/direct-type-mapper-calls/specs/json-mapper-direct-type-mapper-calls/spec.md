@@ -50,6 +50,16 @@ The mappers that `JsonSerializer` and `JsonDeserializer` generate SHALL call a r
 - **WHEN** a subclass writes another function in `this.mappers` for a type mapper id
 - **THEN** the generated mappers call that function through `execMapper()`
 
+#### Scenario: Mapper table replaced
+
+- **WHEN** a subclass replaces `this.mappers` with another table, before or after a first mapping
+- **THEN** the next mapping uses the functions of the new table
+
+#### Scenario: Value read once
+
+- **WHEN** an additional property typed by `@AdditionalProperties()` is an accessor, or a value has a `_bsontype` accessor
+- **THEN** the accessor is read once, as before
+
 #### Scenario: ObjectID value
 
 - **WHEN** a property mapped by a type mapper holds an ObjectID

@@ -1,4 +1,4 @@
-import {CollectionOf, Property} from "@tsed/schema";
+import {AdditionalProperties, CollectionOf, Property} from "@tsed/schema";
 
 import {CastError, PrimitiveMapper} from "../components/PrimitiveMapper.js";
 import {JsonDeserializer} from "./JsonDeserializer.js";
@@ -114,6 +114,47 @@ describe("JsonMapper direct type mapper calls", () => {
       expect(() => mapper.map(input(), {type: Item})).toThrow(TypeError);
     });
 
+    it("should use a mapper table replaced on the compiler, before or after a first mapping", () => {
+      const replacedFirst: any = create();
+      replacedFirst.mappers = {...replacedFirst.mappers, Array: () => "replaced"};
+
+      expect(replacedFirst.map(input(), {type: Item}).tags).toEqual("replaced");
+
+      const replacedAfter: any = create();
+      replacedAfter.map(input(), {type: Item});
+      replacedAfter.mappers = {...replacedAfter.mappers, Array: () => "replaced"};
+
+      expect(replacedAfter.map(input(), {type: Item}).tags).toEqual("replaced");
+    });
+
+    it("should read the ObjectID marker of a value once", () => {
+      const mapper = create();
+      let reads = 0;
+      const value = {
+        get _bsontype() {
+          return reads++ === 0 ? "ObjectId" : undefined;
+        },
+        toString: () => "42"
+      };
+
+      expect(mapper.map({...input(), count: value}, {type: Item}).count).toEqual("42");
+      expect(reads).toEqual(1);
+    });
+
+    it("should use a mapper replaced while the ObjectID marker is read", () => {
+      const mapper: any = create();
+      mapper.map(input(), {type: Item});
+
+      const value = {
+        get _bsontype() {
+          mapper.mappers.String = () => "replaced";
+          return undefined;
+        }
+      };
+
+      expect(mapper.map({...input(), label: value}, {type: Item}).label).toEqual("replaced");
+    });
+
     it("should call a mapper written directly in the mapper table", () => {
       const mapper: any = create();
 
@@ -129,6 +170,27 @@ describe("JsonMapper direct type mapper calls", () => {
 
     expect(() => deserializer.map({...rawItem(), count: NaN}, {type: Item})).toThrow(CastError);
     expect(() => deserializer.map({...rawItem(), count: "abc"}, {type: Item})).toThrow(CastError);
+  });
+
+  it("should read a typed additional property once", () => {
+    @AdditionalProperties(Number)
+    class Prices {
+      @Property()
+      label: string;
+    }
+
+    let reads = 0;
+    const raw = {
+      label: "a",
+      get price() {
+        return String(++reads);
+      }
+    };
+
+    expect(new JsonDeserializer().map(raw, {type: Prices, additionalProperties: true} as any)).toEqual(
+      Object.assign(new Prices(), {label: "a", price: 1})
+    );
+    expect(reads).toEqual(1);
   });
 
   it("should keep the last of two type mappers sharing the name Date", () => {

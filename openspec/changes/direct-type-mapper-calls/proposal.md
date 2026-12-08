@@ -6,17 +6,21 @@ This step makes the generated code call the registered function directly, behind
 
 ## What Changes
 
-- `JsonMapperCompiler` keeps one slot per type mapper, `typeMapperFns[id]`. It is injected once in the globals of the generated code, with `mappers` (the `this.mappers` table) and `isObjectID`. `addTypeMapper()` sets the slot. `removeTypeMapper()` sets it to a function that is never registered, so the guard fails.
+- `JsonMapperCompiler` keeps one slot per type mapper, `typeMapperFns[id]`. It is injected once in the globals of the generated code, with `mappers` (the `this.mappers` table), `isObjectID` and `execTypeMapper` (a call through the current table, without the ObjectID check). `addTypeMapper()` sets the slot. `removeTypeMapper()` sets it to a function that is never registered, so the guard fails.
 - When the compiler writes the call for a property, a collection or an additional property, and its mapper id is a type mapper at that moment, the generated code reads:
 
   ```js
   __v =
-    mappers["String"] === typeMapperFns["String"] && ((typeof __v !== "object" && typeof __v !== "function") || !isObjectID(__v))
-      ? typeMapperFns["String"](__v, options)
-      : execMapper("String", __v, options);
+    (typeof __v === "object" || typeof __v === "function") && isObjectID(__v)
+      ? __v.toString()
+      : mappers["String"] === typeMapperFns["String"]
+        ? typeMapperFns["String"](__v, options)
+        : execTypeMapper("String", __v, options);
   ```
 
-  Any other id (a compiled model, a discriminator) still calls `execMapper()`.
+  It does what `execMapper()` does, reading the value and its ObjectID marker once. Any other id (a compiled model, a discriminator) still calls `execMapper()`.
+
+- `syncTypeMappers()` detects a mapper table replaced by a subclass: it clears the slots the compiled mappers hold, so they read the current table, and injects the new table for the next compiled mappers.
 
 - `execMapper()` calls `isObjectID()` only for an object or a function.
 
