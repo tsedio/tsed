@@ -1,7 +1,7 @@
 ## 1. Compiler
 
-- [x] 1.1 `JsonMapperCompiler`: `typeMapperFns` slot table, `mappers`, `typeMapperFns` and `isObjectID` globals, written by `addTypeMapper()` and `removeTypeMapper()`
-- [x] 1.2 `JsonMapperCompiler.mapperCall()`: direct call guarded by identity for a type mapper id, `execMapper()` otherwise
+- [x] 1.1 `JsonMapperCompiler`: `typeMapperIds` filled by `addTypeMapper()`, `compiler` and `isObjectID` globals
+- [x] 1.2 `JsonMapperCompiler.mapperCall()`: ObjectID check then `compiler.mappers[id]` call for a type mapper id, `execMapper()` otherwise
 - [x] 1.3 `execMapper()`: `isObjectID()` only for an object or a function
 
 ## 2. Generated code
@@ -17,5 +17,5 @@
 
 ## 4. Measures
 
-- [x] 4.1 Micro-benchmark `serialize()` / `deserialize()`: 500 orders, one order, the `POST /orders` body, a custom mapper; with and without the guard
+- [x] 4.1 Micro-benchmark `serialize()` / `deserialize()`: 500 orders, one order, the `POST /orders` body, a custom mapper; against the version with a second table (`typeMapperFns`) and a guard
 - [x] 4.2 HTTP A/B of `GET /users/:id`, `POST /orders`, `GET /orders?size=500` on Express, Koa and Fastify

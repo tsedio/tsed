@@ -49,14 +49,6 @@ export type TypeMapperEntry = {
 };
 
 /**
- * Value of a removed type mapper slot: never registered in the mapper table, so the guard of the generated code
- * fails and the call goes through `execMapper()`, which fails as before when nothing registered the id again.
- */
-function removedTypeMapper(): never {
-  throw new Error("Removed type mapper");
-}
-
-/**
  * Base compiler that turns schema metadata into executable (de)serialization functions.
  * Subclasses supply `map`, `alterValue`, and `createMapper` implementations to specialize
  * the pipeline for serialization or deserialization.
@@ -84,11 +76,10 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    */
   protected mappers: Record<string, JsonMapperCallback<Options>> = {};
   /**
-   * The function each type mapper was registered with by `addTypeMapper()`, by id. The generated mappers call it
-   * directly while `mappers[id]` is still this function.
+   * Ids registered by `addTypeMapper()`: the generated mappers call these mappers directly (see `mapperCall()`).
    * @protected
    */
-  protected typeMapperFns: Record<string, JsonMapperCallback<Options>> = {};
+  protected typeMapperIds = new Set<string>();
   /**
    * Cached schemas
    * @protected
@@ -123,10 +114,8 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     this.addGlobal("alterValue", this.alterValue.bind(this));
     this.addGlobal("execMapper", this.execMapper.bind(this));
     this.addGlobal("compileAndMap", this.map.bind(this));
-    this.addGlobal("execTypeMapper", this.execTypeMapper.bind(this));
+    this.addGlobal("compiler", this);
     this.addGlobal("isObjectID", isObjectID);
-    this.addGlobal("mappers", this.mappers);
-    this.addGlobal("typeMapperFns", this.typeMapperFns);
   }
 
   addTypeMapper(model: Type<any> | string, fn: any) {
@@ -141,7 +130,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     );
 
     this.mappers[id] = fn;
-    this.typeMapperFns[id] = fn;
+    this.typeMapperIds.add(id);
 
     return this;
   }
@@ -153,7 +142,6 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
       const {id} = store.get("typeMapper")!;
 
       delete this.mappers[id];
-      this.typeMapperFns[id] = removedTypeMapper;
       this.cache.delete(model);
     }
   }
@@ -274,8 +262,6 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     create: (mapper: JsonMapperMethods, model: any, name: string) => Entry,
     hasChanged?: (entry: Entry, mapper: JsonMapperMethods) => boolean
   ) {
-    this.syncMapperTable();
-
     types.forEach((mapper, model) => {
       if (model !== Array && model !== Set && model !== Map && this.isTypeMapperOutdated(model, mapper, hasChanged)) {
         const entry = create(mapper, model, nameOf(model));
@@ -284,33 +270,6 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
         this.typeMappers.set(model, entry);
       }
     });
-  }
-
-  /**
-   * The generated mappers hold the mapper table and the type mapper slots they were compiled with. When a subclass
-   * replaces `this.mappers`, the slots they hold are cleared, so their direct calls fall back to the current table,
-   * and the next compiled mappers get the new table with slots for its type mappers.
-   */
-  private syncMapperTable() {
-    const mappers = this.mappers;
-
-    if (this.globals.mappers === mappers) {
-      return;
-    }
-
-    const previous = this.typeMapperFns;
-    this.typeMapperFns = {};
-
-    Object.keys(previous).forEach((id) => {
-      if (Object.prototype.hasOwnProperty.call(mappers, id)) {
-        this.typeMapperFns[id] = mappers[id];
-      }
-
-      previous[id] = removedTypeMapper;
-    });
-
-    this.addGlobal("mappers", mappers);
-    this.addGlobal("typeMapperFns", this.typeMapperFns);
   }
 
   /**
@@ -338,23 +297,19 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
   }
 
   /**
-   * Expression calling the mapper `id` on `key`, a variable read once per call. For a type mapper, it does what
-   * `execMapper()` does: an ObjectID is mapped to its string (its marker read once), then the function registered by
-   * `addTypeMapper()` is called directly, which lets V8 inline it at this call site, while the mapper table still holds
-   * it. Otherwise the current mapper table is read, with the same arguments.
+   * Expression calling the mapper `id` on `key`, a variable. For a type mapper, it does what `execMapper()` does, at
+   * this call site: an ObjectID is mapped to its string, then the mapper is read from the current mapper table and
+   * called. A call site per property, with a constant id, lets V8 inline the mapper, which the shared lookup of
+   * `execMapper()` prevents. Any other id (a compiled model) goes through `execMapper()`.
    */
   protected mapperCall(id: string, key: string, options: string) {
-    const call = Writer.mapper(id, key, options);
-
-    if (!Object.prototype.hasOwnProperty.call(this.typeMapperFns, id)) {
-      return call;
+    if (!this.typeMapperIds.has(id)) {
+      return Writer.mapper(id, key, options);
     }
 
-    const slot = JSON.stringify(id);
     const isObjectIDValue = `(typeof ${key} === "object" || typeof ${key} === "function") && isObjectID(${key})`;
-    const directCall = `typeMapperFns[${slot}](${key}, ${options})`;
 
-    return `${isObjectIDValue} ? ${key}.toString() : mappers[${slot}] === typeMapperFns[${slot}] ? ${directCall} : execTypeMapper(${slot}, ${key}, ${options})`;
+    return `${isObjectIDValue} ? ${key}.toString() : compiler.mappers[${JSON.stringify(id)}](${key}, ${options})`;
   }
 
   /**
@@ -362,13 +317,6 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    */
   protected callMapper(writer: Writer, id: string, key: string, ...options: string[]) {
     return writer.set(key, this.mapperCall(id, key, Writer.options(...options)));
-  }
-
-  /**
-   * Call the mapper `id` of the current mapper table, once the value is known not to be an ObjectID.
-   */
-  protected execTypeMapper(id: string, value: any, options: Options) {
-    return this.mappers[id](value, options);
   }
 
   protected execMapper(id: string, value: any, options: Options) {

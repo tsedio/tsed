@@ -3,19 +3,16 @@
 `JsonMapperCompiler.compileMapper()` builds each model mapper with `new Function()`, and injects the `globals` as constants. `this.mappers` holds two kinds of entries:
 
 - the compiled model mappers, keyed `Model:<random>:<groups>`;
-- the type mappers, keyed `nameOf(model)`.
+- the type mappers, keyed `nameOf(model)`, registered by `addTypeMapper()`: from the constructors (`Object`, `Array`, `Map`, `Set`, `ObjectId`) and from `syncTypeMappers()`, which registers the types container on every `map()` call when an entry is outdated.
 
-`addTypeMapper()` is the only writer of a type mapper entry. It is called:
-
-- from the constructors (`Object`, `Array`, `Map`, `Set`, `ObjectId`);
-- from `syncTypeMappers()`, which registers the types container on every `map()` call when an entry is outdated: mapper replaced, method changed, entry removed, or two models with the same name.
+`execMapper(id, value, options)` checks `isObjectID(value)`, then calls `this.mappers[id](value, options)`. Its single call site receives every mapper: the keyed lookup is megamorphic and V8 cannot inline the mapper.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- One call site per property in the generated code, which calls the registered type mapper itself.
-- The same values, errors and options as `execMapper()`, including when a mapper is replaced or removed between two `map()` calls.
+- One call site per property in the generated code, with a constant id, so that V8 can inline the type mapper.
+- The same values, errors, options and reads as `execMapper()`, including a mapper replaced, removed or written in the table between two calls, and a table replaced by a subclass.
 
 **Non-Goals:**
 
@@ -26,30 +23,29 @@
 
 ## Decisions
 
-### A slot per type mapper, guarded by identity
+### Read the current table at the call site
 
-`typeMapperFns` is a plain object owned by the compiler and injected once in the globals. `addTypeMapper(model, fn)` writes `typeMapperFns[id] = fn` next to `mappers[id] = fn`. Before the direct call, the generated code checks `mappers[id] === typeMapperFns[id]`. So a direct write to `this.mappers`, by a subclass for example, falls back to `execTypeMapper()`, which reads the current table, as `execMapper()` does today.
+The generated code reads `compiler.mappers["<id>"]` on each call: `compiler` is the compiler itself, injected in the globals. This is the lookup `execMapper()` does, with a constant key and a call site per property. Every change of the table is seen at the next call, as today:
 
-`removeTypeMapper()` deletes `mappers[id]` and sets `typeMapperFns[id]` to `removedTypeMapper`, a function that is never registered. The guard then fails. When nothing has registered the id again, `execTypeMapper()` throws the same `TypeError` as `execMapper()` today.
+- a mapper registered again by `syncTypeMappers()`;
+- a mapper added or removed by `addTypeMapper()` / `removeTypeMapper()`;
+- a mapper written directly by a subclass;
+- the whole table replaced.
 
-Two models with the same name (`Date` and `"Date"`) share the id. The last `addTypeMapper()` call wins in both tables, as it already does in `mappers`.
+A removed mapper throws a `TypeError`, as in `execMapper()`.
 
-Rejected: no guard, calling `typeMapperFns[id]` alone. It is cheaper, but a direct write to `mappers` would be ignored. The guard costs one keyed load per value, and the measurements report both variants.
+Rejected: a second table of the registered functions (`typeMapperFns`), with a guard `mappers[id] === typeMapperFns[id]`. It brings no measurable gain over this version (see the measures in the pull request), and it needs extra code to follow a removed mapper and a replaced table.
 
-### A mapper table replaced by a subclass
+### Which ids are called from the generated code
 
-The compiled mappers hold the `mappers` and `typeMapperFns` objects they were compiled with. A subclass can replace `this.mappers` with a new object. `syncTypeMappers()`, run by every `map()` call, compares `this.mappers` with the injected table. When they differ, it sets every slot of the old `typeMapperFns` to `removedTypeMapper`, so the compiled mappers fall back to the current table. It then injects the new table and a new `typeMapperFns`, holding the type mapper ids that the new table defines, for the next compiled mappers. The check costs one comparison per `map()` call.
+`addTypeMapper()` adds the id to `typeMapperIds`. When the compiler writes a call:
 
-### Which ids are called directly
-
-The compiler decides when it writes the call:
-
-- an id that has a slot in `typeMapperFns` gets the direct call;
+- an id in `typeMapperIds` gets the generated call;
 - any other id gets `execMapper()`.
 
-A type mapper added after a model was compiled is reached through `execMapper()` by that model, which stays correct.
+A type mapper added after a model was compiled is reached through `execMapper()` by that model, which stays correct. An id removed by `removeTypeMapper()` stays in the set: the generated call then fails as `execMapper()` does.
 
-The direct call is written at three kinds of call site:
+The generated call is written at three kinds of call site:
 
 - the property fillers;
 - the collections (`Array`, `Set`, `Map`, with the item mapper id in the options);
@@ -57,35 +53,27 @@ The direct call is written at three kinds of call site:
 
 The discriminator switch calls model mappers only, so it is unchanged.
 
-### `isObjectID()` only for an object or a function
+### `isObjectID()` first, on objects only
 
-`isObjectID(v)` is `!!(v && v._bsontype)`. A primitive has no own `_bsontype`, so the generated code and `execMapper()` call `isObjectID()` only when `typeof v` is `"object"` or `"function"`. A polluted `String.prototype._bsontype` is not supported.
+`isObjectID(v)` is `!!(v && v._bsontype)`. A primitive has no own `_bsontype`, so the generated code and `execMapper()` call `isObjectID()` only when `typeof v` is `"object"` or `"function"`. A polluted `String.prototype._bsontype` is not supported. As in `execMapper()`, the ObjectID check comes first, its marker is read once, and the table is read after it.
 
-As in `execMapper()`, the ObjectID check comes first and the mapper table is read after it, and the marker is read once: an ObjectID is mapped to `value.toString()` in the generated code, and the fallback `execTypeMapper()` does not check it again.
+### Values read once
+
+The generated code reads a variable: the property variable (`__key`), or `value`, which holds `input[key]` for the additional properties of the deserializer. An accessor is read once, as with `execMapper()`.
 
 ### Options
 
-The direct call passes the same options expression as `execMapper()`, so a custom mapper reads the same context.
+The generated call passes the same options expression as `execMapper()`, so a custom mapper reads the same context.
 
 ## Risks / Trade-offs
 
-- [The generated source is longer] → the snapshot tests of the generated mappers change. The source is only read when debugging a mapper.
+- [The generated source is longer] → no snapshot holds it, and it is only read when debugging a mapper.
 - [A spy on `execMapper` sees fewer calls] → this is not a public contract.
-- [A value expression is read several times] → the generated code reads a variable: the property variable (`__key`), or `value`, which holds `input[key]` for the additional properties (an accessor is read once).
+- [`compiler.mappers` is a large dictionary-mode object] → the keyed load with a constant key is the lookup `execMapper()` already did, and the measures show that the gain is kept.
 
 ## Results
 
-Micro-benchmark (Node 26, macOS, µs per call, best of 5, 4 alternated rounds, mean gap with its 95% CI; models and payloads of the HTTP benchmark):
+See the pull request:
 
-| Scenario                                  | Before | After | Gap         | Without the guard |
-| ----------------------------------------- | -----: | ----: | ----------- | ----------------- |
-| `serialize()` 500 orders (3 items each)   |    262 |   174 | -33.8% ±2.4 | -33.0% ±1.5       |
-| `serialize()` 1 order (20 items)          |   2.08 |  1.25 | -39.9% ±1.5 | -39.2% ±1.1       |
-| `deserialize()` `POST /orders` body       |   2.82 |  2.02 | -28.3% ±1.6 | -27.0% ±2.7       |
-| `deserialize()` 500 orders                |    365 |   280 | -23.3% ±1.7 | -22.2% ±0.7       |
-| `serialize()` 500 orders, custom `String` |    297 |   208 | -30.0% ±2.0 | -30.9% ±1.8       |
-| `deserialize()` body, custom `String`     |   3.25 |  2.40 | -26.0% ±0.9 | -24.4% ±1.7       |
-
-The guard costs nothing measurable, so it stays. A custom mapper gains as much as a built-in one.
-
-HTTP A/B on Express, Koa and Fastify: see the pull request.
+- micro-benchmark of `serialize()` / `deserialize()`: 500 orders, one order, the `POST /orders` body, a custom mapper;
+- HTTP A/B on Express, Koa and Fastify, against `production` and against the version with a second table.

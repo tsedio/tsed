@@ -2,7 +2,7 @@
 
 ### Requirement: Type mappers are called directly from the generated mappers
 
-The mappers that `JsonSerializer` and `JsonDeserializer` generate SHALL call a registered type mapper directly, without `execMapper()`, when two conditions hold: the function registered for the id in the mapper table is the one `addTypeMapper()` registered, and the value is not an ObjectID. The direct call SHALL pass the same value and options as `execMapper()`. In every other case, the generated mappers SHALL call `execMapper()` with the same arguments as before.
+For an id registered by `addTypeMapper()`, the mappers that `JsonSerializer` and `JsonDeserializer` generate SHALL do what `execMapper()` does at their own call site, without calling it: map an ObjectID to its string, otherwise call the function the current mapper table holds for the id, with the same value and options. For any other id, they SHALL call `execMapper()` with the same arguments as before.
 
 #### Scenario: Built-in type mappers
 
@@ -48,7 +48,7 @@ The mappers that `JsonSerializer` and `JsonDeserializer` generate SHALL call a r
 #### Scenario: Mapper table written directly
 
 - **WHEN** a subclass writes another function in `this.mappers` for a type mapper id
-- **THEN** the generated mappers call that function through `execMapper()`
+- **THEN** the generated mappers call that function
 
 #### Scenario: Mapper table replaced
 
