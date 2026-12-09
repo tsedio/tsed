@@ -116,7 +116,8 @@ jobs:
           for attempt in $(seq 1 20); do
             missing=""
             for package in $pending; do
-              tarball="$(npm view "$package@$version" dist.tarball --prefer-online 2>/dev/null)"
+              # `|| true`: an unlisted version makes npm view fail, and bash -e would end the step before the retry
+              tarball="$(npm view "$package@$version" dist.tarball --prefer-online 2>/dev/null || true)"
               if [ -z "$tarball" ] || ! curl -fsSIL -o /dev/null "$tarball"; then
                 missing="$missing $package"
               fi
