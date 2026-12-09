@@ -1,16 +1,40 @@
 import {OpenSpec2, OpenSpec3} from "@tsed/openspec";
-import {deepMerge, mergeReducerBuilder} from "@tsed/core";
+import {deepMerge, type DeepMergeReducerCB, mergeReducerBuilder} from "@tsed/core";
 
 /**
  * @ignore
  */
-export const schemesReducer = mergeReducerBuilder((current, value) => {
-  if (current.type && current.type && current.type === value.type && value.type === "array") {
+const isSameScheme = (current: any, value: any) => {
+  if (current.type === "array" && value.type === "array") {
     return JSON.stringify(current.items) === JSON.stringify(value.items);
   }
 
   return (current.type && current.type === value.type) || (current.$ref && current.$ref === value.$ref);
-});
+};
+
+/**
+ * Merges an item of a oneOf/anyOf/allOf list into the matching item of the other list. An identical item wins;
+ * otherwise items are matched by type or $ref, but only when the match is unambiguous. Several items of the same
+ * type (e.g. `anyOf: [{type: "string", format: "email"}, {type: "string", const: ""}]`) are kept apart.
+ * @ignore
+ */
+export const schemesReducer: DeepMergeReducerCB = (collection, value, options) => {
+  const serialized = JSON.stringify(value);
+  let index = collection.findIndex((item) => JSON.stringify(item) === serialized);
+
+  if (index === -1) {
+    const matches = collection.filter((item) => isSameScheme(item, value));
+    index = matches.length === 1 ? collection.indexOf(matches[0]) : -1;
+  }
+
+  if (index === -1) {
+    return [...collection, value];
+  }
+
+  collection[index] = deepMerge(collection[index], value, options);
+
+  return collection;
+};
 
 /**
  * @ignore
