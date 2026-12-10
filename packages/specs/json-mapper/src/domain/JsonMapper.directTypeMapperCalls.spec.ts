@@ -193,6 +193,25 @@ describe("JsonMapper direct type mapper calls", () => {
     expect(reads).toEqual(1);
   });
 
+  it("should map a value by its own type when the type mapper id is empty", () => {
+    // an anonymous class has an empty name: execMapper() falls back to the type of the value
+    const Anonymous = (() => class {})();
+
+    class Holder {
+      @Property(Anonymous)
+      value: any;
+    }
+
+    const deserializer = new JsonDeserializer();
+    const serializer = new JsonSerializer();
+
+    deserializer.addTypeMapper(Anonymous, () => "custom");
+    serializer.addTypeMapper(Anonymous, () => "custom");
+
+    expect(deserializer.map({value: "raw"}, {type: Holder}).value).toEqual("raw");
+    expect(serializer.map(Object.assign(new Holder(), {value: "raw"}), {type: Holder}).value).toEqual("raw");
+  });
+
   it("should keep the last of two type mappers sharing the name Date", () => {
     const serializer = new JsonSerializer();
     const types = new Map<any, any>(getJsonMapperTypes())

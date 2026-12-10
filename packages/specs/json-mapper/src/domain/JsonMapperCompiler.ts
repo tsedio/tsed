@@ -300,10 +300,11 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    * Expression calling the mapper `id` on `key`, a variable. For a type mapper, it does what `execMapper()` does, at
    * this call site: an ObjectID is mapped to its string, then the mapper is read from the current mapper table and
    * called. A call site per property, with a constant id, lets V8 inline the mapper, which the shared lookup of
-   * `execMapper()` prevents. Any other id (a compiled model) goes through `execMapper()`.
+   * `execMapper()` prevents. Any other id (a compiled model) goes through `execMapper()`, and so does an empty id (a
+   * type mapper registered for an anonymous class), which `execMapper()` replaces with the type of the value.
    */
   protected mapperCall(id: string, key: string, options: string) {
-    if (!this.typeMapperIds.has(id)) {
+    if (!id || !this.typeMapperIds.has(id)) {
       return Writer.mapper(id, key, options);
     }
 
