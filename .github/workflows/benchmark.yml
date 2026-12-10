@@ -98,30 +98,39 @@ jobs:
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
           echo "Targets: $targets"
 
-      # the release event can arrive before the packages are visible on the npm registry, and a release can stop halfway:
-      # wait for every package the bench app installs (their @tsed/* dependencies come with them, an install fails without them)
+      # the release event can arrive before the packages are visible on the npm registry, and a release can stop halfway.
+      # The registry also lists a version before its tarball can be downloaded (v8.50.2 and v8.50.3 failed on a 404
+      # on the tarball of a listed version): wait until the tarball of every @tsed/* package the bench app installs
+      # (the dependency closure of ROOT_PACKAGES, pinned by the targets) answers
       - name: Wait for the released packages on npm
         if: github.event_name == 'release'
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           version="${RELEASE_TAG#v}"
-          packages="@tsed/core $(node --input-type=module -e "import {ROOT_PACKAGES} from './head/tools/benchmarks/src/deps.mjs'; console.log(ROOT_PACKAGES.join(' '))")"
+          pending="$(node --input-type=module -e "
+            import {ROOT_PACKAGES} from './head/tools/benchmarks/src/deps.mjs';
+            import {dependencyClosure, listWorkspaces} from './head/tools/benchmarks/src/workspace.mjs';
+            console.log(dependencyClosure(listWorkspaces('./head'), ROOT_PACKAGES).internal.join(' '));
+          ")"
           for attempt in $(seq 1 20); do
             missing=""
-            for package in $packages; do
-              if [ "$(npm view "$package@$version" version 2>/dev/null)" != "$version" ]; then
+            for package in $pending; do
+              # `|| true`: an unlisted version makes npm view fail, and bash -e would end the step before the retry
+              tarball="$(npm view "$package@$version" dist.tarball --prefer-online 2>/dev/null || true)"
+              if [ -z "$tarball" ] || ! curl -fsSIL -o /dev/null "$tarball"; then
                 missing="$missing $package"
               fi
             done
             if [ -z "$missing" ]; then
-              echo "Available on npm in $version: $packages"
+              echo "Tarballs available on npm in $version"
               exit 0
             fi
-            echo "Not on npm yet in $version:$missing ($attempt/20)"
+            pending="$missing"
+            echo "Not downloadable from npm yet in $version:$missing ($attempt/20)"
             sleep 30
           done
-          echo "::error::Still missing from npm in $version after 10 minutes:$missing"
+          echo "::error::Still not downloadable from npm in $version after 10 minutes:$missing"
           exit 1
 
       # always built: the bench app is compiled against the types of the workspace packages (lib/types)
