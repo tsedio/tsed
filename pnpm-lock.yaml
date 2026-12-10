@@ -17681,8 +17681,8 @@ packages:
     resolution: {integrity: sha512-SAzp/O4Yh02jGdRc+uIrGoe87dkN/XtwxfZ4ZyafJHymd79ozp5VG5nyZ7ygqPM5+cpLDjjGnYFUkngonyDPOQ==}
     engines: {node: '>=14.0.0'}
 
-  protobufjs@7.6.1:
-    resolution: {integrity: sha512-4K0myLaWL5EteuSAro91EGFgcfVgxb64Jx+7oDAY6GOkXD4M69yuSEljNcInGVCA5sOPxmZ/EqDLj2x0Q0+Ygg==}
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
 
   protocols@2.0.1:
@@ -23990,14 +23990,14 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
       yargs: 17.7.2
 
   '@grpc/proto-loader@0.8.1':
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
       yargs: 17.7.2
 
   '@hapi/address@5.1.1':
@@ -25243,7 +25243,7 @@ snapshots:
       '@opentelemetry/sdk-logs': 0.202.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.0.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.0.1(@opentelemetry/api@1.9.0)
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
 
   '@opentelemetry/resources@2.0.1(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -26794,7 +26794,7 @@ snapshots:
   '@temporalio/proto@1.13.0':
     dependencies:
       long: 5.3.2
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
 
   '@temporalio/testing@1.13.0(@swc/helpers@0.5.13)(esbuild@0.28.2)(uglify-js@3.15.3)':
     dependencies:
@@ -26828,7 +26828,7 @@ snapshots:
       memfs: 4.17.0
       nexus-rpc: 0.0.1
       proto3-json-serializer: 2.0.2
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
       rxjs: 7.8.2
       source-map: 0.7.4
       source-map-loader: 4.0.2(webpack@5.105.0(@swc/core@1.10.7(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
@@ -30044,7 +30044,7 @@ snapshots:
       '@grpc/grpc-js': 1.14.4
       '@grpc/proto-loader': 0.7.13
       docker-modem: 5.0.7(supports-color@8.1.1)
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
       tar-fs: 2.1.4
       uuid: 10.0.0
     transitivePeerDependencies:
@@ -35835,9 +35835,9 @@ snapshots:
 
   proto3-json-serializer@2.0.2:
     dependencies:
-      protobufjs: 7.6.1
+      protobufjs: 7.6.6
 
-  protobufjs@7.6.1:
+  protobufjs@7.6.6:
     dependencies:
       '@protobufjs/aspromise': 1.1.2
       '@protobufjs/base64': 1.1.2
@@ -35845,7 +35845,6 @@ snapshots:
       '@protobufjs/eventemitter': 1.1.1
       '@protobufjs/fetch': 1.1.1
       '@protobufjs/float': 1.0.2
-      '@protobufjs/inquire': 1.1.2
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.1
@@ -38412,7 +38411,7 @@ snapshots:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       acorn: 8.19.0
-      picomatch: 4.0.4
+      picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
   unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
