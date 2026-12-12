@@ -6,6 +6,28 @@ import {injector} from "./injector.js";
 let globalLocals: LocalsContainer | undefined;
 let globalInvOpts: any = {};
 const stagedLocals: LocalsContainer[] = [];
+// locals of the provider being constructed, read by inject() in field initializers and factories
+let constructLocals: LocalsContainer | undefined;
+
+/**
+ * Set the locals of the provider being constructed and return the previous ones.
+ *
+ * @ignore
+ */
+export function swapConstructLocals(locals: LocalsContainer | undefined) {
+  const previous = constructLocals;
+  constructLocals = locals;
+  return previous;
+}
+
+/**
+ * Get the locals of the provider being constructed, if any.
+ *
+ * @ignore
+ */
+export function getConstructLocals() {
+  return constructLocals;
+}
 
 /**
  * Get or create the current locals container for request-scoped providers.

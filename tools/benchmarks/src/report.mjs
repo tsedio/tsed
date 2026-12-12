@@ -2,6 +2,7 @@ import {median, medianOf} from "./stats.mjs";
 
 const ROUTE_LABELS = {
   hello: "GET /hello",
+  scoped: "GET /scoped (REQUEST scope)",
   users: "GET /users/:id",
   "orders-create": "POST /orders (20 items)",
   "orders-list": "GET /orders?size=500"

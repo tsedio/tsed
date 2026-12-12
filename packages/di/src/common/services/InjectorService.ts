@@ -1,5 +1,6 @@
 import {$alter, $asyncAlter, $asyncEmit, $emit, $off, $on} from "@tsed/hooks";
 import {DI_INVOKE_OPTIONS, DI_USE_PARAM_OPTIONS} from "../constants/constants.js";
+import {swapConstructLocals} from "../fn/localsContainer.js";
 import {Container} from "../domain/Container.js";
 import {DIConfiguration} from "./DIConfiguration.js";
 import type {DILogger} from "../interfaces/DILogger.js";
@@ -520,6 +521,8 @@ export class InjectorService {
    * @private
    */
   protected invokeToken<T>(target: TokenProvider, options: Partial<InvokeOptions> = {}): T | Promise<T> {
+    // mapInvokeOptions() fills options.locals: keep what the caller gave, so inject() falls back to the global locals without it
+    const callerLocals = options.locals;
     const resolvedOpts = this.mapInvokeOptions(target, options);
 
     if (!resolvedOpts) {
@@ -559,7 +562,14 @@ export class InjectorService {
 
         hasCurrentDependency = false;
 
-        instance = construct(services);
+        // field initializers and factories call inject() without locals: give them the locals of the caller
+        const previousLocals = swapConstructLocals(callerLocals);
+
+        try {
+          instance = construct(services);
+        } finally {
+          swapConstructLocals(previousLocals);
+        }
       } catch (error) {
         const dependency = hasCurrentDependency ? {token: currentDependency, index: currentDependencyIndex, deps} : false;
         InjectionError.throwInjectorError(token, dependency, error);
@@ -671,7 +681,8 @@ export class InjectorService {
    * @param options
    */
   private mapInvokeOptions(token: TokenProvider, options: Partial<InvokeOptions>): ResolvedInvokeOptions | false {
-    const locals = options.locals || new LocalsContainer();
+    const callerLocals = options.locals;
+    const locals = callerLocals || new LocalsContainer();
 
     options.locals = locals;
 
@@ -695,7 +706,15 @@ export class InjectorService {
     } else if (provider.useAsyncFactory) {
       construct = async (deps: any[]) => {
         deps = await Promise.all(deps);
-        return provider.useAsyncFactory!(...deps);
+
+        // the swap made around construct() was restored at the await above
+        const previousLocals = swapConstructLocals(callerLocals);
+
+        try {
+          return provider.useAsyncFactory!(...deps);
+        } finally {
+          swapConstructLocals(previousLocals);
+        }
       };
     } else if (provider.useClass) {
       // useClass

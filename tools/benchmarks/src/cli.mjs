@@ -75,7 +75,7 @@ Targets: a published version (8.44.1), "local" (packages built in this checkout,
 
 Options:
   --platforms express,koa,fastify,fulmine   platforms to measure (default: all)
-  --routes hello,users,orders-create,orders-list
+  --routes hello,users,orders-create,orders-list,scoped
   --rounds ${DEFAULTS.rounds}  --duration ${DEFAULTS.duration}  --warmup ${DEFAULTS.warmup}  --connections ${DEFAULTS.connections}  --startups ${DEFAULTS.startups}
   --seed <n>      order of the measurements (random by default, written in the results)
   --no-raw        do not measure the raw Express / Koa / Fastify / fulmine.js apps
