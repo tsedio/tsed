@@ -6,6 +6,11 @@ import {EventStreamContext} from "./domain/EventStreamContext.js";
 import {EventStreamCtx} from "./decorators/eventStreamCtx.js";
 import {PlatformContext} from "@tsed/platform-http";
 import {PlatformTest} from "@tsed/platform-http/testing";
+import {EventEmitter} from "node:events";
+import {Readable} from "node:stream";
+import {runInContext} from "@tsed/di";
+import {EventStreamInterceptor} from "./interceptors/EventStreamInterceptor.js";
+import {Subject} from "rxjs";
 
 function make(eventStream: EventStreamCtx, cb: () => any) {
   let intervalId: ReturnType<typeof setInterval>;
@@ -201,6 +206,100 @@ describe("SSE integration", () => {
 
       // stop the interval
       eventStream.end();
+    });
+  });
+
+  describe("Cleanup", () => {
+    async function fixture() {
+      const {eventStream, $ctx} = await getControllerFixture("scenario1");
+      const res = $ctx.getRes();
+      Object.assign(res, {writeHead: vi.fn(), end: vi.fn()});
+      vi.spyOn($ctx.logger, "error");
+      eventStream.writeHead();
+
+      return {eventStream, $ctx, res};
+    }
+
+    it("should unsubscribe the observable when the client closes", async () => {
+      const {eventStream, res} = await fixture();
+      const subject = new Subject();
+
+      eventStream.subscribe(subject);
+      expect(subject.observed).toBe(true);
+
+      res.emit("close");
+
+      expect(subject.observed).toBe(false);
+    });
+
+    it("should end the response when the observable completes", async () => {
+      const {eventStream, res} = await fixture();
+      const subject = new Subject();
+
+      eventStream.subscribe(subject);
+      subject.complete();
+
+      expect(res.end).toHaveBeenCalled();
+      expect(eventStream.isDone()).toBe(true);
+    });
+
+    it("should log and end the response when the observable errors", async () => {
+      const {eventStream, $ctx, res} = await fixture();
+      const subject = new Subject();
+      const error = new Error("boom");
+
+      eventStream.subscribe(subject);
+      subject.error(error);
+
+      expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error});
+      expect(res.end).toHaveBeenCalled();
+    });
+
+    it("should remove the stream listener when the client closes", async () => {
+      const {eventStream, res} = await fixture();
+      const emitter = new EventEmitter();
+
+      eventStream.stream(emitter);
+      expect(emitter.listenerCount("data")).toBe(1);
+
+      res.emit("close");
+
+      expect(emitter.listenerCount("data")).toBe(0);
+    });
+
+    it("should end the response when the stream ends", async () => {
+      const {eventStream, res} = await fixture();
+      const emitter = new EventEmitter();
+
+      eventStream.stream(emitter);
+      emitter.emit("end");
+
+      expect(res.end).toHaveBeenCalled();
+      expect(eventStream.isDone()).toBe(true);
+    });
+
+    it("should log and end the response when the stream errors", async () => {
+      const {eventStream, $ctx, res} = await fixture();
+      const emitter = new EventEmitter();
+      const error = new Error("boom");
+
+      eventStream.stream(emitter);
+      emitter.emit("error", error);
+
+      expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error});
+      expect(res.end).toHaveBeenCalled();
+    });
+
+    it("should destroy the stream returned by the handler when the client closes", async () => {
+      const {eventStream, $ctx, res} = await fixture();
+      const readable = new Readable({read() {}});
+      $ctx.set("EventStreamContext", eventStream);
+      const interceptor = await PlatformTest.invoke<EventStreamInterceptor>(EventStreamInterceptor);
+
+      await runInContext($ctx, () => interceptor.intercept({next: () => readable} as any));
+      res.emit("close");
+
+      expect(readable.destroyed).toBe(true);
     });
   });
 });
