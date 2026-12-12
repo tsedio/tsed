@@ -271,7 +271,7 @@ describe("PlatformResponseFilter", () => {
       const result = await platformResponseFilter.transform({test: "test"}, ctx);
 
       expect(result).toEqual({test: "test"});
-      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: []});
+      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: undefined});
     });
     it("should transform value (endpoint + includes with ,)", async () => {
       class Test {
@@ -308,7 +308,7 @@ describe("PlatformResponseFilter", () => {
 
       ctx.request.query.includes = {a: "b"} as any;
       await platformResponseFilter.transform({test: "test"}, ctx);
-      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: []});
+      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: undefined});
 
       ctx.request.query.includes = ["a", {b: "c"}] as any;
       await platformResponseFilter.transform({test: "test"}, ctx);

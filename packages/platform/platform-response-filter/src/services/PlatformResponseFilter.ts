@@ -94,10 +94,13 @@ export class PlatformResponseFilter {
 
   protected getIncludes(ctx: BaseContext) {
     if (ctx.request.query.includes) {
-      return []
+      const includes = []
         .concat(ctx.request.query.includes)
         .filter(isString)
         .flatMap((include: string) => include.split(","));
+
+      // nothing usable (ex: ?includes[a]=b) must behave like no includes at all
+      return includes.length ? includes : undefined;
     }
 
     return undefined;
