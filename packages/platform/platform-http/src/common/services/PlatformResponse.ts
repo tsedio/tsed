@@ -266,6 +266,7 @@ export class PlatformResponse<Res extends Record<string, any> = any> {
         res.destroy(error as Error);
       } else {
         data.unpipe(res);
+        this.$ctx.error = error;
         inject(PlatformExceptions).catch(error, this.$ctx);
       }
     });

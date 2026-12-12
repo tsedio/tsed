@@ -236,6 +236,7 @@ describe("PlatformResponse", () => {
       response.body(stream);
       stream.emit("error", error);
 
+      expect(ctx.error).toEqual(error);
       expect(PlatformTest.get(PlatformExceptions).catch).toHaveBeenCalledWith(error, ctx);
     });
     it("should destroy the response on stream error when the headers are sent", () => {
