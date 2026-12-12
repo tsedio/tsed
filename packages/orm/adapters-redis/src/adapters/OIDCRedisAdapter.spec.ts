@@ -88,11 +88,14 @@ describe("OIDCIORedisAdapter", () => {
         _id: "id"
       };
 
-      await adapter.upsert("id", payload, moment().add(2, "days").toDate());
+      await adapter.upsert("id", payload, moment().add(1, "hour").toDate());
 
-      const ttl = await redis.ttl(adapter.prefix(`$oidc:grant:grantId`));
+      for (const key of ["AccessToken:id", "$oidc:grant:grantId", "$oidc:userCode:userCode", "$oidc:uid:uid"]) {
+        const ttl = await redis.ttl(adapter.prefix(key));
 
-      expect(ttl).toBeGreaterThan(100000);
+        expect(ttl).toBeGreaterThan(3590);
+        expect(ttl).toBeLessThanOrEqual(3600);
+      }
     });
     it("should create grant indexes if the payload type isn't grantable", async () => {
       const {adapter, redis} = await createAdapterFixture("Other");
