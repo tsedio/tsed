@@ -67,21 +67,33 @@ type SerializerTypeMapperEntry = TypeMapperEntry & {serialize: any; conversion: 
  * context, so they are called without building one: a copy of the options for every Date, string and number
  * the payload holds was most of the time of a serialization.
  */
-function createTypeMapper(mapper: JsonMapperMethods, model: any, name: string): JsonMapperCallback<any> {
+function isBuiltinPrimitiveMapper(mapper: JsonMapperMethods, name: string) {
   const kind: any = mapper.constructor;
   const conversion = (mapper as any)[name];
 
-  if (
+  return (
     kind === PrimitiveMapper &&
     mapper.serialize === PrimitiveMapper.prototype.serialize &&
     isFunction(conversion) &&
     conversion === (PrimitiveMapper.prototype as any)[name]
-  ) {
+  );
+}
+
+function isBuiltinDateMapper(mapper: JsonMapperMethods) {
+  const kind: any = mapper.constructor;
+
+  return kind === DateMapper && mapper.serialize === DateMapper.prototype.serialize;
+}
+
+function createTypeMapper(mapper: JsonMapperMethods, model: any, name: string): JsonMapperCallback<any> {
+  if (isBuiltinPrimitiveMapper(mapper, name)) {
+    const conversion = (mapper as any)[name];
+
     // inline typeof on purpose: this runs for every primitive value, and calling isObject() here was ~15% slower on the serializer benchmark
     return (value: any) => (typeof value !== "object" ? conversion.call(mapper, value) : value);
   }
 
-  if (kind === DateMapper && mapper.serialize === DateMapper.prototype.serialize) {
+  if (isBuiltinDateMapper(mapper)) {
     return (value: any) => (mapper as DateMapper).serialize(value);
   }
 
@@ -98,7 +110,9 @@ function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: stri
     name,
     serialize: mapper.serialize,
     conversion: (mapper as any)[name],
-    fn: createTypeMapper(mapper, model, name)
+    fn: createTypeMapper(mapper, model, name),
+    // the functions built for the built-in mappers return what the built-in conversion returns
+    inline: isBuiltinPrimitiveMapper(mapper, name) || isBuiltinDateMapper(mapper)
   };
 }
 
@@ -127,6 +141,13 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     this.addTypeMapper(Set, this.mapSet.bind(this));
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
     this.addGlobal("canCopyPrimitiveArray", this.canCopyPrimitiveArray.bind(this));
+    // DateMapper.serialize() maps a Date to its ISO string; a Date marked as an ObjectID keeps the ObjectID check of the call
+    this.inlineTypeMapper("Date", {
+      accepts: (key) => `${key} instanceof Date && !${key}._bsontype`,
+      method: "serialize",
+      builtin: DateMapper.prototype.serialize,
+      value: (key, mapper) => `${mapper}.serialize(${key})`
+    });
     this.addTypeMapper("ObjectId", (value: any) => String(value));
   }
 
