@@ -1,5 +1,6 @@
 import {OutgoingHttpHeaders, ServerResponse} from "node:http";
-import {ProviderScope, injectable, lazyInject} from "@tsed/di";
+import {ProviderScope, inject, injectable, lazyInject} from "@tsed/di";
+import {PlatformExceptions} from "@tsed/platform-exceptions";
 import {isBoolean, isNumber, isStream, isString} from "@tsed/core";
 import type {PlatformContext} from "../domain/PlatformContext.js";
 import type {PlatformRequest} from "./PlatformRequest.js";
@@ -245,9 +246,30 @@ export class PlatformResponse<Res extends Record<string, any> = any> {
    * @param data
    */
   stream(data: any) {
+    this.catchStreamError(data);
     data.pipe(this.raw);
 
     return this;
+  }
+
+  /**
+   * Send the stream errors to the exception filters, or close the response when the headers are already sent.
+   * Without an `error` listener, a failing stream (e.g. a missing file) crashes the process.
+   *
+   * @param data
+   */
+  protected catchStreamError(data: any) {
+    data.once("error", (error: unknown) => {
+      const res = this.getRes();
+
+      if (this.isHeadersSent()) {
+        res.destroy(error as Error);
+      } else {
+        data.unpipe(res);
+        this.$ctx.error = error;
+        inject(PlatformExceptions).catch(error, this.$ctx);
+      }
+    });
   }
 
   /**
