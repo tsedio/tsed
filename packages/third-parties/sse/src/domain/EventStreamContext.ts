@@ -23,15 +23,6 @@ export class EventStreamContext {
   }
 
   writeHead(headers: Record<string, string> = {}) {
-    console.log("this.$ctx", this.$ctx);
-    this.on("end", () => {
-      this.$ctx.logger.info({
-        event: "SSE_ENDED"
-      });
-      this.$ctx.getRes().end();
-      this.#isDone = true;
-    });
-
     this.on("close", () => {
       this.$ctx.logger.info({
         event: "SSE_CLOSED_BY_CLIENT"
@@ -55,10 +46,13 @@ export class EventStreamContext {
   }
 
   subscribe(observable: Observable<unknown>) {
-    observable.subscribe((data) => {
-      this.emit(this.opts.event, data);
+    const subscription = observable.subscribe({
+      next: (data) => this.emit(this.opts.event, data),
+      error: (error) => this.fail(error),
+      complete: () => this.end()
     });
-    return this;
+
+    return this.on("close", () => subscription.unsubscribe());
   }
 
   stream(stream: NodeJS.ReadableStream | EventEmitter) {
@@ -71,6 +65,10 @@ export class EventStreamContext {
     };
 
     stream.on("data", listener);
+    stream.once("error", (error: unknown) => this.fail(error));
+    stream.once("end", () => this.end());
+
+    this.on("close", () => stream.off("data", listener));
   }
 
   emit(event: string | undefined, data: unknown) {
@@ -114,6 +112,11 @@ export class EventStreamContext {
       .join("\n");
 
     this.$ctx.getRes().write(`${values}\n\n`);
+  }
+
+  protected fail(error: unknown) {
+    this.$ctx.logger.error({event: "SSE_ERROR", error});
+    this.end();
   }
 
   isDone() {
