@@ -35,6 +35,7 @@ export * from "./utils/getRandomId.js";
 export * from "./utils/getValue.js";
 export * from "./utils/hasJsonMethod.js";
 export * from "./utils/http/getHostInfoFromPort.js";
+export * from "./utils/http/redactHeaders.js";
 export * from "./utils/inheritedDescriptorOf.js";
 export * from "./utils/isArray.js";
 export * from "./utils/isArrowFn.js";

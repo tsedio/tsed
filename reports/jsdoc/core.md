@@ -26,6 +26,7 @@ How to use
 - [x] packages/core/src/utils/isPrimitive.ts — `isPrimitive` is primitive only and points to `isPrimitiveOrPrimitiveClass` for constructors and wrappers; `isPrimitiveArray` documents holes, boxed values and the empty array
 - [x] packages/core/src/utils/classOf.ts — `classOf` holds the implementation and points to `typeOf` for external data; `getClass` is its deprecated alias
 - [x] packages/core/src/utils/typeOf.ts — `typeOf` reads the class from the prototype chain and ignores the own `constructor` / `prototype` keys that `classOf` reads
+- [x] packages/core/src/utils/http/redactHeaders.ts — `redactHeaders` copies only on a replaced value, accepts a single name and falls back to `DEFAULT_REDACTED_HEADERS` on invalid values; `RedactHeadersSetting` documents the list, function and `false` forms
 
 ---
 

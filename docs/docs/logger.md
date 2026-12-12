@@ -50,18 +50,19 @@ Logger can be configured through the @@Configuration@@ decorator:
 
 <div class="table-features">
 
-| Props                         | Description                                                                                                                                                                                                                                                                |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `logger.level`                | Change the default log level displayed in the terminal. Values: `debug`, `info`, `warn`, `error` or `off`. By default: `info` (`off` when `NODE_ENV` is `test`).                                                                                                           |
-| `logger.logRequest`           | Log all incoming requests. Requires `@tsed/platform-log-request` (see [request logger](/docs/logger.html#request-logger)). By default, it's true.                                                                                                                          |
-| `logger.alterLog`             | A function `(level, obj, ctx) => obj` called to alter each object logged through `ctx.logger`. Requires `@tsed/platform-log-request`. By default: `defaultAlterLog`.                                                                                                       |
-| `logger.onLogResponse`        | A function `(ctx) => void` called when the response is sent, to log the end of the request. Requires `@tsed/platform-log-request`. By default: `defaultLogResponse`.                                                                                                       |
-| `logger.requestFields`        | **Legacy**. Only read by the deprecated `@tsed/platform-log-middleware` package. It has no effect with `@tsed/platform-log-request`; use `logger.alterLog` instead.                                                                                                        |
-| `logger.reqIdBuilder`         | A function called for each incoming request to create a request id. By default, the `x-request-id` header is used, otherwise a uuid v4 is generated.                                                                                                                       |
-| `logger.jsonIndentation`      | The number of space characters to use as white space in JSON output. The value is always computed by Ts.ED from `NODE_ENV`: 2 (0 in production). A value given in the configuration is overwritten.                                                                        |
-| `logger.disableRoutesSummary` | Disable routes table displayed in the logger.                                                                                                                                                                                                                              |
-| `logger.format`               | Specify log format. Example: `%[%d{[yyyy-MM-dd hh:mm:ss,SSS}] %p%] %m`. Requires the `@tsed/logger-pattern-layout` package to be installed and imported, otherwise the logger falls back to the colored layout. See [@tsed/logger configuration](https://logger.tsed.dev). |
-| `logger.ignoreUrlPatterns`    | (`String` or `RegExp`) List of patterns to ignore logged request according to the `request.url`.                                                                                                                                                                           |
+| Props                         | Description                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `logger.level`                | Change the default log level displayed in the terminal. Values: `debug`, `info`, `warn`, `error` or `off`. By default: `info` (`off` when `NODE_ENV` is `test`).                                                                                                                                                                             |
+| `logger.logRequest`           | Log all incoming requests. Requires `@tsed/platform-log-request` (see [request logger](/docs/logger.html#request-logger)). By default, it's true.                                                                                                                                                                                            |
+| `logger.alterLog`             | A function `(level, obj, ctx) => obj` called to alter each object logged through `ctx.logger`. Requires `@tsed/platform-log-request`. By default: `defaultAlterLog`.                                                                                                                                                                         |
+| `logger.redact`               | Headers replaced by `"[REDACTED]"` in the request logs (case-insensitive): a list of header names, a function `(key, value, ctx) => value` or `false` to log all headers. Read by `@tsed/platform-log-request` and `@tsed/platform-log-middleware`. By default: `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`. |
+| `logger.onLogResponse`        | A function `(ctx) => void` called when the response is sent, to log the end of the request. Requires `@tsed/platform-log-request`. By default: `defaultLogResponse`.                                                                                                                                                                         |
+| `logger.requestFields`        | **Legacy**. Only read by the deprecated `@tsed/platform-log-middleware` package. It has no effect with `@tsed/platform-log-request`; use `logger.alterLog` instead.                                                                                                                                                                          |
+| `logger.reqIdBuilder`         | A function called for each incoming request to create a request id. By default, the `x-request-id` header is used, otherwise a uuid v4 is generated.                                                                                                                                                                                         |
+| `logger.jsonIndentation`      | The number of space characters to use as white space in JSON output. The value is always computed by Ts.ED from `NODE_ENV`: 2 (0 in production). A value given in the configuration is overwritten.                                                                                                                                          |
+| `logger.disableRoutesSummary` | Disable routes table displayed in the logger.                                                                                                                                                                                                                                                                                                |
+| `logger.format`               | Specify log format. Example: `%[%d{[yyyy-MM-dd hh:mm:ss,SSS}] %p%] %m`. Requires the `@tsed/logger-pattern-layout` package to be installed and imported, otherwise the logger falls back to the colored layout. See [@tsed/logger configuration](https://logger.tsed.dev).                                                                   |
+| `logger.ignoreUrlPatterns`    | (`String` or `RegExp`) List of patterns to ignore logged request according to the `request.url`.                                                                                                                                                                                                                                             |
 
 </div>
 
@@ -270,6 +271,33 @@ request on the `info` level:
 
 On the other levels (`debug`, `warn`, `error`, etc.), `headers`, `body`, `query` and `params` are also added.
 
+### Redact sensitive headers
+
+The `authorization`, `proxy-authorization`, `cookie`, `set-cookie` and `x-api-key` headers are replaced by
+`"[REDACTED]"` (case-insensitive) in the logged `headers`. Use the `redact` option to change this list:
+
+```typescript
+import {Configuration} from "@tsed/di";
+import "@tsed/platform-log-request";
+
+@Configuration({
+  logger: {
+    // only redact the cookies, keep the authorization header in the logs
+    redact: ["cookie", "set-cookie"]
+    // or a function that returns the value to log
+    // redact: (key, value, ctx) => (key === "x-tenant-secret" ? "***" : value)
+    // or false to log all headers as is
+    // redact: false
+  }
+})
+export class Server {}
+```
+
+The `redact` option applies only to the default `alterLog` (`defaultAlterLog`): a custom `alterLog` must call
+`defaultAlterLog` or `redactHeaders` (from `@tsed/core`) itself.
+
+The `body` is not redacted: use your own `alterLog` function, as shown below, to hide its sensitive fields.
+
 When the response is sent, the module logs a `request.end` event with the `status`, `status_code` and `state` (`OK` or
 `KO`) fields. This event is logged on the `error` level, with the error details (`error_name`, `error_message`,
 `error_stack`, etc.), when the response status is greater than or equal to 400, otherwise on the `info` level.
@@ -284,6 +312,7 @@ You can change the logged fields by giving your own `alterLog` function. It rece
 and the current context. It's called for each log emitted through `ctx.logger`:
 
 ```typescript
+import {DEFAULT_REDACTED_HEADERS, redactHeaders} from "@tsed/core";
 import {Configuration, type DIContext} from "@tsed/di";
 import "@tsed/platform-log-request";
 
@@ -294,7 +323,7 @@ function alterLog(level: string, obj: Record<string, unknown>, ctx: DIContext) {
   return {
     method: request.method,
     url: request.url,
-    headers: request.headers,
+    headers: redactHeaders(request.headers, DEFAULT_REDACTED_HEADERS, ctx),
     body: request.body,
     query: request.query,
     params: request.params,
@@ -310,7 +339,7 @@ function alterLog(level: string, obj: Record<string, unknown>, ctx: DIContext) {
 export class Server {}
 ```
 
-Another example to redact some fields, based on the default implementation:
+Another example to redact some body fields, based on the default implementation (which already redacts the headers):
 
 ```typescript
 import {Configuration, type DIContext} from "@tsed/di";
