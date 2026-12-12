@@ -1,4 +1,4 @@
-import {Inject, destroyInjector} from "@tsed/di";
+import {DIContext, Inject, destroyInjector} from "@tsed/di";
 import {$asyncEmit} from "@tsed/hooks";
 import {Define} from "./decorators/define.js";
 import {Every} from "./decorators/every.js";
@@ -108,6 +108,29 @@ describe("PulseModule", () => {
         });
 
         expect(result).toEqual("hello test-nsp.test");
+      });
+    });
+
+    describe("define()", () => {
+      it("should destroy the job context after the job, also when it fails", async () => {
+        const pulseModule = PlatformTest.get<any>(PulseModule)!;
+        const destroy = vi.spyOn(DIContext.prototype, "destroy");
+
+        pulseModule.define("ok", () => "done");
+        pulseModule.define("ko", () => {
+          throw new Error("job failed");
+        });
+
+        const [, ok] = pulseModule.$define.mock.calls.find(([name]: any) => name === "ok");
+        const [, ko] = pulseModule.$define.mock.calls.find(([name]: any) => name === "ko");
+
+        expect(await ok({attrs: {}})).toEqual("done");
+        expect(destroy).toHaveBeenCalledTimes(1);
+
+        await expect(ko({attrs: {}})).rejects.toThrow("job failed");
+        expect(destroy).toHaveBeenCalledTimes(2);
+
+        destroy.mockRestore();
       });
     });
 

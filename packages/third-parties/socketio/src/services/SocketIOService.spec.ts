@@ -10,8 +10,8 @@ async function createServiceFixture() {
     of: vi.fn().mockReturnValue(namespace)
   };
   const instance = {
-    onConnection: vi.fn(),
-    onDisconnect: vi.fn()
+    onConnection: vi.fn().mockResolvedValue(undefined),
+    onDisconnect: vi.fn().mockResolvedValue(undefined)
   };
 
   const socket = {
@@ -48,6 +48,27 @@ describe("SocketIOService", () => {
       expect(instance.onConnection).toHaveBeenCalledWith(socket, namespace);
       expect(socket.on).toHaveBeenCalledWith("disconnect", expect.any(Function));
       expect(instance.onDisconnect).toHaveBeenCalledWith(socket, namespace, reason);
+    });
+
+    it("should log an error when onConnection or onDisconnect rejects", async () => {
+      const {service, namespace, socket, instance, reason} = await createServiceFixture();
+      const error = new Error("connection failed");
+      vi.spyOn(PlatformTest.injector.logger, "error").mockReturnValue(undefined as any);
+      instance.onConnection.mockRejectedValue(error);
+      instance.onDisconnect.mockRejectedValue(error);
+
+      service.getNsp("/").instances.push(instance);
+
+      namespace.on.mock.calls[0][1](socket);
+      socket.on.mock.calls[0][1](reason);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(PlatformTest.injector.logger.error).toHaveBeenCalledTimes(2);
+      expect(PlatformTest.injector.logger.error).toHaveBeenCalledWith({
+        event: "SOCKET_IO_ERROR",
+        message: "connection failed",
+        stack: error.stack
+      });
     });
   });
 });

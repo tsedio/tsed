@@ -33,18 +33,26 @@ export class SocketIOService {
 
       conf.nsp.on("connection", (socket) => {
         conf.instances.forEach((builder: SocketHandlersBuilder) => {
-          builder.onConnection(socket, conf.nsp);
+          builder.onConnection(socket, conf.nsp).catch((er) => this.logError(er));
         });
 
         socket.on("disconnect", (reason: string) => {
           conf.instances.forEach((builder: SocketHandlersBuilder) => {
-            builder.onDisconnect(socket, conf.nsp, reason);
+            builder.onDisconnect(socket, conf.nsp, reason).catch((er) => this.logError(er));
           });
         });
       });
     }
 
     return this.namespaces.get(namespace)!;
+  }
+
+  private logError(error: Error) {
+    this.injector.logger.error({
+      event: "SOCKET_IO_ERROR",
+      message: error.message,
+      stack: error.stack
+    });
   }
 
   /**

@@ -1,5 +1,5 @@
 import {Agenda, type Job} from "agenda";
-import {Inject, destroyInjector} from "@tsed/di";
+import {DIContext, Inject, destroyInjector} from "@tsed/di";
 import {$asyncEmit} from "@tsed/hooks";
 import {AgendaService} from "./AgendaService.js";
 import {Define} from "../decorators/define.js";
@@ -114,6 +114,29 @@ describe("AgendaService", () => {
         });
 
         expect(result).toEqual("hello test-nsp.test");
+      });
+    });
+
+    describe("define()", () => {
+      it("should destroy the job context after the job, also when it fails", async () => {
+        const agendaModule = PlatformTest.get<any>(AgendaService)!;
+        const destroy = vi.spyOn(DIContext.prototype, "destroy");
+
+        agendaModule.define("ok", () => "done");
+        agendaModule.define("ko", () => {
+          throw new Error("job failed");
+        });
+
+        const [, ok] = agendaModule.$define.mock.calls.find(([name]: any) => name === "ok");
+        const [, ko] = agendaModule.$define.mock.calls.find(([name]: any) => name === "ko");
+
+        expect(await ok({attrs: {}})).toEqual("done");
+        expect(destroy).toHaveBeenCalledTimes(1);
+
+        await expect(ko({attrs: {}})).rejects.toThrow("job failed");
+        expect(destroy).toHaveBeenCalledTimes(2);
+
+        destroy.mockRestore();
       });
     });
 

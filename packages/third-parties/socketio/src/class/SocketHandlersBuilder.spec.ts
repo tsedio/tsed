@@ -198,6 +198,34 @@ describe("SocketHandlersBuilder", () => {
         id: expect.any(String)
       });
     });
+    it("should destroy the context after $onConnection, also when it throws", async () => {
+      const destroy = vi.spyOn(DIContext.prototype, "destroy");
+      const instance = {
+        $onConnection: vi.fn().mockRejectedValue(new Error("connection failed"))
+      };
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({
+            handlers: {
+              $onConnection: {
+                eventName: "connection",
+                methodClassName: "$onConnection"
+              }
+            }
+          })
+        }
+      };
+      const builder: any = new SocketHandlersBuilder(provider, {
+        get() {
+          return instance;
+        }
+      } as any);
+
+      await expect(builder.onConnection({id: "id", on: vi.fn()}, {name: "nsp"})).rejects.toThrow("connection failed");
+
+      expect(destroy).toHaveBeenCalledTimes(1);
+      destroy.mockRestore();
+    });
   });
   describe("onDisconnect()", () => {
     it("should create the $onDisconnect method if is missing", async () => {
@@ -406,6 +434,34 @@ describe("SocketHandlersBuilder", () => {
       expect(ctx).toMatchObject({
         id: expect.any(String)
       });
+    });
+    it("should destroy the context after the event, also when the handler throws", async () => {
+      const destroy = vi.spyOn(DIContext.prototype, "destroy");
+      const metadata = {
+        handlers: {
+          testHandler: {
+            eventName: "eventName"
+          }
+        }
+      };
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue(metadata)
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      const builder: any = new SocketHandlersBuilder(provider, {} as any);
+      vi.spyOn(builder, "runQueue").mockRejectedValue(new Error("event failed"));
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+
+      await expect(promise).rejects.toThrow("event failed");
+      expect(destroy).toHaveBeenCalledTimes(1);
+      destroy.mockRestore();
     });
   });
   describe("invoke()", () => {

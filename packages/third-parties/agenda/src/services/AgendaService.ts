@@ -144,7 +144,11 @@ export const AgendaService = injectable(Agenda)
 
                   $ctx.set("job", job);
 
-                  return Promise.resolve(runInContext($ctx, () => processor(job)));
+                  try {
+                    return await runInContext($ctx, () => processor(job));
+                  } finally {
+                    await $ctx.destroy();
+                  }
                 },
                 options
               );

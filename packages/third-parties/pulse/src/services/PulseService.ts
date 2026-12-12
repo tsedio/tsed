@@ -134,14 +134,18 @@ export const PulseService = injectable(Pulse)
             return (name: string, processor: any, options: any) => {
               return target["define"](
                 name,
-                (job) => {
+                async (job) => {
                   const $ctx = new DIContext({
                     id: uuid()
                   });
 
                   $ctx.set("job", job);
 
-                  return runInContext($ctx, () => processor(job));
+                  try {
+                    return await runInContext($ctx, () => processor(job));
+                  } finally {
+                    await $ctx.destroy();
+                  }
                 },
                 options
               );
