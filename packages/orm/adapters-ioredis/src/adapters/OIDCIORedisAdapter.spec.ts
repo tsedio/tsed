@@ -89,6 +89,19 @@ describe("OIDCIORedisAdapter", () => {
         expect(ttl).toBeLessThanOrEqual(3600);
       }
     });
+    it("should refresh the grant expiration when it equals the remaining ttl", async () => {
+      const {adapter, redis} = await createAdapterFixture("AccessToken");
+      const grantKey = adapter.prefix(`$oidc:grant:grantId`);
+
+      await redis.rpush(grantKey, "token");
+      await redis.expire(grantKey, 1);
+
+      const multi = {rpush: vi.fn(), expire: vi.fn()};
+
+      await adapter.onInsert(multi, {_id: "id", grantId: "grantId"}, 1);
+
+      expect(multi.expire).toHaveBeenCalledWith(grantKey, 1);
+    });
     it("should create grant indexes if the payload type isn't grantable", async () => {
       const {adapter, redis} = await createAdapterFixture("Other");
 
