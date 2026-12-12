@@ -17,6 +17,7 @@ import {
   objectKeys
 } from "@tsed/core";
 import {JsonSchema} from "@tsed/schema";
+import {PrimitiveMapper} from "../components/PrimitiveMapper.js";
 import type {JsonMapperMethods} from "../interfaces/JsonMapperMethods.js";
 import {Writer} from "./Writer.js";
 
@@ -46,7 +47,22 @@ export type TypeMapperEntry = {
   mapper: JsonMapperMethods;
   name: string;
   fn: JsonMapperCallback<any>;
+  /**
+   * The function returns what the built-in conversion of `name` returns, as long as the mapper method this conversion
+   * depends on is the built-in one: the generated mappers may run the conversion inline (see `inlineTypeMapper()`).
+   */
+  inline?: boolean;
 };
+
+/**
+ * The function registered for a type mapper the generated mappers can inline, the mapper it was built from, and the
+ * built-in implementation of the method the inline conversion depends on.
+ */
+type InlineTypeMapperState = {fn: JsonMapperCallback<any> | null; mapper: any; builtin: Function};
+
+function primitiveMethod(name: string): Function {
+  return (PrimitiveMapper.prototype as any)[name];
+}
 
 /**
  * Base compiler that turns schema metadata into executable (de)serialization functions.
@@ -80,6 +96,13 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    * @protected
    */
   protected typeMapperIds = new Set<string>();
+  /**
+   * The built-in conversions the generated mappers run inline, by type mapper id (see `inlineTypeMapper()`).
+   */
+  private inlineConversions = new Map<
+    string,
+    {accepts: (key: string) => string; method: string; value?: (key: string, mapper: string) => string; state: InlineTypeMapperState}
+  >();
   /**
    * Cached schemas
    * @protected
@@ -116,6 +139,19 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     this.addGlobal("compileAndMap", this.map.bind(this));
     this.addGlobal("compiler", this);
     this.addGlobal("isObjectID", isObjectID);
+
+    // the built-in conversion returns a string, a number other than NaN or a boolean as is
+    this.inlineTypeMapper("String", {accepts: (key) => `typeof ${key} === "string"`, method: "String", builtin: primitiveMethod("String")});
+    this.inlineTypeMapper("Number", {
+      accepts: (key) => `typeof ${key} === "number" && ${key} === ${key}`,
+      method: "Number",
+      builtin: primitiveMethod("Number")
+    });
+    this.inlineTypeMapper("Boolean", {
+      accepts: (key) => `typeof ${key} === "boolean"`,
+      method: "Boolean",
+      builtin: primitiveMethod("Boolean")
+    });
   }
 
   addTypeMapper(model: Type<any> | string, fn: any) {
@@ -268,6 +304,13 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
 
         this.addTypeMapper(model as any, entry.fn);
         this.typeMappers.set(model, entry);
+
+        const inline = this.inlineConversions.get(entry.name);
+
+        if (inline) {
+          inline.state.fn = entry.inline ? entry.fn : null;
+          inline.state.mapper = mapper;
+        }
       }
     });
   }
@@ -308,9 +351,42 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
       return Writer.mapper(id, key, options);
     }
 
+    const current = `compiler.mappers[${JSON.stringify(id)}]`;
     const isObjectIDValue = `(typeof ${key} === "object" || typeof ${key} === "function") && isObjectID(${key})`;
+    const call = `${isObjectIDValue} ? ${key}.toString() : ${current}(${key}, ${options})`;
+    const inline = this.inlineConversions.get(id);
 
-    return `${isObjectIDValue} ? ${key}.toString() : compiler.mappers[${JSON.stringify(id)}](${key}, ${options})`;
+    if (!inline) {
+      return call;
+    }
+
+    const state = `inline${id}`;
+    const isBuiltin = `${current} === ${state}.fn && ${state}.mapper.${inline.method} === ${state}.builtin`;
+
+    return `${inline.accepts(key)} && ${isBuiltin} ? ${inline.value ? inline.value(key, `${state}.mapper`) : key} : ${call}`;
+  }
+
+  /**
+   * Let the generated mappers run the built-in conversion of the type mapper `id` inline, without calling the type mapper
+   * and without building its options. The inline conversion runs only for a value `accepts` holds for, while the current
+   * mapper of `id` is the function registered for an entry flagged `inline`, and while the `method` of its mapper is
+   * still `builtin`: both are read for each value, so a mapper replaced, removed or changed, even during a mapping, is
+   * called as before.
+   *
+   * @param id The type mapper id.
+   * @param conversion `accepts` gives the condition on the value `key`, `value` the inline result (`key` itself by
+   * default) from the expression `mapper` of the type mapper instance.
+   */
+  protected inlineTypeMapper(
+    id: string,
+    conversion: {accepts: (key: string) => string; method: string; builtin: Function; value?: (key: string, mapper: string) => string}
+  ) {
+    const state: InlineTypeMapperState = {fn: null, mapper: null, builtin: conversion.builtin};
+
+    this.inlineConversions.set(id, {...conversion, state});
+    this.addGlobal(`inline${id}`, state);
+
+    return this;
   }
 
   /**
