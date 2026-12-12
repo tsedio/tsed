@@ -1,3 +1,4 @@
+import {catchError} from "@tsed/core";
 import "../components/DateMapper.js";
 import "../components/PrimitiveMapper.js";
 import "../components/SymbolMapper.js";
@@ -72,7 +73,7 @@ describe("deserialize()", () => {
       expect(deserialize(true, {type: Boolean})).toEqual(true);
       expect(deserialize(0, {type: Number})).toEqual(0);
       expect(deserialize(1, {type: Number})).toEqual(1);
-      expect(deserialize("", {type: Number})).toEqual(0);
+      expect(catchError(() => deserialize("", {type: Number}))?.name).toEqual("CAST_ERROR");
       expect(deserialize("0", {type: Number})).toEqual(0);
       expect(deserialize("1", {type: Number})).toEqual(1);
       expect(deserialize("", {type: String})).toEqual("");

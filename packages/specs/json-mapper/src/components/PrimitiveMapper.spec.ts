@@ -1,5 +1,7 @@
 import {PrimitiveMapper} from "./PrimitiveMapper.js";
 import {catchError} from "@tsed/core";
+import {Property} from "@tsed/schema";
+import {serialize} from "../utils/serialize.js";
 
 describe("PrimitiveMapper", () => {
   describe("deserialize()", () => {
@@ -117,10 +119,32 @@ describe("PrimitiveMapper", () => {
 
       expect(mapper.deserialize(0, ctx)).toEqual(false);
       expect(mapper.deserialize("0", ctx)).toEqual(false);
-      expect(mapper.deserialize("", ctx)).toEqual(false);
       expect(mapper.deserialize("false", ctx)).toEqual(false);
       expect(mapper.deserialize(false, ctx)).toEqual(false);
       expect(mapper.deserialize(undefined, ctx)).toBeUndefined();
+    });
+    it("should throw a cast error (unknown string => boolean)", () => {
+      const mapper = new PrimitiveMapper();
+      const ctx: any = {
+        type: Boolean,
+        collectionType: undefined,
+        next: vi.fn()
+      };
+
+      for (const data of ["no", "off", "False", "yes", ""]) {
+        expect(catchError(() => mapper.deserialize(data, ctx))?.name).toEqual("CAST_ERROR");
+      }
+    });
+    it("should throw a cast error (blank string => number)", () => {
+      const mapper = new PrimitiveMapper();
+      const ctx: any = {
+        type: Number,
+        collectionType: undefined,
+        next: vi.fn()
+      };
+
+      expect(catchError(() => mapper.deserialize("", ctx))?.name).toEqual("CAST_ERROR");
+      expect(catchError(() => mapper.deserialize(" ", ctx))?.name).toEqual("CAST_ERROR");
     });
     it("should return value (null => boolean)", () => {
       const mapper = new PrimitiveMapper();
@@ -135,6 +159,23 @@ describe("PrimitiveMapper", () => {
     });
   });
   describe("serialize()", () => {
+    it("should keep converting strings that the deserializer rejects (response values)", () => {
+      const mapper = new PrimitiveMapper();
+
+      expect(mapper.serialize("Y", {type: Boolean} as never)).toEqual(true);
+      expect(mapper.serialize("", {type: Boolean} as never)).toEqual(false);
+      expect(mapper.serialize(" ", {type: Number} as never)).toEqual(0);
+
+      class Model {
+        @Property()
+        active: boolean;
+
+        @Property()
+        count: number;
+      }
+
+      expect(serialize(Object.assign(new Model(), {active: "Y", count: " "}), {type: Model})).toEqual({active: true, count: 0});
+    });
     it("should return value (string to string)", () => {
       const mapper = new PrimitiveMapper();
 
