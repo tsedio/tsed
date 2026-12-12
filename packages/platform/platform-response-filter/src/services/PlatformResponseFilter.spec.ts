@@ -271,7 +271,7 @@ describe("PlatformResponseFilter", () => {
       const result = await platformResponseFilter.transform({test: "test"}, ctx);
 
       expect(result).toEqual({test: "test"});
-      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: []});
+      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: undefined});
     });
     it("should transform value (endpoint + includes with ,)", async () => {
       class Test {
@@ -293,6 +293,26 @@ describe("PlatformResponseFilter", () => {
       expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {
         includes: ["test", "test2"]
       });
+    });
+    it("should ignore non string includes (extended query parser)", async () => {
+      class Test {
+        @Get("/")
+        test() {}
+      }
+
+      const platformResponseFilter = PlatformTest.get<PlatformResponseFilter>(PlatformResponseFilter);
+      const ctx = PlatformTest.createRequestContext();
+      ctx.endpoint = s.store.method(Test, "test");
+
+      vi.spyOn(ctx.endpoint, "getResponseOptions");
+
+      ctx.request.query.includes = {a: "b"} as any;
+      await platformResponseFilter.transform({test: "test"}, ctx);
+      expect(ctx.endpoint.getResponseOptions).toHaveBeenCalledWith(200, {includes: undefined});
+
+      ctx.request.query.includes = ["a", {b: "c"}] as any;
+      await platformResponseFilter.transform({test: "test"}, ctx);
+      expect(ctx.endpoint.getResponseOptions).toHaveBeenLastCalledWith(200, {includes: ["a"]});
     });
     it("should transform value (endpoint - view)", async () => {
       class Test {
