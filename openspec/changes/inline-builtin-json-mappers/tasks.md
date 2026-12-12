@@ -16,6 +16,6 @@ Depends on `direct-type-mapper-calls` (tsedio/tsed#3593): start from its branch,
 
 ## 3. Verification
 
-- [ ] 3.1 Micro-benchmark (500 orders, 1 order, body deserialization), alternated with `production` and `direct-type-mapper-calls`
-- [ ] 3.2 Suites: `json-mapper`, `schema`, `platform-params`, `platform-response-filter`, `platform-http`, `platform-express`, `platform-koa`, `platform-fastify`; `pnpm test:lint`; type check. `mongoose` needs Docker
-- [ ] 3.3 HTTP A/B benchmark of `POST /orders` and `GET /orders?size=500` on Express, Koa and Fastify
+- [x] 3.1 Micro-benchmark (500 orders, 1 order, body deserialization), alternated with `production` and `direct-type-mapper-calls`
+- [x] 3.2 Suites: `json-mapper`, `schema`, `platform-params`, `platform-response-filter`, `platform-http`, `platform-express`, `platform-koa`, `platform-fastify`; `pnpm test:lint`; type check. `mongoose` needs Docker
+- [x] 3.3 HTTP A/B benchmark of `POST /orders` and `GET /orders?size=500` on Express, Koa and Fastify

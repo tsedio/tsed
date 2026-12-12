@@ -61,4 +61,26 @@ Rejected:
 
 ## Results
 
-To fill once implemented: micro-benchmark (`zz-perf.spec.ts`) and HTTP A/B on the 4 platforms (`GET /users/:id`, `POST /orders`, `GET /orders?size=500`).
+Node 26, macOS, machine load between 3 and 10 (other sessions): the intervals are wide.
+
+Micro-benchmark (`zz-perf.spec.ts`, µs per call, median of 4 alternated rounds, gap with its 95% interval):
+
+| Scenario                            | production | step 1 | step 2 |  step 2 vs production |      step 2 vs step 1 |
+| ----------------------------------- | ---------: | -----: | -----: | --------------------: | --------------------: |
+| serialize 500 orders                |     492.08 | 343.47 | 322.35 | -34.1% [-36.9; -31.3] |    -5.8% [-8.6; -3.0] |
+| serialize 1 order (20 items)        |       2.95 |   1.66 |   1.59 | -46.1% [-48.9; -43.2] |    -4.1% [-8.1; +0.2] |
+| deserialize POST body (20 items)    |       3.89 |   2.62 |   1.65 | -54.6% [-66.0; -39.3] | -32.5% [-49.1; -10.4] |
+| deserialize 500 orders              |     576.30 | 418.02 | 333.25 | -41.9% [-45.3; -38.3] | -20.0% [-23.3; -16.5] |
+| serialize 500 orders, custom String |     541.74 | 393.38 | 370.46 | -31.6% [-33.7; -29.6] |    -6.4% [-8.2; -4.5] |
+| deserialize body, custom String     |       4.61 |   3.37 |   2.57 | -43.8% [-45.2; -42.3] | -22.6% [-26.0; -19.0] |
+
+HTTP A/B (6 alternated rounds, 50 connections, 5 s, 8.50.4 with the built `lib/esm/domain` of each step), step 2 against step 1:
+
+| Route                  | Express                                          | Koa                                        | Fastify                                    |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------ | ------------------------------------------ |
+| `GET /orders?size=500` | +1.6% req/s [-1.6; +4.8], CPU +1.5% [-0.8; +3.9] | +2.2% [-1.6; +6.1], CPU +1.9% [-1.4; +5.3] | -0.7% [-6.3; +5.2], CPU +2.3% [+0.2; +4.3] |
+| `POST /orders`         | -1.4% [-5.3; +2.8], CPU -0.7% [-3.0; +1.6]       | +1.4% [-4.3; +7.4], CPU +0.7% [-2.3; +3.8] | +5.0% [-0.5; +10.8], CPU +3.5% [0.0; +7.0] |
+
+Step 2 against 8.50.4: `GET /orders?size=500` +16.1% req/s on Express, +20.5% on Koa, +11.9% on Fastify; `POST /orders` +2.2% to +7.2%, not significant except the CPU on Express (+3.1%).
+
+The gain over step 1 is clear on the deserializer in isolation and small on the serializer, whose built-in type mappers were already inlinable calls after step 1. Per request it stays within 1 to 3%, at the edge of what this machine can measure.
