@@ -9,7 +9,8 @@ export class ParamValidationError extends BadRequest {
   public requestType = "";
 
   static from(metadata: JsonParameterStore, origin: any = {}) {
-    if (origin instanceof ValidationError || origin instanceof BadRequest) {
+    // CAST_ERROR: a primitive value the mapper cannot cast (`"no"` for a boolean, `" "` for a number) is a client error
+    if (origin instanceof ValidationError || origin instanceof BadRequest || origin?.name === "CAST_ERROR") {
       const name = nameOf(metadata.paramType)
         .toLowerCase()
         .replace(/parse|params|filter/gi, "");

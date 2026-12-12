@@ -13,6 +13,7 @@ import {
   getSpec
 } from "@tsed/schema";
 import {BodyParams} from "../decorators/bodyParams.js";
+import {HeaderParams} from "../decorators/headerParams.js";
 import {PathParams} from "../decorators/pathParams.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
@@ -611,6 +612,52 @@ describe("ValidationPipe", () => {
     // THEN
     expect(result).toEqual({});
     expect(defaultValidator.validate).toHaveBeenCalledWith({}, expect.any(Object));
+  });
+  it("should throw a required error for a blank required number (Header)", async () => {
+    const defaultValidator = {
+      validate: vi.fn().mockImplementation((o) => o)
+    };
+
+    const validator = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
+
+    (validator as any).validators.set("default", defaultValidator);
+
+    class Test {
+      @Post("/")
+      test(@HeaderParams("x-count") @Required() count: number) {}
+    }
+
+    // WHEN
+    const param = JsonParameterStore.get(Test, "test", 0);
+
+    const result: any = await catchAsyncError(() => validator.transform("", param));
+
+    // THEN
+    expect(result?.name).toEqual("REQUIRED_VALIDATION_ERROR");
+    expect(defaultValidator.validate).not.toHaveBeenCalled();
+  });
+  it("should give the raw value to the validator when a boolean cannot be cast (Query)", async () => {
+    const defaultValidator = {
+      validate: vi.fn().mockImplementation((o) => o)
+    };
+
+    const validator = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
+
+    (validator as any).validators.set("default", defaultValidator);
+
+    class Test {
+      @Post("/")
+      test(@QueryParams("active") active: boolean) {}
+    }
+
+    // WHEN
+    const param = JsonParameterStore.get(Test, "test", 0);
+
+    const result: any = await validator.transform("no", param);
+
+    // THEN
+    expect(result).toEqual("no");
+    expect(defaultValidator.validate).toHaveBeenCalledWith("no", expect.objectContaining({schema: {type: "boolean"}}));
   });
   it("should cast null string to null", async () => {
     const defaultValidator = {

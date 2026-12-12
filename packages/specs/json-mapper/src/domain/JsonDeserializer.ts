@@ -23,7 +23,8 @@ function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: stri
   const fn: JsonMapperCallback<any> = (value, options) => {
     const conversion = (mapper as any)[name];
 
-    return isFunction(conversion) ? conversion.call(mapper, value, options) : mapper.deserialize(value, {...options, type: model});
+    // strict: the built-in conversions reject a request value they would otherwise guess (see PrimitiveMapper.Boolean())
+    return isFunction(conversion) ? conversion.call(mapper, value, options, true) : mapper.deserialize(value, {...options, type: model});
   };
 
   return {mapper, name, fn};

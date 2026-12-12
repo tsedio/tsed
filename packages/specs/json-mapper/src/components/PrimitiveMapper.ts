@@ -25,7 +25,7 @@ export class CastError extends Error {
 @JsonMapper(String, Number, Boolean, BigInt)
 export class PrimitiveMapper implements JsonMapperMethods {
   deserialize<T>(data: any, ctx: JsonMapperCtx): string | number | boolean | void | null | BigInt {
-    return (this as any)[nameOf(ctx.type)] ? (this as any)[nameOf(ctx.type)](data, ctx) : undefined;
+    return (this as any)[nameOf(ctx.type)] ? (this as any)[nameOf(ctx.type)](data, ctx, true) : undefined;
   }
 
   serialize(object: string | number | boolean | BigInt, ctx: JsonMapperCtx): string | number | boolean | BigInt {
@@ -39,18 +39,29 @@ export class PrimitiveMapper implements JsonMapperMethods {
     return data === null ? null : "" + data;
   }
 
-  protected Boolean(data: any) {
+  /**
+   * `strict` is given by the deserializer only: a request value that is not a boolean throws a `CastError`, a response
+   * value is converted as before.
+   */
+  protected Boolean(data: any, ctx?: JsonMapperCtx, strict = false) {
     if (data === "true" || data === "1" || data === true) return true;
     if (data === "false" || data === "0" || data === false) return false;
     if (isNullish(data)) return null;
     if (data === undefined) return undefined;
+    // any other string ("no", "off", "False", "") is not a boolean: let the validator reject the raw value
+    if (strict && typeof data === "string") throw new CastError("Expression value is not a boolean.");
 
     return !!data;
   }
 
-  protected Number(data: any) {
+  /**
+   * `strict`: see `Boolean()`.
+   */
+  protected Number(data: any, ctx?: JsonMapperCtx, strict = false) {
     if (isNullish(data)) return null;
     if (data === undefined) return data;
+    // +"" and +" " are 0: a blank string must not pass @Required() as a number
+    if (strict && typeof data === "string" && data.trim() === "") throw new CastError("Expression value is not a number.");
 
     const n = +data;
 

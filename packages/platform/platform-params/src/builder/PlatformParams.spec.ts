@@ -7,6 +7,9 @@ import {QueryParams} from "../decorators/queryParams.js";
 import {UsePipe} from "../decorators/usePipe.js";
 import {BadRequest} from "@tsed/exceptions";
 import {ParamValidationError} from "../errors/ParamValidationError.js";
+import {JsonParameterStore} from "@tsed/schema";
+import {ValidationPipe} from "../pipes/ValidationPipe.js";
+import {createFakeHandlerContext} from "../../test/helpers/createFakeHandlerContext.js";
 
 describe("PlatformParams", () => {
   beforeEach(() => PlatformTest.create());
@@ -605,6 +608,47 @@ describe("PlatformParams", () => {
 
       expect(error).toBeInstanceOf(ParamValidationError);
       expect(error.origin.message).toEqual("async error");
+    });
+  });
+
+  describe("getArg() with a primitive value that cannot be cast", () => {
+    class CastCtrl {
+      get(@QueryParams("active") active: boolean, @QueryParams("page") page: number) {}
+    }
+
+    async function getCastError(index: number, setRequest: (raw: any) => void) {
+      const platformParams = await invokePlatformParams();
+      const param = JsonParameterStore.get(CastCtrl, "get", index);
+      const h = createFakeHandlerContext();
+
+      setRequest(h.$ctx.request.raw);
+
+      const pipes = await platformParams.getPipes(param);
+
+      return platformParams.getArg(h, pipes, param).catch((er: any) => er);
+    }
+
+    it("should reject with a 400 when no validator is registered (boolean query 'no')", async () => {
+      const error: any = await getCastError(0, (raw) => {
+        raw.query = {active: "no"};
+      });
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.status).toEqual(400);
+      expect(error.origin.name).toEqual("CAST_ERROR");
+    });
+    it("should reject with a 400 when the validator accepts a blank number (query ' ')", async () => {
+      const validationPipe = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
+      // like AJV with coerceTypes: " " == +" "
+      (validationPipe as any).validators.set("default", {validate: (value: any) => value});
+
+      const error: any = await getCastError(1, (raw) => {
+        raw.query = {page: " "};
+      });
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.status).toEqual(400);
+      expect(error.origin.name).toEqual("CAST_ERROR");
     });
   });
 
