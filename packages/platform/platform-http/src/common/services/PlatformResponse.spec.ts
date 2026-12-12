@@ -2,6 +2,8 @@ import {PlatformResponse} from "./PlatformResponse.js";
 import {PlatformTest} from "../../testing/PlatformTest.js";
 import {PlatformViews} from "@tsed/platform-views";
 import {createReadStream} from "node:fs";
+import {PassThrough} from "node:stream";
+import {PlatformExceptions} from "@tsed/platform-exceptions";
 
 const rootDir = import.meta.dirname; // automatically replaced by import.meta.dirname on build
 
@@ -222,6 +224,34 @@ describe("PlatformResponse", () => {
       response.body(stream);
 
       expect(stream.pipe).toHaveBeenCalledWith(res);
+    });
+    it("should send the stream error to the exception filters when the headers aren't sent", () => {
+      const {response, ctx} = createResponse();
+      const stream = new PassThrough();
+      const error = new Error("ENOENT");
+      vi.spyOn(stream, "pipe").mockReturnValue(undefined as any);
+      vi.spyOn(response, "isHeadersSent").mockReturnValue(false);
+      vi.spyOn(PlatformTest.get(PlatformExceptions), "catch").mockReturnValue(undefined as any);
+
+      response.body(stream);
+      stream.emit("error", error);
+
+      expect(PlatformTest.get(PlatformExceptions).catch).toHaveBeenCalledWith(error, ctx);
+    });
+    it("should destroy the response on stream error when the headers are sent", () => {
+      const {res, response} = createResponse();
+      const stream = new PassThrough();
+      const error = new Error("ENOENT");
+      res.destroy = vi.fn();
+      vi.spyOn(stream, "pipe").mockReturnValue(undefined as any);
+      vi.spyOn(response, "isHeadersSent").mockReturnValue(true);
+      vi.spyOn(PlatformTest.get(PlatformExceptions), "catch");
+
+      response.body(stream);
+      stream.emit("error", error);
+
+      expect(res.destroy).toHaveBeenCalledWith(error);
+      expect(PlatformTest.get(PlatformExceptions).catch).not.toHaveBeenCalled();
     });
     it("should call body with buffer", () => {
       const {res, response} = createResponse();

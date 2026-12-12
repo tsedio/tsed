@@ -22,6 +22,12 @@ class TestStreamCtrl {
   testScenario2() {
     return Promise.resolve(createReadStream(join(rootDir, "../data/response.data.json"), "utf-8"));
   }
+
+  @Get("/scenario2")
+  @ContentType("application/json")
+  testScenario3() {
+    return createReadStream(join(rootDir, "../data/missing.data.json"), "utf-8");
+  }
 }
 
 export function testStream(options: PlatformTestingSdkOpts) {
@@ -56,6 +62,22 @@ export function testStream(options: PlatformTestingSdkOpts) {
 
         expect(response.body).toEqual({id: "1"});
       });
+    });
+  });
+
+  describe("Scenario2: when the stream returned by the endpoint fails", () => {
+    it("should answer an error and keep serving requests", async () => {
+      // Koa pipes the body itself and closes the socket, the other platforms answer a 500
+      const status = await request.get("/rest/stream/scenario2").then(
+        (response) => response.status,
+        (error) => error.code
+      );
+
+      expect([500, "ECONNRESET"]).toContain(status);
+
+      const next = await request.get("/rest/stream/scenario1");
+
+      expect(next.body).toEqual({id: "1"});
     });
   });
 }
