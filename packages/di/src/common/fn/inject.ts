@@ -1,4 +1,4 @@
-import {invokeOptions, localsContainer} from "./localsContainer.js";
+import {getConstructLocals, invokeOptions, localsContainer} from "./localsContainer.js";
 import type {InvokeOptions} from "../interfaces/InvokeOptions.js";
 import type {TokenProvider} from "../interfaces/TokenProvider.js";
 import {injector} from "./injector.js";
@@ -40,6 +40,6 @@ export function inject<TokenType>(
   return injector().resolve(token, {
     ...opts,
     ...invokeOptions(),
-    locals: opts?.locals || localsContainer()
+    locals: opts?.locals || getConstructLocals() || localsContainer()
   });
 }

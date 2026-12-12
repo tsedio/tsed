@@ -1,4 +1,4 @@
-import {Controller, ProviderScope, Scope, Service} from "@tsed/di";
+import {Controller, inject, ProviderScope, Scope, Service} from "@tsed/di";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
 import {Get} from "@tsed/schema";
 import {PathParams} from "@tsed/platform-params";
@@ -50,6 +50,21 @@ export class ScopeRequestCtrl {
   }
 }
 
+@Controller("/scopes-request-inject")
+@Scope(ProviderScope.REQUEST)
+export class ScopeRequestInjectCtrl {
+  scopeRequestService = inject(ScopeRequestService);
+
+  @Get("/:id")
+  async get(@PathParams("id") userId: string) {
+    this.scopeRequestService.user = userId;
+
+    await new Promise((resolve) => setTimeout(resolve, userId === "0" ? 100 : 10));
+
+    return {userId, idSrv: this.scopeRequestService.user};
+  }
+}
+
 export function testScopeRequest(options: PlatformTestingSdkOpts) {
   let request: SuperTest.Agent;
 
@@ -57,7 +72,7 @@ export function testScopeRequest(options: PlatformTestingSdkOpts) {
     PlatformTest.bootstrap(options.server, {
       ...options,
       mount: {
-        "/rest": [ScopeRequestCtrl]
+        "/rest": [ScopeRequestCtrl, ScopeRequestInjectCtrl]
       }
     })
   );
@@ -110,6 +125,17 @@ export function testScopeRequest(options: PlatformTestingSdkOpts) {
           }
         ]);
       });
+    });
+  });
+  describe("GET /rest/scopes-request-inject/:id", () => {
+    it("should give its own REQUEST-scoped service to each request when the controller uses inject()", async () => {
+      const responses = await Promise.all(["0", "1", "2"].map((id) => request.get(`/rest/scopes-request-inject/${id}`).expect(200)));
+
+      expect(responses.map((response) => response.body)).toEqual([
+        {userId: "0", idSrv: "0"},
+        {userId: "1", idSrv: "1"},
+        {userId: "2", idSrv: "2"}
+      ]);
     });
   });
 }
