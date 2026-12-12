@@ -3,6 +3,7 @@ import type {InterceptorContext, InterceptorMethods} from "@tsed/di";
 import {isObservable, isStream} from "@tsed/core";
 import {EventStreamContext} from "../domain/EventStreamContext.js";
 import type {Observable} from "rxjs";
+import type {Readable} from "node:stream";
 import type {PlatformContext} from "@tsed/platform-http";
 
 @Injectable()
@@ -23,6 +24,8 @@ export class EventStreamInterceptor implements InterceptorMethods {
 
       if (isStream(result)) {
         eventStream.stream(result as NodeJS.ReadableStream);
+        // the handler owns this stream: release its file handle / cursor once the client is gone
+        eventStream.on("close", () => (result as Partial<Readable>).destroy?.());
 
         return;
       }
