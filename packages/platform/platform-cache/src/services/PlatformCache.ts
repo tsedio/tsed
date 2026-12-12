@@ -8,8 +8,9 @@ import {PlatformCacheSettings} from "../interfaces/interfaces.js";
 import {PlatformCachedObject} from "../interfaces/PlatformCachedObject.js";
 import {getPrefix} from "../utils/getPrefix.js";
 
+// each arg is JSON-encoded so ("a:b", "c") and ("a", "b:c") don't collide; `undefined` isn't valid JSON, so it can't match any other arg
 const defaultKeyResolver = (args: any[]) => {
-  return args.map((arg: any) => (isClass(arg) ? JSON.stringify(serialize(arg)) : arg)).join(":");
+  return args.map((arg: any) => (arg === undefined ? "undefined" : JSON.stringify(isClass(arg) ? serialize(arg) : arg))).join(":");
 };
 
 export type CacheManager = Cache | MultiCache;
@@ -113,8 +114,8 @@ export class PlatformCache {
     return this.cache?.wrap<T>(key, fetch, ttl);
   }
 
-  get<T>(key: string, options: JsonDeserializerOptions = {}): Promise<T | undefined> {
-    return Promise.resolve(deserialize(this.cache?.get<T>(key), options));
+  async get<T>(key: string, options: JsonDeserializerOptions = {}): Promise<T | undefined> {
+    return deserialize(await this.cache?.get<T>(key), options);
   }
 
   /**

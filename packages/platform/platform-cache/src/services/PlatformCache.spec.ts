@@ -3,6 +3,7 @@ import {PlatformCache} from "./PlatformCache.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {UseCache} from "../decorators/useCache.js";
 import {logger} from "@tsed/di";
+import {Property} from "@tsed/schema";
 
 function createCacheFixture() {
   const map = new Map();
@@ -242,10 +243,19 @@ describe("PlatformCache", () => {
         const keyResolver = cacheManager.defaultKeyResolver();
 
         const value = keyResolver(["test"], {});
-        expect(value).toEqual("test");
+        expect(value).toEqual('"test"');
 
         const value2 = keyResolver([{test: "test"}], {});
         expect(value2).toEqual('{"test":"test"}');
+      });
+
+      it("give different keys to argument lists that joined the same way", () => {
+        const keyResolver = PlatformTest.get<PlatformCache>(PlatformCache).defaultKeyResolver();
+
+        expect(keyResolver(["a:b", "c"])).not.toEqual(keyResolver(["a", "b:c"]));
+
+        const keys = [[null], [undefined], [""], ["null"], ["undefined"], [], [1], ["1"]].map((args) => keyResolver(args));
+        expect(new Set(keys).size).toEqual(keys.length);
       });
     });
 
@@ -268,6 +278,26 @@ describe("PlatformCache", () => {
         expect(result).toEqual(undefined);
       });
     });
+    describe("get()", () => {
+      it("deserialize the stored value with the given type", async () => {
+        class User {
+          @Property()
+          id: string;
+
+          @Property()
+          name: string;
+        }
+
+        const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+        await cacheManager.set("user", {id: "1", name: "John"});
+
+        const user = await cacheManager.get<User>("user", {type: User});
+
+        expect(user).toBeInstanceOf(User);
+        expect(user).toEqual(Object.assign(new User(), {id: "1", name: "John"}));
+      });
+    });
+
     describe("getCachedObject()", () => {
       it("should get key from cache", async () => {
         const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
