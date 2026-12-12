@@ -1,3 +1,6 @@
+import type {RedactHeadersSetting} from "@tsed/core";
+import type {DIContext} from "@tsed/di";
+
 export type LoggerRequestFields = ("reqId" | "method" | "url" | "headers" | "body" | "query" | "params" | "duration" | string)[];
 
 export interface PlatformLogMiddlewareSettings {
@@ -17,6 +20,12 @@ export interface PlatformLogMiddlewareSettings {
    * Log end of all incoming request. By default, is true
    */
   logEnd?: boolean;
+  /**
+   * Headers replaced by `"[REDACTED]"` in the request logs (case-insensitive). By default: `authorization`,
+   * `proxy-authorization`, `cookie`, `set-cookie` and `x-api-key`. Give a list, a function `(key, value, ctx) => value`,
+   * or `false` to log all headers.
+   */
+  redact?: RedactHeadersSetting<DIContext>;
 }
 
 declare global {

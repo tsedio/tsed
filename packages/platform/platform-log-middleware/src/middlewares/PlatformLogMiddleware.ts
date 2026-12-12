@@ -1,8 +1,8 @@
 import {Middleware, MiddlewareMethods} from "@tsed/platform-middlewares";
 import {Constant} from "@tsed/di";
 import {Context} from "@tsed/platform-params";
-import type {LoggerRequestFields} from "../domain/PlatformLogMiddlewareSettings.js";
-import {cleanObject} from "@tsed/core";
+import type {LoggerRequestFields, PlatformLogMiddlewareSettings} from "../domain/PlatformLogMiddlewareSettings.js";
+import {cleanObject, DEFAULT_REDACTED_HEADERS, redactHeaders} from "@tsed/core";
 
 /**
  * @middleware
@@ -25,6 +25,9 @@ export class PlatformLogMiddleware implements MiddlewareMethods {
 
   @Constant("logger.level")
   protected logLevel!: string;
+
+  @Constant("logger.redact", DEFAULT_REDACTED_HEADERS)
+  protected redact!: NonNullable<PlatformLogMiddlewareSettings["redact"]>;
 
   get settings() {
     return this;
@@ -135,7 +138,7 @@ export class PlatformLogMiddleware implements MiddlewareMethods {
       method: request.method,
       url: request.url,
       route: request.route || request.url,
-      headers: request.headers,
+      headers: redactHeaders(request.headers, this.redact, ctx),
       body: request.body,
       query: request.query,
       params: request.params

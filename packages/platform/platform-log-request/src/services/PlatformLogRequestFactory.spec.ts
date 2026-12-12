@@ -52,6 +52,20 @@ describe("PlatformLogRequestFactory", () => {
       expect(factory!.onLogResponse).toHaveBeenCalledWith(ctx);
     });
   });
+  describe("when redact is configured", () => {
+    beforeEach(() => DITest.create({logger: {redact: ["cookie"]}}));
+    afterEach(() => DITest.reset());
+
+    it("should give the redact setting to the default alterLog", async () => {
+      const factory = await DITest.invoke<PlatformLogRequestFactory>(PlatformLogRequestFactory);
+      const ctx: any = {request: {method: "GET", url: "/", headers: {authorization: "Bearer token", cookie: "sid=1"}}};
+
+      expect((factory!.alterLog("error", {}, ctx) as Record<string, unknown>).headers).toEqual({
+        authorization: "Bearer token",
+        cookie: "[REDACTED]"
+      });
+    });
+  });
   describe("when logger is enabled with options", () => {
     beforeEach(() =>
       DITest.create({

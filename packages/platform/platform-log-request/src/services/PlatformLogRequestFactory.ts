@@ -1,13 +1,15 @@
+import {DEFAULT_REDACTED_HEADERS} from "@tsed/core";
 import {type BaseContext, constant, injectable} from "@tsed/di";
+
+import type {RedactSetting} from "../domain/PlatformLogRequestSettings.js";
 import {defaultAlterLog} from "../utils/defaultAlterLog.js";
 import {defaultLogResponse} from "../utils/defaultLogResponse.js";
 
 function factory() {
-  const {
-    logRequest = true,
-    alterLog = defaultAlterLog,
-    onLogResponse = defaultLogResponse
-  } = constant<TsED.LoggerConfiguration>("logger", {});
+  const settings = constant<TsED.LoggerConfiguration>("logger", {});
+  const {logRequest = true, redact = DEFAULT_REDACTED_HEADERS as RedactSetting, onLogResponse = defaultLogResponse} = settings;
+  // `redact` is read once at startup instead of on each log
+  const alterLog = settings.alterLog ?? ((level, obj, ctx) => defaultAlterLog(level, obj, ctx, redact));
 
   return logRequest
     ? {
