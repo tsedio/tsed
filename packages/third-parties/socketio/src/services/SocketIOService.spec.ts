@@ -31,7 +31,10 @@ async function createServiceFixture() {
 
 describe("SocketIOService", () => {
   beforeEach(() => PlatformTest.create());
-  afterEach(() => PlatformTest.reset());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    return PlatformTest.reset();
+  });
 
   describe("getNsp", () => {
     it.each([{input: "/"}, {input: /test/}])("should call io.of with $input and create namespace", async ({input}) => {
@@ -64,11 +67,7 @@ describe("SocketIOService", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       expect(PlatformTest.injector.logger.error).toHaveBeenCalledTimes(2);
-      expect(PlatformTest.injector.logger.error).toHaveBeenCalledWith({
-        event: "SOCKET_IO_ERROR",
-        message: "connection failed",
-        stack: error.stack
-      });
+      expect(PlatformTest.injector.logger.error).toHaveBeenCalledWith({event: "SOCKET_IO_ERROR", error});
     });
   });
 });

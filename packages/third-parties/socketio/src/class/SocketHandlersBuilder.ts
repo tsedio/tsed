@@ -251,7 +251,8 @@ export class SocketHandlersBuilder {
     try {
       return await runInContext(ctx, fn, this.injector);
     } finally {
-      await ctx.destroy();
+      // socket.on() ignores the returned promise: a failing $onDestroy must not become an unhandledRejection
+      await ctx.destroy().catch((error: unknown) => this.injector.logger.error({event: "SOCKET_IO_ERROR", error}));
     }
   }
 

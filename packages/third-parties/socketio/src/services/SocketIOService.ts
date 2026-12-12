@@ -47,12 +47,8 @@ export class SocketIOService {
     return this.namespaces.get(namespace)!;
   }
 
-  private logError(error: Error) {
-    this.injector.logger.error({
-      event: "SOCKET_IO_ERROR",
-      message: error.message,
-      stack: error.stack
-    });
+  private logError(error: unknown) {
+    this.injector.logger.error({event: "SOCKET_IO_ERROR", error});
   }
 
   /**

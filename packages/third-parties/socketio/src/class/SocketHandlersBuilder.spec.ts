@@ -22,7 +22,10 @@ const metadata: any = {
 
 describe("SocketHandlersBuilder", () => {
   beforeEach(() => PlatformTest.create());
-  afterEach(() => PlatformTest.reset());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    return PlatformTest.reset();
+  });
   describe("build()", () => {
     function createServiceFixture() {
       const instance: any = {
@@ -224,7 +227,6 @@ describe("SocketHandlersBuilder", () => {
       await expect(builder.onConnection({id: "id", on: vi.fn()}, {name: "nsp"})).rejects.toThrow("connection failed");
 
       expect(destroy).toHaveBeenCalledTimes(1);
-      destroy.mockRestore();
     });
   });
   describe("onDisconnect()", () => {
@@ -435,7 +437,7 @@ describe("SocketHandlersBuilder", () => {
         id: expect.any(String)
       });
     });
-    it("should destroy the context after the event, also when the handler throws", async () => {
+    it("should destroy the context in finally, also when the event run rejects", async () => {
       const destroy = vi.spyOn(DIContext.prototype, "destroy");
       const metadata = {
         handlers: {
@@ -461,7 +463,29 @@ describe("SocketHandlersBuilder", () => {
 
       await expect(promise).rejects.toThrow("event failed");
       expect(destroy).toHaveBeenCalledTimes(1);
-      destroy.mockRestore();
+    });
+
+    it("should log the error and not reject when the context destroy fails", async () => {
+      const error = new Error("destroy failed");
+      vi.spyOn(DIContext.prototype, "destroy").mockRejectedValue(error);
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({handlers: {testHandler: {eventName: "eventName"}}})
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      const logger = {error: vi.fn()};
+      const builder: any = new SocketHandlersBuilder(provider, {logger} as any);
+      vi.spyOn(builder, "runQueue").mockResolvedValue(undefined);
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+
+      await expect(promise).resolves.toBeUndefined();
+      expect(logger.error).toHaveBeenCalledWith({event: "SOCKET_IO_ERROR", error});
     });
   });
   describe("invoke()", () => {
