@@ -2,7 +2,7 @@ import {BaseContext, constant, inject, injectable} from "@tsed/di";
 import {PLATFORM_CONTENT_TYPES_CONTAINER} from "./PlatformContentTypesContainer.js";
 import {PLATFORM_CONTENT_TYPE_RESOLVER} from "./PlatformContentTypeResolver.js";
 import {TemplateRenderError} from "../errors/TemplateRenderError.js";
-import {isSerializable} from "@tsed/core";
+import {isSerializable, isString} from "@tsed/core";
 import {serialize} from "@tsed/json-mapper";
 
 /**
@@ -94,7 +94,10 @@ export class PlatformResponseFilter {
 
   protected getIncludes(ctx: BaseContext) {
     if (ctx.request.query.includes) {
-      return [].concat(ctx.request.query.includes).flatMap((include: string) => include.split(","));
+      return []
+        .concat(ctx.request.query.includes)
+        .filter(isString)
+        .flatMap((include: string) => include.split(","));
     }
 
     return undefined;
