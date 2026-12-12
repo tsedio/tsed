@@ -1,6 +1,20 @@
-import type {DIContext} from "@tsed/di";
+import {DEFAULT_REDACTED_HEADERS, redactHeaders} from "@tsed/core";
+import {constant, type DIContext} from "@tsed/di";
 
-export function defaultAlterLog(level: string, obj: Record<string, unknown>, ctx: DIContext) {
+import type {RedactSetting} from "../domain/PlatformLogRequestSettings.js";
+
+/**
+ * Default `alterLog`: adds the request `method`, `url` and `route`, and on levels other than `info` the `headers`
+ * (redacted with the `logger.redact` setting), `body`, `query` and `params`.
+ *
+ * @param redact The redaction setting. By default, read from `logger.redact` on each call.
+ */
+export function defaultAlterLog(
+  level: string,
+  obj: Record<string, unknown>,
+  ctx: DIContext,
+  redact: RedactSetting = constant<RedactSetting>("logger.redact", DEFAULT_REDACTED_HEADERS)
+) {
   const minimalLog = {
     method: ctx.request.method,
     url: ctx.request.url,
@@ -14,7 +28,7 @@ export function defaultAlterLog(level: string, obj: Record<string, unknown>, ctx
 
   return {
     ...minimalLog,
-    headers: ctx.request.headers,
+    headers: redactHeaders(ctx.request.headers, redact, ctx),
     body: ctx.request.body,
     query: ctx.request.query,
     params: ctx.request.params

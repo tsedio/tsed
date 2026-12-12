@@ -257,4 +257,30 @@ describe("PlatformLogMiddleware", () => {
       });
     });
   });
+  describe("requestToObject()", () => {
+    const headers = {Authorization: "Bearer token", cookie: "sid=1", "x-forwarded-for": "value"};
+
+    async function getHeaders(redact?: unknown) {
+      await PlatformTest.create({logger: redact === undefined ? {} : {redact: redact as never}});
+      const {ctx, middleware} = await createMiddlewareFixture();
+      Object.assign(ctx.request.raw, {headers});
+
+      return (middleware as any).requestToObject(ctx).headers;
+    }
+
+    afterEach(() => PlatformTest.reset());
+
+    it("should redact the sensitive headers by default", async () => {
+      expect(await getHeaders()).toEqual({Authorization: "[REDACTED]", cookie: "[REDACTED]", "x-forwarded-for": "value"});
+    });
+    it("should redact only the configured headers", async () => {
+      expect(await getHeaders(["cookie"])).toEqual({...headers, cookie: "[REDACTED]"});
+    });
+    it("should keep the headers when redact is false", async () => {
+      expect(await getHeaders(false)).toEqual(headers);
+    });
+    it("should use the redact function", async () => {
+      expect(await getHeaders((key: string, value: unknown) => (key === "cookie" ? "***" : value))).toEqual({...headers, cookie: "***"});
+    });
+  });
 });
