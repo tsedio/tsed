@@ -1,4 +1,4 @@
-import {DIContext} from "../../common/index.js";
+import {DIContext, setContextLocalsResolver} from "../../common/index.js";
 
 interface AsyncStore {
   current: DIContext | undefined;
@@ -94,3 +94,6 @@ if (typeof window !== "undefined") {
     return origSetTimeout(() => storage.run({current: ctx?.current}, fn), ...args);
   } as any;
 }
+
+// inject() resolves REQUEST-scoped providers in the container of the current request
+setContextLocalsResolver(() => getContext()?.container);

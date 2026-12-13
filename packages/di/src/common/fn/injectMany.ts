@@ -1,6 +1,6 @@
 import type {InvokeOptions} from "../interfaces/InvokeOptions.js";
 import {injector} from "./injector.js";
-import {localsContainer} from "./localsContainer.js";
+import {resolveLocals} from "./localsContainer.js";
 
 /**
  * Inject all providers matching a given token type.
@@ -30,5 +30,10 @@ import {localsContainer} from "./localsContainer.js";
  * @public
  */
 export function injectMany<T>(token: string | symbol, opts?: Partial<Pick<InvokeOptions, "useOpts" | "rebuild" | "locals">>): T[] {
-  return injector().getMany<T>(token, {...opts, locals: opts?.locals || localsContainer()} as InvokeOptions);
+  const inj = injector();
+
+  // the locals are picked per provider, as inject() does
+  return inj.providers
+    .getMany(token)
+    .map((provider) => inj.resolve<T>(provider.token, {...opts, locals: opts?.locals || resolveLocals(provider.token)}));
 }

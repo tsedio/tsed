@@ -1,11 +1,36 @@
 import {InjectorService} from "../services/InjectorService.js";
 import {LocalsContainer} from "../domain/LocalsContainer.js";
 import type {UseImportTokenProviderOpts} from "../interfaces/ImportTokenProviderOpts.js";
+import type {TokenProvider} from "../interfaces/TokenProvider.js";
 import {injector} from "./injector.js";
 
 let globalLocals: LocalsContainer | undefined;
 let globalInvOpts: any = {};
 const stagedLocals: LocalsContainer[] = [];
+// returns the container of the current request context; plugged by the node entry, unset in the browser
+let contextLocals: () => LocalsContainer | undefined = () => undefined;
+
+/**
+ * Set the function that returns the locals container of the current request context.
+ *
+ * @ignore
+ */
+export function setContextLocalsResolver(resolver: () => LocalsContainer | undefined) {
+  contextLocals = resolver;
+}
+
+/**
+ * Return the locals container used by `inject()` for a token when no locals are given:
+ * the global container when it holds the token (DITest / `localsContainer({providers})` mocks),
+ * then the container of the current request context, then the global container.
+ *
+ * @ignore
+ */
+export function resolveLocals(token: TokenProvider) {
+  const locals = localsContainer();
+
+  return locals.has(token) ? locals : contextLocals() || locals;
+}
 
 /**
  * Get or create the current locals container for request-scoped providers.

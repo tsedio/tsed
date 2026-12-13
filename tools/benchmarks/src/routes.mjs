@@ -34,6 +34,12 @@ export const ROUTES = [
     method: "GET",
     path: `/orders?size=${ORDERS_SIZE}`,
     expected: {status: 200, json: ORDERS}
+  },
+  {
+    id: "scoped",
+    method: "GET",
+    path: "/scoped",
+    expected: {status: 200, text: HELLO}
   }
 ];
 
