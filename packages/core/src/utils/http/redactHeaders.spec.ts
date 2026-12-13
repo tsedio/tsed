@@ -26,7 +26,7 @@ describe("redactHeaders", () => {
     expect(redactHeaders(headers, ["cookie"])).toEqual({...headers, cookie: "[REDACTED]"});
   });
   it("should accept a single header name", () => {
-    expect(redactHeaders(headers, "COOKIE" as never)).toEqual({...headers, cookie: "[REDACTED]"});
+    expect(redactHeaders(headers, "COOKIE")).toEqual({...headers, cookie: "[REDACTED]"});
   });
   it("should return the headers as is when redact is false", () => {
     expect(redactHeaders(headers, false)).toBe(headers);
@@ -45,6 +45,26 @@ describe("redactHeaders", () => {
 
     expect(redactHeaders(headers, fn, ctx)).toEqual({...headers, "x-forwarded-for": "[HIDDEN]"});
     expect(fn).toHaveBeenCalledWith("cookie", "sid=1", ctx);
+  });
+  it("should see the changes of a mutable list", () => {
+    const names = ["authorization"];
+
+    expect(redactHeaders(headers, names).cookie).toEqual("sid=1");
+    names.push("cookie");
+    expect(redactHeaders(headers, names).cookie).toEqual("[REDACTED]");
+  });
+  it("should give the same result for a frozen list on each call", () => {
+    const names = Object.freeze(["cookie"]);
+
+    expect(redactHeaders(headers, names)).toEqual({...headers, cookie: "[REDACTED]"});
+    expect(redactHeaders(headers, names)).toEqual({...headers, cookie: "[REDACTED]"});
+  });
+  it("should redact nothing with an empty list", () => {
+    expect(redactHeaders(headers, [])).toBe(headers);
+  });
+  it("should use the default list when the list holds a non-string value", () => {
+    expect(redactHeaders(headers, [null] as never)).toEqual(redacted);
+    expect(redactHeaders(headers, ["cookie", 1] as never)).toEqual(redacted);
   });
   it.each([true, 1, null, undefined, {}])("should use the default list for an invalid value (%s)", (value) => {
     expect(redactHeaders(headers, value as never)).toEqual(redacted);

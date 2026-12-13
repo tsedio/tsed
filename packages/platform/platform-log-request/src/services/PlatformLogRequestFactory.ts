@@ -8,8 +8,9 @@ import {defaultLogResponse} from "../utils/defaultLogResponse.js";
 function factory() {
   const settings = constant<TsED.LoggerConfiguration>("logger", {});
   const {logRequest = true, redact = DEFAULT_REDACTED_HEADERS as RedactSetting, onLogResponse = defaultLogResponse} = settings;
-  // `redact` is read once at startup instead of on each log
-  const alterLog = settings.alterLog ?? ((level, obj, ctx) => defaultAlterLog(level, obj, ctx, redact));
+  // `redact` is read once at startup, and a list is frozen (on a copy) so that its lookup set is cached
+  const redactSetting = Array.isArray(redact) ? Object.freeze([...redact]) : redact;
+  const alterLog = settings.alterLog ?? ((level, obj, ctx) => defaultAlterLog(level, obj, ctx, redactSetting));
 
   return logRequest
     ? {
