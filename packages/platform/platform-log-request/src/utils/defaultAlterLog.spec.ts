@@ -124,7 +124,7 @@ describe("defaultAlterLog", () => {
     });
 
     it("should not throw on a single header name from an env configuration", () => {
-      DITest.create({logger: {redact: "authorization" as never}});
+      DITest.create({logger: {redact: "authorization"}});
 
       const log: Record<string, unknown> = defaultAlterLog("error", {}, createCtx(headers));
 

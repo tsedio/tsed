@@ -279,6 +279,17 @@ describe("PlatformLogMiddleware", () => {
     it("should keep the headers when redact is false", async () => {
       expect(await getHeaders(false)).toEqual(headers);
     });
+    it("should call a redact function that keeps state on itself", async () => {
+      function redact(key: string, value: unknown) {
+        redact.calls = (redact.calls || 0) + 1;
+
+        return value;
+      }
+      redact.calls = 0;
+
+      expect(await getHeaders(redact)).toEqual(headers);
+      expect(redact.calls).toEqual(3);
+    });
     it("should use the redact function", async () => {
       expect(await getHeaders((key: string, value: unknown) => (key === "cookie" ? "***" : value))).toEqual({...headers, cookie: "***"});
     });

@@ -1,8 +1,12 @@
 import {Middleware, MiddlewareMethods} from "@tsed/platform-middlewares";
-import {Constant} from "@tsed/di";
+import {constant, Constant} from "@tsed/di";
 import {Context} from "@tsed/platform-params";
 import type {LoggerRequestFields, PlatformLogMiddlewareSettings} from "../domain/PlatformLogMiddlewareSettings.js";
 import {cleanObject, DEFAULT_REDACTED_HEADERS, redactHeaders} from "@tsed/core";
+
+function freezeList<T>(value: T): T {
+  return Array.isArray(value) ? (Object.freeze([...value]) as T) : value;
+}
 
 /**
  * @middleware
@@ -26,8 +30,8 @@ export class PlatformLogMiddleware implements MiddlewareMethods {
   @Constant("logger.level")
   protected logLevel!: string;
 
-  @Constant("logger.redact", DEFAULT_REDACTED_HEADERS)
-  protected redact!: NonNullable<PlatformLogMiddlewareSettings["redact"]>;
+  // not @Constant: it freezes the value, a function included. A list is frozen on a copy so that its lookup set is cached
+  protected redact = freezeList(constant<NonNullable<PlatformLogMiddlewareSettings["redact"]>>("logger.redact", DEFAULT_REDACTED_HEADERS));
 
   get settings() {
     return this;
