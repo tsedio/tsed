@@ -273,7 +273,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
       }
 
       const callMapper = (writer: Writer) =>
-        writer.callMapper(nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
+        this.callMapper(writer, nameOf(propertyStore.collectionType), varKey(key), `id: '${nestedMapper.id}'`, formatOpts);
 
       if (propertyStore.collectionType === Array && !isGeneric && !hasDiscriminator && nestedMapper.fn === this.objectMapper) {
         // the Object mapper returns strings, numbers and booleans as is (e.g. the items of an @Enum() array):
@@ -304,7 +304,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
       nestedMapper = this.compile(propertyStore.getBestType(), groups);
     }
 
-    return (writer: Writer) => writer.callMapper(nestedMapper.id, varKey(key), formatOpts);
+    return (writer: Writer) => this.callMapper(writer, nestedMapper.id, varKey(key), formatOpts);
   }
 
   private createDiscriminatorMapper(propertyStore: JsonPropertyStore, groups: false | string[]) {

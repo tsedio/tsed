@@ -18,6 +18,7 @@ import {
 } from "@tsed/core";
 import {JsonSchema} from "@tsed/schema";
 import type {JsonMapperMethods} from "../interfaces/JsonMapperMethods.js";
+import {Writer} from "./Writer.js";
 
 /**
  * Signature exposed by compiled mappers. They accept an input value plus contextual options
@@ -75,6 +76,11 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
    */
   protected mappers: Record<string, JsonMapperCallback<Options>> = {};
   /**
+   * Ids registered by `addTypeMapper()`: the generated mappers call these mappers directly (see `mapperCall()`).
+   * @protected
+   */
+  protected typeMapperIds = new Set<string>();
+  /**
    * Cached schemas
    * @protected
    */
@@ -108,6 +114,8 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     this.addGlobal("alterValue", this.alterValue.bind(this));
     this.addGlobal("execMapper", this.execMapper.bind(this));
     this.addGlobal("compileAndMap", this.map.bind(this));
+    this.addGlobal("compiler", this);
+    this.addGlobal("isObjectID", isObjectID);
   }
 
   addTypeMapper(model: Type<any> | string, fn: any) {
@@ -122,6 +130,7 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     );
 
     this.mappers[id] = fn;
+    this.typeMapperIds.add(id);
 
     return this;
   }
@@ -287,8 +296,33 @@ export abstract class JsonMapperCompiler<Options extends Record<string, any> = a
     );
   }
 
+  /**
+   * Expression calling the mapper `id` on `key`, a variable. For a type mapper, it does what `execMapper()` does, at
+   * this call site: an ObjectID is mapped to its string, then the mapper is read from the current mapper table and
+   * called. A call site per property, with a constant id, lets V8 inline the mapper, which the shared lookup of
+   * `execMapper()` prevents. Any other id (a compiled model) goes through `execMapper()`, and so does an empty id (a
+   * type mapper registered for an anonymous class), which `execMapper()` replaces with the type of the value.
+   */
+  protected mapperCall(id: string, key: string, options: string) {
+    if (!id || !this.typeMapperIds.has(id)) {
+      return Writer.mapper(id, key, options);
+    }
+
+    const isObjectIDValue = `(typeof ${key} === "object" || typeof ${key} === "function") && isObjectID(${key})`;
+
+    return `${isObjectIDValue} ? ${key}.toString() : compiler.mappers[${JSON.stringify(id)}](${key}, ${options})`;
+  }
+
+  /**
+   * Assign to `key` the result of the mapper `id` (see `mapperCall()`).
+   */
+  protected callMapper(writer: Writer, id: string, key: string, ...options: string[]) {
+    return writer.set(key, this.mapperCall(id, key, Writer.options(...options)));
+  }
+
   protected execMapper(id: string, value: any, options: Options) {
-    if (isObjectID(value)) {
+    // a primitive has no own _bsontype: check objects only
+    if ((typeof value === "object" || typeof value === "function") && isObjectID(value)) {
       return value.toString();
     }
 
