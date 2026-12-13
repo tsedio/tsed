@@ -254,7 +254,23 @@ describe("PlatformCache", () => {
 
         expect(keyResolver(["a:b", "c"])).not.toEqual(keyResolver(["a", "b:c"]));
 
-        const keys = [[null], [undefined], [""], ["null"], ["undefined"], [], [1], ["1"]].map((args) => keyResolver(args));
+        const keys = [
+          [null],
+          [undefined],
+          [""],
+          ["null"],
+          ["undefined"],
+          [],
+          [1],
+          ["1"],
+          [NaN],
+          [Infinity],
+          [-Infinity],
+          ["NaN"],
+          [() => 1],
+          [() => 2],
+          [[]]
+        ].map((args) => keyResolver(args));
         expect(new Set(keys).size).toEqual(keys.length);
       });
     });

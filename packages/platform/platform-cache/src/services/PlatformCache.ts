@@ -8,10 +8,21 @@ import {PlatformCacheSettings} from "../interfaces/interfaces.js";
 import {PlatformCachedObject} from "../interfaces/PlatformCachedObject.js";
 import {getPrefix} from "../utils/getPrefix.js";
 
-// each arg is JSON-encoded so ("a:b", "c") and ("a", "b:c") don't collide; `undefined` isn't valid JSON, so it can't match any other arg
-const defaultKeyResolver = (args: any[]) => {
-  return args.map((arg: any) => (arg === undefined ? "undefined" : JSON.stringify(isClass(arg) ? serialize(arg) : arg))).join(":");
+// each arg is JSON-encoded so ("a:b", "c") and ("a", "b:c") don't collide.
+// Values JSON can't represent get a form that is not valid JSON, so they can't match any other arg.
+const encodeKeyArg = (arg: any): string => {
+  if (arg === undefined || (typeof arg === "number" && !Number.isFinite(arg))) {
+    return String(arg); // undefined, NaN, Infinity, -Infinity
+  }
+
+  if (typeof arg === "function") {
+    return `fn:${arg.toString()}`;
+  }
+
+  return JSON.stringify(isClass(arg) ? serialize(arg) : arg);
 };
+
+const defaultKeyResolver = (args: any[]) => args.map(encodeKeyArg).join(":");
 
 export type CacheManager = Cache | MultiCache;
 export type Ttl = number | ((result: any) => number);
