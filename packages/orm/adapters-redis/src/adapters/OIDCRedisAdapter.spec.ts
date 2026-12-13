@@ -104,7 +104,8 @@ describe("OIDCIORedisAdapter", () => {
       await (redis as any).rPush(grantKey, "token");
       await redis.expire(grantKey, 1);
 
-      const multi = {rPush: vi.fn(), expire: vi.fn()};
+      const multi = redis.multi();
+      vi.spyOn(multi, "expire");
 
       await adapter.onInsert(multi, {_id: "id", grantId: "grantId"}, 1);
 
