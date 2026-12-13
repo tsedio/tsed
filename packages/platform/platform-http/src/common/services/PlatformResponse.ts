@@ -261,12 +261,12 @@ export class PlatformResponse<Res extends Record<string, any> = any> {
   protected catchStreamError(data: any) {
     data.once("error", (error: unknown) => {
       const res = this.getRes();
+      this.$ctx.error = error;
 
       if (this.isHeadersSent()) {
         res.destroy(error as Error);
       } else {
         data.unpipe(res);
-        this.$ctx.error = error;
         inject(PlatformExceptions).catch(error, this.$ctx);
       }
     });

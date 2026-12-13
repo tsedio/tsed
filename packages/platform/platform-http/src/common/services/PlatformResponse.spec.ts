@@ -252,6 +252,7 @@ describe("PlatformResponse", () => {
       stream.emit("error", error);
 
       expect(res.destroy).toHaveBeenCalledWith(error);
+      expect(response.$ctx.error).toEqual(error);
       expect(PlatformTest.get(PlatformExceptions).catch).not.toHaveBeenCalled();
     });
     it("should call body with buffer", () => {

@@ -99,8 +99,9 @@ export function testStream(options: PlatformTestingSdkOpts) {
   });
 
   describe("Scenario3: when the stream fails after the headers are sent", () => {
-    it("should close the response, finish the context and keep serving requests", async () => {
-      await request.get("/rest/stream/scenario3").catch(() => {});
+    it("should destroy the response, finish the context and keep serving requests", async () => {
+      // the response is destroyed: the transfer is aborted, not ended with a truncated body
+      await expect(request.get("/rest/stream/scenario3")).rejects.toMatchObject({code: "ECONNRESET"});
 
       await vi.waitFor(() => expect(respondedUrls).toContain("/rest/stream/scenario3"));
 

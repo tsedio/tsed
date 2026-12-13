@@ -2,7 +2,8 @@ import type {BaseContext} from "@tsed/di";
 import {cleanObject} from "@tsed/core";
 
 export function defaultLogResponse($ctx: BaseContext) {
-  if ($ctx.response.statusCode >= 400) {
+  // a stream can fail after a 2xx status was sent: $ctx.error is then the only trace of the failure
+  if ($ctx.response.statusCode >= 400 || $ctx.error) {
     const error = $ctx.error as any | undefined;
 
     $ctx.logger.error({
