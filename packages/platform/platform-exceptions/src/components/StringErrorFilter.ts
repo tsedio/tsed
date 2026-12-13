@@ -13,6 +13,6 @@ const toHTML = (message = "") =>
 @Catch(String)
 export class StringErrorFilter implements ExceptionFilterMethods {
   catch(error: string, ctx: BaseContext): void {
-    ctx.response.status(404).body(toHTML(error));
+    ctx.response.contentType("text/html").status(404).body(toHTML(error));
   }
 }
