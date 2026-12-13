@@ -14,7 +14,8 @@ import {
   isObject,
   isPrimitive,
   isPrimitiveArray,
-  nameOf
+  nameOf,
+  typeOf
 } from "@tsed/core";
 import {DateMapper} from "../components/DateMapper.js";
 import {PrimitiveMapper} from "../components/PrimitiveMapper.js";
@@ -40,19 +41,6 @@ function setKey(obj: any, key: any, value: any) {
   } else {
     obj[key] = value;
   }
-}
-
-/**
- * Class of a value read from its prototype chain. `classOf` reads the own `prototype` / `constructor` keys first:
- * a plain object holding these keys (user data) would give a new compiled mapper per distinct value.
- */
-function typeOf(value: any): any {
-  if (typeof value === "object") {
-    return Object.getPrototypeOf(value)?.constructor ?? Object;
-  }
-
-  // a primitive has no own keys: its constructor comes from its wrapper prototype
-  return typeof value === "function" && value.prototype ? value : value.constructor;
 }
 
 function getBestType(type: Type<any>, obj: any) {
