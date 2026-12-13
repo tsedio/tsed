@@ -149,6 +149,41 @@ describe("inject()", () => {
 
       expect(injector().invoke<K>(K).x).toBe(mock);
     });
+    it("should keep the global locals for the dependencies of a provider invoked without locals", () => {
+      class X {}
+      class B {
+        x = inject(X);
+      }
+      class A {
+        constructor(public b: B) {}
+      }
+      injectable(X).scope(ProviderScope.REQUEST);
+      injectable(B).scope(ProviderScope.REQUEST);
+      injectable(A).scope(ProviderScope.REQUEST).deps([B]);
+
+      const mock = {mocked: true};
+      localsContainer({providers: [{token: X, use: mock}]});
+
+      expect(injector().invoke<A>(A).b.x).toBe(mock);
+    });
+    it("should keep the global locals for an async factory dependency of a provider invoked without locals", async () => {
+      class X {}
+      injectable(X).scope(ProviderScope.REQUEST);
+      const DEP = injectable(Symbol("dep"))
+        .scope(ProviderScope.REQUEST)
+        .asyncFactory(async () => ({x: inject(X)}))
+        .token();
+      const ROOT = injectable(Symbol("root"))
+        .scope(ProviderScope.REQUEST)
+        .deps([DEP])
+        .asyncFactory(async (dep: {x: X}) => dep)
+        .token();
+
+      const mock = {mocked: true};
+      localsContainer({providers: [{token: X, use: mock}]});
+
+      expect((await injector().invoke<{x: X}>(ROOT)).x).toBe(mock);
+    });
     it("should store a REQUEST provider injected in an async factory in the caller's locals", async () => {
       class B {}
       injectable(B).scope(ProviderScope.REQUEST);

@@ -28,6 +28,13 @@ import {nameOf} from "@tsed/core/utils/nameOf.js";
 import type {ProviderType} from "../domain/ProviderType.js";
 
 const EXCLUDED_CONFIGURATION_KEYS = ["mount", "imports"];
+// containers created for an invoke without locals, forwarded to its dependencies
+const generatedLocals = new WeakSet<LocalsContainer>();
+
+// locals given to inject() during construct(): only the ones a caller supplied, so an invoke without locals keeps the global ones
+function constructLocalsOf(locals: LocalsContainer | undefined) {
+  return locals && !generatedLocals.has(locals) ? locals : undefined;
+}
 
 /**
  * Core dependency injection orchestrator managing provider lifecycle and resolution.
@@ -522,7 +529,7 @@ export class InjectorService {
    */
   protected invokeToken<T>(target: TokenProvider, options: Partial<InvokeOptions> = {}): T | Promise<T> {
     // mapInvokeOptions() fills options.locals: keep what the caller gave, so inject() falls back to the global locals without it
-    const callerLocals = options.locals;
+    const constructLocals = constructLocalsOf(options.locals);
     const resolvedOpts = this.mapInvokeOptions(target, options);
 
     if (!resolvedOpts) {
@@ -563,7 +570,7 @@ export class InjectorService {
         hasCurrentDependency = false;
 
         // field initializers and factories call inject() without locals: give them the locals of the caller
-        const previousLocals = swapConstructLocals(callerLocals);
+        const previousLocals = swapConstructLocals(constructLocals);
 
         try {
           instance = construct(services);
@@ -681,8 +688,13 @@ export class InjectorService {
    * @param options
    */
   private mapInvokeOptions(token: TokenProvider, options: Partial<InvokeOptions>): ResolvedInvokeOptions | false {
-    const callerLocals = options.locals;
-    const locals = callerLocals || new LocalsContainer();
+    const constructLocals = constructLocalsOf(options.locals);
+    let locals = options.locals;
+
+    if (!locals) {
+      locals = new LocalsContainer();
+      generatedLocals.add(locals);
+    }
 
     options.locals = locals;
 
@@ -708,7 +720,7 @@ export class InjectorService {
         deps = await Promise.all(deps);
 
         // the swap made around construct() was restored at the await above
-        const previousLocals = swapConstructLocals(callerLocals);
+        const previousLocals = swapConstructLocals(constructLocals);
 
         try {
           return provider.useAsyncFactory!(...deps);
