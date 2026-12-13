@@ -248,12 +248,19 @@ export class SocketHandlersBuilder {
   private async runInNewContext(socket: Socket, nsp: Namespace, fn: () => any) {
     const ctx = this.createContext(socket, nsp);
 
-    try {
-      return await runInContext(ctx, fn, this.injector);
-    } finally {
-      // socket.on() ignores the returned promise: a failing $onDestroy must not become an unhandledRejection
-      await ctx.destroy().catch((error: unknown) => this.injector.logger.error({event: "SOCKET_IO_ERROR", error}));
-    }
+    // destroy inside the context so request-scoped $onDestroy hooks can still read it
+    return runInContext(
+      ctx,
+      async () => {
+        try {
+          return await fn();
+        } finally {
+          // socket.on() ignores the returned promise: a failing $onDestroy must not become an unhandledRejection
+          await ctx.destroy().catch((error: unknown) => this.injector.logger.error({event: "SOCKET_IO_ERROR", error}));
+        }
+      },
+      this.injector
+    );
   }
 
   private createContext(socket: Socket, nsp: Namespace): DIContext {

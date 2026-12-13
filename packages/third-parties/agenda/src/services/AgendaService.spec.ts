@@ -1,5 +1,5 @@
 import {Agenda, type Job} from "agenda";
-import {DIContext, Inject, destroyInjector} from "@tsed/di";
+import {DIContext, Inject, Injectable, ProviderScope, Scope, destroyInjector, getContext, injector} from "@tsed/di";
 import {$asyncEmit} from "@tsed/hooks";
 import {AgendaService} from "./AgendaService.js";
 import {Define} from "../decorators/define.js";
@@ -80,6 +80,16 @@ class CustomCampaign2 {
 @JobsController({namespace: "test-nsp-3"})
 class CustomCampaign3 {}
 
+@Injectable()
+@Scope(ProviderScope.REQUEST)
+class JobScopedService {
+  static seenJob: unknown;
+
+  $onDestroy() {
+    JobScopedService.seenJob = getContext()?.get("job");
+  }
+}
+
 describe("AgendaService", () => {
   describe("when agenda is enabled", () => {
     beforeEach(() =>
@@ -90,7 +100,10 @@ describe("AgendaService", () => {
         }
       })
     );
-    afterEach(() => PlatformTest.reset());
+    afterEach(() => {
+      vi.restoreAllMocks();
+      return PlatformTest.reset();
+    });
 
     describe("$afterListen()", () => {
       it("should load all jobs", async () => {
@@ -135,8 +148,33 @@ describe("AgendaService", () => {
 
         await expect(ko({attrs: {}})).rejects.toThrow("job failed");
         expect(destroy).toHaveBeenCalledTimes(2);
+      });
 
-        destroy.mockRestore();
+      it("should run request-scoped $onDestroy inside the job context", async () => {
+        const agendaModule = PlatformTest.get<any>(AgendaService)!;
+        const job = {attrs: {}};
+
+        agendaModule.define("scoped", () => injector().invoke(JobScopedService, {locals: getContext()!.container}));
+        const [, scoped] = agendaModule.$define.mock.calls.find(([name]: any) => name === "scoped");
+
+        await scoped(job);
+
+        expect(JobScopedService.seenJob).toBe(job);
+      });
+
+      it("should keep the job error and log the destroy error when both fail", async () => {
+        const agendaModule = PlatformTest.get<any>(AgendaService)!;
+        const error = new Error("destroy failed");
+        vi.spyOn(DIContext.prototype, "destroy").mockRejectedValue(error);
+        vi.spyOn(PlatformTest.injector.logger, "error").mockReturnValue(undefined as any);
+
+        agendaModule.define("ko", () => {
+          throw new Error("job failed");
+        });
+        const [, ko] = agendaModule.$define.mock.calls.find(([name]: any) => name === "ko");
+
+        await expect(ko({attrs: {}})).rejects.toThrow("job failed");
+        expect(PlatformTest.injector.logger.error).toHaveBeenCalledWith({event: "AGENDA_JOB_ERROR", error});
       });
     });
 
@@ -232,7 +270,7 @@ describe("AgendaService", () => {
 
     describe("$afterListen()", () => {
       it("should load all jobs", async () => {
-        const agendaModule = PlatformTest.get<any>(Agenda)!;
+        const agendaModule = PlatformTest.get<any>(AgendaService)!;
         const campaign = PlatformTest.get<CustomCampaign>(CustomCampaign)!;
 
         await $asyncEmit("$afterListen");

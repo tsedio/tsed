@@ -1,4 +1,4 @@
-import {DIContext, InjectorService, ProviderType, getContext} from "@tsed/di";
+import {DIContext, Injectable, InjectorService, ProviderScope, ProviderType, Scope, getContext} from "@tsed/di";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {SocketFilters} from "../interfaces/SocketFilters.js";
 import {SocketHandlersBuilder} from "./SocketHandlersBuilder.js";
@@ -19,6 +19,16 @@ const metadata: any = {
     }
   }
 };
+
+@Injectable()
+@Scope(ProviderScope.REQUEST)
+class EventScopedService {
+  static seenContext: unknown;
+
+  $onDestroy() {
+    EventScopedService.seenContext = getContext();
+  }
+}
 
 describe("SocketHandlersBuilder", () => {
   beforeEach(() => PlatformTest.create());
@@ -486,6 +496,30 @@ describe("SocketHandlersBuilder", () => {
 
       await expect(promise).resolves.toBeUndefined();
       expect(logger.error).toHaveBeenCalledWith({event: "SOCKET_IO_ERROR", error});
+    });
+
+    it("should run request-scoped $onDestroy inside the event context", async () => {
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({handlers: {testHandler: {eventName: "eventName"}}})
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      let eventContext!: DIContext;
+      const builder: any = new SocketHandlersBuilder(provider, PlatformTest.injector);
+      vi.spyOn(builder, "runQueue").mockImplementation(() => {
+        eventContext = getContext()!;
+        return PlatformTest.injector.invoke(EventScopedService, {locals: eventContext.container});
+      });
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+      await promise;
+
+      expect(EventScopedService.seenContext).toBe(eventContext);
     });
   });
   describe("invoke()", () => {
