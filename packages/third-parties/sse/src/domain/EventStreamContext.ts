@@ -14,6 +14,8 @@ export class EventStreamContext {
   private opts: EventStreamOpts;
   private responseFilter: PlatformResponseFilter;
   #isDone = false;
+  // object events are serialized asynchronously: chained so they keep their order and end() can wait for them
+  #pending: Promise<unknown> = Promise.resolve();
 
   constructor({$ctx, ...opts}: EventStreamContextOptions) {
     this.$ctx = $ctx;
@@ -64,11 +66,18 @@ export class EventStreamContext {
       }
     };
 
-    stream.on("data", listener);
-    stream.once("error", (error: unknown) => this.fail(error));
-    stream.once("end", () => this.end());
+    const onError = (error: unknown) => this.fail(error);
+    const onEnd = () => this.end();
 
-    this.on("close", () => stream.off("data", listener));
+    stream.on("data", listener);
+    stream.once("error", onError);
+    stream.once("end", onEnd);
+
+    this.on("close", () => {
+      stream.off("data", listener);
+      stream.off("error", onError);
+      stream.off("end", onEnd);
+    });
   }
 
   emit(event: string | undefined, data: unknown) {
@@ -92,14 +101,15 @@ export class EventStreamContext {
       return this;
     }
 
-    this.responseFilter.transform(data, $ctx as any).then((data: unknown) => {
-      data = JSON.stringify(data);
-
-      this.write({
-        event: event || "",
-        data: data as string
-      });
-    });
+    this.#pending = this.#pending
+      .then(() => this.responseFilter.transform(data, $ctx as any))
+      .then((data: unknown) => {
+        this.write({
+          event: event || "",
+          data: JSON.stringify(data)
+        });
+      })
+      .catch((error) => $ctx.logger.error({event: "SSE_ERROR", error}));
 
     return this;
   }
@@ -125,6 +135,6 @@ export class EventStreamContext {
 
   end() {
     this.#isDone = true;
-    this.$ctx.getRes().end();
+    this.#pending.then(() => this.$ctx.getRes().end());
   }
 }

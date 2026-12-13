@@ -239,7 +239,7 @@ describe("SSE integration", () => {
       eventStream.subscribe(subject);
       subject.complete();
 
-      expect(res.end).toHaveBeenCalled();
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
       expect(eventStream.isDone()).toBe(true);
     });
 
@@ -252,7 +252,7 @@ describe("SSE integration", () => {
       subject.error(error);
 
       expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error});
-      expect(res.end).toHaveBeenCalled();
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
     });
 
     it("should remove the stream listener when the client closes", async () => {
@@ -274,7 +274,7 @@ describe("SSE integration", () => {
       eventStream.stream(emitter);
       emitter.emit("end");
 
-      expect(res.end).toHaveBeenCalled();
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
       expect(eventStream.isDone()).toBe(true);
     });
 
@@ -287,7 +287,34 @@ describe("SSE integration", () => {
       emitter.emit("error", error);
 
       expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error});
-      expect(res.end).toHaveBeenCalled();
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
+    });
+
+    it("should write a pending object event before ending the response", async () => {
+      const {eventStream, res} = await fixture();
+      const write = vi.spyOn(res, "write");
+      const subject = new Subject();
+
+      eventStream.subscribe(subject);
+      subject.next({id: 1});
+      subject.complete();
+
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
+      expect(write).toHaveBeenCalledWith('event: \ndata: {"id":1}\n\n');
+      expect(write.mock.invocationCallOrder[0]).toBeLessThan((res.end as any).mock.invocationCallOrder[0]);
+    });
+
+    it("should remove every listener from a shared emitter when the client closes", async () => {
+      const {eventStream, res} = await fixture();
+      const emitter = new EventEmitter();
+      const count = () => ["data", "error", "end"].map((name) => emitter.listenerCount(name));
+      emitter.on("error", () => {});
+      const baseline = count();
+
+      eventStream.stream(emitter);
+      res.emit("close");
+
+      expect(count()).toEqual(baseline);
     });
 
     it("should destroy the stream returned by the handler when the client closes", async () => {
