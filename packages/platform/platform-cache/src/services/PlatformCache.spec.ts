@@ -272,7 +272,10 @@ describe("PlatformCache", () => {
           [[]],
           [new Date("2026-01-01T00:00:00Z")],
           ["2026-01-01T00:00:00.000Z"],
-          [new Date("invalid")]
+          [new Date("invalid")],
+          [0n],
+          [0],
+          ["0"]
         ].map((args) => keyResolver(args));
         expect(new Set(keys).size).toEqual(keys.length);
       });

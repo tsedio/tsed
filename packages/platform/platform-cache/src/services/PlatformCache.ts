@@ -24,6 +24,11 @@ const encodeKeyArg = (arg: any): string => {
     return `date:${Number.isNaN(arg.getTime()) ? "invalid" : arg.toISOString()}`;
   }
 
+  // top-level only, like Date: a bigint nested in an object or array still makes JSON.stringify throw
+  if (typeof arg === "bigint") {
+    return `bigint:${arg}`;
+  }
+
   return JSON.stringify(isClass(arg) ? serialize(arg) : arg);
 };
 
