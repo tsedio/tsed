@@ -1,5 +1,5 @@
 import "@tsed/platform-multer/express";
-import {catchAsyncError, Env, isArray, isFunction, Type} from "@tsed/core";
+import {chain, Env, isArray, isFunction, Type} from "@tsed/core";
 import {IncomingMessage, ServerResponse} from "node:http";
 import {OptionsJson, OptionsText, OptionsUrlencoded} from "body-parser";
 import {
@@ -22,6 +22,7 @@ import {PlatformExpressHandler} from "../services/PlatformExpressHandler.js";
 import {PlatformExpressResponse} from "../services/PlatformExpressResponse.js";
 import {PlatformExpressStaticsOptions} from "../interfaces/PlatformExpressStaticsOptions.js";
 import {convertPath} from "../utils/convertPath.js";
+import {runHandler} from "../utils/runHandler.js";
 import {fileURLToPath} from "node:url";
 import {readFileSync} from "node:fs";
 import {staticsMiddleware} from "../middlewares/staticsMiddleware.js";
@@ -30,12 +31,6 @@ declare module "express" {
   export interface Request {
     id: string;
     $ctx: PlatformContext;
-  }
-}
-
-function callNext(next: any, metadata: PlatformHandlerMetadata, $ctx: PlatformContext) {
-  if (metadata.type !== PlatformHandlerType.RESPONSE_FN) {
-    return next && $ctx.error && !$ctx.isDone() ? next($ctx.error) : next();
   }
 }
 
@@ -171,27 +166,23 @@ export class PlatformExpress extends PlatformAdapter<Express.Application> {
   mapHandler(handler: Function, metadata: PlatformHandlerMetadata) {
     if (metadata.type == PlatformHandlerType.ERR_MIDDLEWARE) {
       return (error: unknown, req: any, res: any, next: any) => {
-        return runInContext(req.$ctx, async () => {
+        return runInContext(req.$ctx, () => {
           const {$ctx} = req;
 
           $ctx.next = next;
           $ctx.error = error;
 
-          $ctx.error = await catchAsyncError(() => handler($ctx));
-
-          return callNext(next, metadata, $ctx);
+          return runHandler(handler, metadata, $ctx, next);
         });
       };
     }
 
     return (req: any, res: any, next: any) => {
-      return runInContext(req.$ctx, async () => {
+      return runInContext(req.$ctx, () => {
         const {$ctx} = req;
         $ctx.next = next;
 
-        $ctx.error = await catchAsyncError(() => handler($ctx));
-
-        return callNext(next, metadata, $ctx);
+        return runHandler(handler, metadata, $ctx, next);
       });
     };
   }
@@ -200,13 +191,16 @@ export class PlatformExpress extends PlatformAdapter<Express.Application> {
     const invoke = createContext();
     const app = application();
 
-    app.use(async (request: any, response: any, next: any) => {
+    app.use((request: any, response: any, next: any) => {
       const $ctx = invoke({request, response});
-      await $ctx.start();
+      const run = () => {
+        $ctx.response.getRes().on("finish", () => $ctx.finish());
 
-      $ctx.response.getRes().on("finish", () => $ctx.finish());
+        return runInContext($ctx, next);
+      };
 
-      return runInContext($ctx, next);
+      // continue in the same tick when no $onRequest listener has to be awaited
+      return chain($ctx.start(), run);
     });
   }
 
