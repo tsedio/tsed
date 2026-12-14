@@ -42,7 +42,7 @@ export class OIDCRedisAdapter<T extends AdapterModel> extends RedisAdapter<T> {
       // here to trim the list to an appropriate length
       const ttl = await this.callCmd(this.db, ["ttl"], grantKey);
 
-      if (expiresIn && expiresIn > ttl) {
+      if (expiresIn && expiresIn >= ttl) {
         this.callCmd(multi, ["expire"], grantKey, expiresIn);
       }
     }

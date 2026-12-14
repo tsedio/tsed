@@ -42,7 +42,7 @@ export class OIDCIORedisAdapter<T extends AdapterModel> extends OIRedisAdapter<T
       // here to trim the list to an appropriate length
       const ttl = await this.db.ttl(grantKey);
 
-      if (expiresIn && expiresIn > ttl) {
+      if (expiresIn && expiresIn >= ttl) {
         multi.expire(grantKey, expiresIn);
       }
     }

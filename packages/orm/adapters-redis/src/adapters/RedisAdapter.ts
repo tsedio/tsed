@@ -210,7 +210,8 @@ export class RedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
   protected async insert(payload: Partial<Model>, expiresAt?: Date) {
     const id = (payload._id = payload._id || uuid());
 
-    const expiresIn = expiresAt ? expiresAt.getTime() - Date.now() : null;
+    // in seconds, the unit of Redis EXPIRE and TTL (also passed to the insert hooks); at least 1 so a past date never makes the key permanent
+    const expiresIn = expiresAt ? Math.max(1, Math.ceil((expiresAt.getTime() - Date.now()) / 1000)) : null;
 
     await this.validate(payload as Model);
 

@@ -73,6 +73,27 @@ describe("RedisAdapter", () => {
       expect(keys).toContain(adapter.prefix(`client:${client._id}`));
       expect(keys).toContain(adapter.prefix(`$idx:client:${client._id}:name(${base.name})`));
     });
+    it("should expire the item and its indexes in seconds", async () => {
+      const {adapter} = await createAdapterFixture();
+
+      const client = await adapter.create({name: "name", secret: "secret"}, new Date(Date.now() + 3600 * 1000));
+
+      const ttl = await adapter.db.ttl(adapter.prefix(`client:${client._id}`));
+      const idxTtl = await adapter.db.ttl(adapter.prefix(`$idx:client:${client._id}:name(name)`));
+
+      expect(ttl).toBeGreaterThan(3590);
+      expect(ttl).toBeLessThanOrEqual(3600);
+      expect(idxTtl).toBeGreaterThan(3590);
+      expect(idxTtl).toBeLessThanOrEqual(3600);
+    });
+    it("should not make the item permanent when expiresAt is now", async () => {
+      const {adapter} = await createAdapterFixture();
+
+      const client = await adapter.create({name: "name", secret: "secret"}, new Date());
+
+      expect(await adapter.db.ttl(adapter.prefix(`client:${client._id}`))).not.toBe(-1);
+      expect(await adapter.db.ttl(adapter.prefix(`$idx:client:${client._id}:name(name)`))).not.toBe(-1);
+    });
   });
   describe("upsert()", () => {
     it("should upsert a new instance", async () => {
