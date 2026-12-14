@@ -8,6 +8,11 @@ import {inheritedDescriptorOf} from "./inheritedDescriptorOf.js";
  * @since v7.0.0
  */
 export function isEnumerable(obj: any, key: string) {
+  // an own property shadows any prototype member with the same name
+  if (Object.prototype.hasOwnProperty.call(obj, key)) {
+    return Object.prototype.propertyIsEnumerable.call(obj, key);
+  }
+
   const klass = classOf(obj);
 
   if (klass) {
