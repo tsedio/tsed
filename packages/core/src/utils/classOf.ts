@@ -3,6 +3,9 @@
  * (constructor function), it is returned as is; if it is an instance,
  * its constructor is returned.
  *
+ * It reads the own `prototype` and `constructor` keys of `target`, so do not use it on objects that come
+ * from external data (a request body, parsed JSON): use `typeOf` instead.
+ *
  * @param target Instance or constructor.
  * @returns The constructor associated with the target.
  * @example
@@ -17,8 +20,9 @@ export function getClass(target: any): any {
 }
 
 /**
- * Alias of `getClass`.
+ * Alias of `getClass`. Not meant for objects that come from external data: use `typeOf` instead.
  * @see getClass
+ * @see typeOf
  */
 export function classOf(target: any) {
   return getClass(target);
