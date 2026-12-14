@@ -35,11 +35,38 @@ const {TestTransport, transportInstances} = vi.hoisted(() => {
   return {TestTransport, transportInstances};
 });
 
+const {createMcpHandler, toNodeHandler} = vi.hoisted(() => ({
+  createMcpHandler: vi.fn(),
+  toNodeHandler: vi.fn()
+}));
+
 vi.mock("@modelcontextprotocol/node", () => {
   return {
-    NodeStreamableHTTPServerTransport: TestTransport
+    NodeStreamableHTTPServerTransport: TestTransport,
+    toNodeHandler
   };
 });
+
+vi.mock("@modelcontextprotocol/server", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  createMcpHandler
+}));
+
+function mockModernHandler(serve: (...args: unknown[]) => Promise<void> = async () => undefined) {
+  const handler = {close: vi.fn().mockResolvedValue(undefined)};
+  const nodeHandler = vi.fn(serve);
+
+  createMcpHandler.mockReturnValue(handler);
+  toNodeHandler.mockReturnValue(nodeHandler);
+
+  return {handler, nodeHandler};
+}
+
+function withModernProtocol($ctx: ReturnType<typeof PlatformTest.createRequestContext>, headers: Record<string, string> = {}) {
+  $ctx.getReq = vi.fn().mockReturnValue({headers: {"mcp-protocol-version": "2026-07-28", ...headers}}) as never;
+
+  return $ctx;
+}
 
 async function createModule() {
   const module = await PlatformTest.invoke<PlatformMcpModule>(PlatformMcpModule);
@@ -434,6 +461,99 @@ describe("PlatformMcpModule", () => {
       expect(servers[0]).not.toBe(servers[1]);
       expect(servers[0].connect).toHaveBeenCalledWith(transportInstances[0]);
       expect(servers[1].connect).toHaveBeenCalledWith(transportInstances[1]);
+    });
+
+    it("keeps the transport for a 2026-07-28 request by default", async () => {
+      const {module} = await createModule();
+      const $ctx = withModernProtocol(createContext().$ctx);
+
+      await module["dispatch"]({tools: [], prompts: [], resources: []}, $ctx);
+
+      expect(transportInstances).toHaveLength(1);
+      expect(createMcpHandler).not.toHaveBeenCalled();
+    });
+
+    it("serves a 2026-07-28 request with the SDK handler instead of a transport", async () => {
+      const {module, servers} = await createModule();
+      const context = createContext();
+      const $ctx = withModernProtocol(context.$ctx);
+      const {handler, nodeHandler} = mockModernHandler();
+
+      await module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+
+      const [factory, options] = createMcpHandler.mock.calls[0];
+
+      expect(transportInstances).toHaveLength(0);
+      expect(factory()).toBe(servers[0]);
+      expect(options).toEqual({legacy: "reject", onerror: expect.any(Function)});
+      expect(nodeHandler).toHaveBeenCalledWith($ctx.getReq(), context.res, $ctx.request.body);
+      expect(handler.close).toHaveBeenCalledOnce();
+      expect(servers[0].close).toHaveBeenCalledOnce();
+    });
+
+    it("maps the transport settings to the SDK handler", async () => {
+      const {module} = await createModule();
+      const $ctx = withModernProtocol(createContext().$ctx);
+
+      mockModernHandler();
+
+      await module["dispatch"](
+        {
+          tools: [],
+          prompts: [],
+          resources: [],
+          modernProtocol: true,
+          transportOptions: {enableJsonResponse: false, keepAliveMs: 1000, maxRequestBodySize: 2000}
+        },
+        $ctx
+      );
+
+      expect(createMcpHandler.mock.calls[0][1]).toMatchObject({responseMode: "sse", keepAliveMs: 1000, maxRequestBodySize: 2000});
+      expect(toNodeHandler.mock.calls[0][1]).toEqual({maxRequestBodySize: 2000});
+    });
+
+    it("logs the errors reported by the SDK handler", async () => {
+      const {module} = await createModule();
+      const $ctx = withModernProtocol(createContext().$ctx);
+      const warn = vi.spyOn(logger(), "warn").mockReturnValue(undefined as never);
+      const error = new Error("boom");
+
+      mockModernHandler();
+
+      await module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+      createMcpHandler.mock.calls[0][1].onerror(error);
+
+      expect(warn).toHaveBeenCalledWith({event: "MCP_HANDLER_ERROR", error});
+    });
+
+    it("closes the handler and the server when the SDK handler fails", async () => {
+      const {module, servers} = await createModule();
+      const $ctx = withModernProtocol(createContext().$ctx);
+      const {handler} = mockModernHandler(async () => {
+        throw new Error("boom");
+      });
+
+      await expect(module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx)).rejects.toThrow("boom");
+
+      expect(handler.close).toHaveBeenCalledOnce();
+      expect(servers[0].close).toHaveBeenCalledOnce();
+    });
+
+    it("closes the running handlers when the application stops", async () => {
+      const {module} = await createModule();
+      const $ctx = withModernProtocol(createContext().$ctx);
+      let release!: () => void;
+      const {handler} = mockModernHandler(() => new Promise<void>((resolve) => (release = resolve)));
+
+      const request = module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+
+      await vi.waitFor(() => expect(toNodeHandler).toHaveBeenCalled());
+      await module.$onDestroy();
+
+      expect(handler.close).toHaveBeenCalledOnce();
+
+      release();
+      await request;
     });
   });
 });

@@ -1,8 +1,8 @@
 import {application, type OnRoutesInit, type PlatformContext, type PlatformRouteDetails} from "@tsed/platform-http";
-import {constant, inject, injectable} from "@tsed/di";
+import {constant, inject, injectable, logger} from "@tsed/di";
 import type {PlatformMcpAuthSettings, PlatformMcpSettings} from "../../common/index.js";
-import {NodeStreamableHTTPServerTransport} from "@modelcontextprotocol/node";
-import type {AuthInfo} from "@modelcontextprotocol/server";
+import {NodeStreamableHTTPServerTransport, toNodeHandler} from "@modelcontextprotocol/node";
+import {type AuthInfo, createMcpHandler, type McpHttpHandler, type McpServer} from "@modelcontextprotocol/server";
 import {useContextHandler} from "@tsed/platform-router";
 import {attachUpstream} from "../../common/utils/attachUpstream.js";
 import {hasUpstreamPlaceholders} from "../../common/utils/resolveUpstream.js";
@@ -10,6 +10,7 @@ import {createMcpServer, type CreateMcpServerOpts, resolveMcpServerOptions} from
 import {cors, preflight} from "../utils/cors.js";
 import {PlatformMcpAuthService} from "./PlatformMcpAuthService.js";
 import {methodNotAllowed} from "../utils/methodNotAllowed.js";
+import {isModernProtocolRequest} from "../utils/isModernProtocolRequest.js";
 
 /**
  * Platform module that mounts the MCP HTTP endpoint and forwards requests to the configured server instance.
@@ -23,6 +24,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   protected mcps: PlatformRouteDetails[] = [];
   protected platformAuthService = inject(PlatformMcpAuthService);
   private loaded = false;
+  private readonly handlers = new Set<McpHttpHandler>();
 
   $onRoutesInit() {
     if (this.loaded) {
@@ -111,6 +113,11 @@ export class PlatformMcpModule implements OnRoutesInit {
     this.loaded = true;
   }
 
+  async $onDestroy() {
+    // ends the `subscriptions/listen` streams, which would otherwise keep the HTTP server open
+    await Promise.all([...this.handlers].map((handler) => handler.close()));
+  }
+
   $logRoutes(routes: PlatformRouteDetails[]) {
     return [...routes, ...this.mcps].filter(Boolean);
   }
@@ -180,6 +187,10 @@ export class PlatformMcpModule implements OnRoutesInit {
 
     const server = createMcpServer(settings);
 
+    if (settings.modernProtocol && isModernProtocolRequest($ctx.getReq().headers)) {
+      return this.dispatchModernProtocol(server, settings, authInfo, $ctx);
+    }
+
     const transport = new NodeStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -208,6 +219,44 @@ export class PlatformMcpModule implements OnRoutesInit {
         $ctx.getRes()?.off?.("close", closeServer);
         await closeServer();
       }
+    }
+  }
+
+  /**
+   * Serves a request of MCP 2026-07-28 or later, when `modernProtocol` is enabled. Such a request has no session and no `initialize` handshake, and a
+   * connected transport cannot answer it: the SDK handler takes the place of the transport.
+   *
+   * @param server Server of this request, holding the local declarations.
+   * @param settings Resolved settings of the MCP endpoint.
+   * @param authInfo Verified identity of the caller.
+   * @param $ctx Context of the request.
+   */
+  protected async dispatchModernProtocol(
+    server: McpServer,
+    settings: CreateMcpServerOpts,
+    authInfo: AuthInfo | undefined,
+    $ctx: PlatformContext
+  ) {
+    await attachUpstream(server, settings, authInfo);
+
+    const {enableJsonResponse, keepAliveMs, maxRequestBodySize} = settings.transportOptions || {};
+    const handler = createMcpHandler(() => server, {
+      // older revisions keep the transport above, with all of `transportOptions`
+      legacy: "reject",
+      ...(enableJsonResponse === false && {responseMode: "sse" as const}),
+      ...(keepAliveMs !== undefined && {keepAliveMs}),
+      ...(maxRequestBodySize !== undefined && {maxRequestBodySize}),
+      onerror: (error) => logger().warn({event: "MCP_HANDLER_ERROR", error})
+    });
+
+    this.handlers.add(handler);
+
+    try {
+      await toNodeHandler(handler, {maxRequestBodySize})($ctx.getReq() as any, $ctx.getRes() as any, $ctx.request.body);
+    } finally {
+      this.handlers.delete(handler);
+      await handler.close();
+      await server.close();
     }
   }
 }

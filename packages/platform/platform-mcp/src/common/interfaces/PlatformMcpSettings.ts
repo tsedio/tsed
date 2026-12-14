@@ -59,6 +59,15 @@ export interface PlatformMcpSettings {
    */
   transportOptions?: StreamableHTTPServerTransportOptions;
   /**
+   * Also serve MCP 2026-07-28 and later on the HTTP endpoint: a request whose `Mcp-Protocol-Version` header names
+   * such a revision is answered by the SDK `createMcpHandler` instead of the transport. Defaults to `false`.
+   *
+   * Only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply to these
+   * requests. The DNS rebinding protection options do not: validate the `Host` and `Origin` headers in front of the
+   * endpoint, e.g. with `hostHeaderValidation` and `originValidation` of `@modelcontextprotocol/node`.
+   */
+  modernProtocol?: boolean;
+  /**
    * Third-party MCP server exposed through this endpoint (gateway mode).
    */
   upstream?: PlatformMcpUpstreamSettings;
