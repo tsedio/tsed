@@ -11,19 +11,20 @@
  * @example
  * ```ts
  * class A {}
- * getClass(A) === A; // true
- * getClass(new A()) === A; // true
+ * classOf(A) === A; // true
+ * classOf(new A()) === A; // true
  * ```
+ * @see typeOf
  */
-export function getClass(target: any): any {
+export function classOf(target: any): any {
   return target.prototype ? target : target.constructor;
 }
 
 /**
- * Alias of `getClass`. Not meant for objects that come from external data: use `typeOf` instead.
- * @see getClass
- * @see typeOf
+ * Alias of `classOf`.
+ * @deprecated Use `classOf` instead.
+ * @see classOf
  */
-export function classOf(target: any) {
-  return getClass(target);
+export function getClass(target: any): any {
+  return classOf(target);
 }

@@ -1,6 +1,6 @@
 import {Args, Emit, IO, Input, Nsp, Socket, SocketService, SocketSession, SocketUseAfter, SocketUseBefore} from "../../../src/index.js";
 import {Socket as IOSocket, Namespace, Server} from "socket.io";
-import {getClass, nameOf} from "@tsed/core";
+import {classOf, nameOf} from "@tsed/core";
 import {AuthSocketMiddleware} from "../middlewares/AuthSocketMiddleware.js";
 import {ConverterUserSocketMiddleware} from "../middlewares/ConverterUserSocketMiddleware.js";
 import {ErrorHandlerSocketMiddleware} from "../middlewares/ErrorHandlerSocketMiddleware.js";
@@ -36,7 +36,7 @@ export class RoomWS {
     @Args(0)
     user: User
   ): User {
-    console.log("user", nameOf(getClass(user)), user);
+    console.log("user", nameOf(classOf(user)), user);
 
     return user;
   }

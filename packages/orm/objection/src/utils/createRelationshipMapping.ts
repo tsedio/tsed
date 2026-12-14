@@ -1,4 +1,4 @@
-import {DecoratorParameters, Metadata, getClass} from "@tsed/core";
+import {DecoratorParameters, Metadata} from "@tsed/core";
 import {RelationshipOpts, isModelClassFactory} from "../domain/RelationshipOpts.js";
 import {RelationType} from "objection";
 import {createJoinKeys} from "./createJoinKeys.js";
