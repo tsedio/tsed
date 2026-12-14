@@ -32,7 +32,7 @@ export async function runInContext<Result = unknown>(
 
     // Skip the async alter (one more promise per request) when no module listens to $alterRunInContext.
     if (injector && hooks.has("$alterRunInContext")) {
-      cb = (await $asyncAlter("$alterRunInContext", [cb])) || cb;
+      cb = (await $asyncAlter("$alterRunInContext", cb)) || cb;
     }
 
     return storage.run({current: ctx}, cb);
