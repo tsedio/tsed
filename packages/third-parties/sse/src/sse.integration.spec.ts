@@ -317,6 +317,24 @@ describe("SSE integration", () => {
       expect(count()).toEqual(baseline);
     });
 
+    it("should log an error raised while destroying the handler stream", async () => {
+      const {eventStream, $ctx, res} = await fixture();
+      const error = new Error("cursor");
+      const readable = new Readable({
+        read() {},
+        destroy(_err, cb) {
+          cb(error);
+        }
+      });
+      $ctx.set("EventStreamContext", eventStream);
+      const interceptor = await PlatformTest.invoke<EventStreamInterceptor>(EventStreamInterceptor);
+
+      await runInContext($ctx, () => interceptor.intercept({next: () => readable} as any));
+      res.emit("close");
+
+      await vi.waitFor(() => expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error}));
+    });
+
     it("should destroy the stream returned by the handler when the client closes", async () => {
       const {eventStream, $ctx, res} = await fixture();
       const readable = new Readable({read() {}});

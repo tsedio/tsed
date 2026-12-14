@@ -25,7 +25,13 @@ export class EventStreamInterceptor implements InterceptorMethods {
       if (isStream(result)) {
         eventStream.stream(result as NodeJS.ReadableStream);
         // the handler owns this stream: release its file handle / cursor once the client is gone
-        eventStream.on("close", () => (result as Partial<Readable>).destroy?.());
+        const {$ctx} = this;
+        eventStream.on("close", () => {
+          const stream = result as Readable;
+          // stream() has removed its error handler by now: keep one for an error raised by _destroy
+          stream.once("error", (error) => $ctx.logger.error({event: "SSE_ERROR", error}));
+          stream.destroy?.();
+        });
 
         return;
       }
