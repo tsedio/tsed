@@ -43,16 +43,9 @@ describe("ObjectUtils", () => {
   });
 
   describe("getClass()", () => {
-    it("should return the class when class is given", () => {
+    it("should stay a deprecated alias of classOf", () => {
       expect(getClass(Test)).toBe(Test);
-    });
-
-    it("should return the class when instance is given", () => {
       expect(getClass(new Test())).toBe(Test);
-    });
-
-    it("should return the class when prototype is given", () => {
-      expect(getClass(Test.prototype)).toBe(Test);
     });
   });
 

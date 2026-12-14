@@ -1,7 +1,6 @@
 import {JsonClassStore, JsonPropertyStore, getPropertiesStores, s} from "@tsed/schema";
 import {
   Type,
-  classOf,
   hasJsonMethod,
   isArray,
   isBoolean,
@@ -15,7 +14,8 @@ import {
   isObject,
   isPrimitive,
   isPrimitiveArray,
-  nameOf
+  nameOf,
+  typeOf
 } from "@tsed/core";
 import {DateMapper} from "../components/DateMapper.js";
 import {PrimitiveMapper} from "../components/PrimitiveMapper.js";
@@ -44,7 +44,7 @@ function setKey(obj: any, key: any, value: any) {
 }
 
 function getBestType(type: Type<any>, obj: any) {
-  const dataType = classOf(obj);
+  const dataType = typeOf(obj);
 
   if (dataType && !isClassObject(dataType) && !isCollection(obj)) {
     return dataType;
@@ -394,7 +394,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
         continue;
       }
 
-      setKey(obj, key, value === null ? value : this.compile(classOf(value), options.groups).fn(value, options));
+      setKey(obj, key, value === null ? value : this.compile(typeOf(value), options.groups).fn(value, options));
     }
 
     return obj;
@@ -455,7 +455,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
 
   private mapItem(input: any, id: string | undefined, options: JsonSerializerOptions) {
     if (!id && input) {
-      return this.compile(classOf(input), options.groups).fn(input, options);
+      return this.compile(typeOf(input), options.groups).fn(input, options);
     }
 
     return id ? this.execMapper(id, input, options) : input;
@@ -466,7 +466,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
       return input.toJSON({...options, self: undefined, id});
     }
 
-    id = id || nameOf(classOf(input));
+    id = id || nameOf(typeOf(input));
 
     if (this.mappers[id] && (isDate(input) || isMomentObject(input))) {
       return this.execMapper(id, input, options);

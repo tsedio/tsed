@@ -3,23 +3,28 @@
  * (constructor function), it is returned as is; if it is an instance,
  * its constructor is returned.
  *
+ * It reads the own `prototype` and `constructor` keys of `target`, so do not use it on objects that come
+ * from external data (a request body, parsed JSON): use `typeOf` instead.
+ *
  * @param target Instance or constructor.
  * @returns The constructor associated with the target.
  * @example
  * ```ts
  * class A {}
- * getClass(A) === A; // true
- * getClass(new A()) === A; // true
+ * classOf(A) === A; // true
+ * classOf(new A()) === A; // true
  * ```
+ * @see typeOf
  */
-export function getClass(target: any): any {
+export function classOf(target: any): any {
   return target.prototype ? target : target.constructor;
 }
 
 /**
- * Alias of `getClass`.
- * @see getClass
+ * Alias of `classOf`.
+ * @deprecated Use `classOf` instead.
+ * @see classOf
  */
-export function classOf(target: any) {
-  return getClass(target);
+export function getClass(target: any): any {
+  return classOf(target);
 }

@@ -72,6 +72,7 @@ export * from "./utils/prototypeOf.js";
 export * from "./utils/setValue.js";
 export * from "./utils/toMap.js";
 export * from "./utils/toStringConstructor.js";
+export * from "./utils/typeOf.js";
 export * from "./utils/uniq.js";
 export * from "./utils/useDecorators.js";
 export * from "./utils/useMethodDecorators.js";
