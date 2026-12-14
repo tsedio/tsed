@@ -11,7 +11,7 @@ import {JobMethods} from "./contracts/index.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {beforeEach} from "vitest";
 import {catchAsyncError} from "@tsed/core";
-import {logger} from "@tsed/di";
+import {DIContext, Injectable, ProviderScope, Scope, getContext, injector, logger} from "@tsed/di";
 
 const queueConstructorSpy = vi.fn();
 const workerConstructorSpy = vi.fn();
@@ -55,6 +55,16 @@ class CustomCronJob implements JobMethods {
 @JobController("regular", "default")
 class RegularJob {
   handle() {}
+}
+
+@Injectable()
+@Scope(ProviderScope.REQUEST)
+class JobScopedService {
+  static seenJob: unknown;
+
+  $onDestroy() {
+    JobScopedService.seenJob = getContext()?.get("BULLMQ_JOB");
+  }
 }
 
 describe("BullMQModule", () => {
@@ -416,6 +426,38 @@ describe("BullMQModule", () => {
           time: expect.any(Object)
         });
         expect(error?.message).toEqual("error");
+      });
+
+      describe("context lifecycle", () => {
+        afterEach(() => vi.restoreAllMocks());
+
+        it("should run request-scoped $onDestroy inside the job context", async () => {
+          const bullMQModule = PlatformTest.get<BullMQModule>(BullMQModule);
+          const worker = PlatformTest.get<JobMethods>("bullmq.job.default.regular");
+          const job = {name: "regular", queueName: "default", data: {}};
+
+          vi.spyOn(worker, "handle").mockImplementation(
+            () => injector().invoke(JobScopedService, {locals: getContext()!.container}) as never
+          );
+
+          await (bullMQModule as any).onProcess(job);
+
+          expect(JobScopedService.seenJob).toBe(job);
+        });
+
+        it("should keep the job error and log the destroy error when both fail", async () => {
+          const bullMQModule = PlatformTest.get<BullMQModule>(BullMQModule);
+          const worker = PlatformTest.get<JobMethods>("bullmq.job.default.regular");
+          const destroyError = new Error("destroy failed");
+          vi.spyOn(DIContext.prototype, "destroy").mockRejectedValue(destroyError);
+          vi.spyOn(logger(), "error").mockReturnThis();
+          vi.spyOn(worker, "handle").mockRejectedValue(new Error("job failed") as never);
+
+          const error = await catchAsyncError(() => (bullMQModule as any).onProcess({name: "regular", queueName: "default", data: {}}));
+
+          expect(error?.message).toEqual("job failed");
+          expect(logger().error).toHaveBeenCalledWith({event: "BULLMQ_JOB_ERROR", error: destroyError});
+        });
       });
     });
   });
