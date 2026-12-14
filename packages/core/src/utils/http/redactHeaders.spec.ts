@@ -46,15 +46,8 @@ describe("redactHeaders", () => {
     expect(redactHeaders(headers, fn, ctx)).toEqual({...headers, "x-forwarded-for": "[HIDDEN]"});
     expect(fn).toHaveBeenCalledWith("cookie", "sid=1", ctx);
   });
-  it("should see the changes of a mutable list", () => {
-    const names = ["authorization"];
-
-    expect(redactHeaders(headers, names).cookie).toEqual("sid=1");
-    names.push("cookie");
-    expect(redactHeaders(headers, names).cookie).toEqual("[REDACTED]");
-  });
-  it("should give the same result for a frozen list on each call", () => {
-    const names = Object.freeze(["cookie"]);
+  it("should give the same result for the same list on each call", () => {
+    const names = ["cookie"];
 
     expect(redactHeaders(headers, names)).toEqual({...headers, cookie: "[REDACTED]"});
     expect(redactHeaders(headers, names)).toEqual({...headers, cookie: "[REDACTED]"});

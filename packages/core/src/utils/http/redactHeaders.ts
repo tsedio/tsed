@@ -28,15 +28,11 @@ function toSet(list: readonly string[]) {
     list = DEFAULT_REDACTED_HEADERS;
   }
 
-  // only a frozen list is cached: a mutable one could change between two calls
-  const frozen = Object.isFrozen(list);
-  let set = frozen ? lists.get(list) : undefined;
+  let set = lists.get(list);
 
   if (!set) {
     set = new Set(list.map((key) => key.toLowerCase()));
-    if (frozen) {
-      lists.set(list, set);
-    }
+    lists.set(list, set);
   }
 
   return set;
@@ -48,8 +44,8 @@ function toSet(list: readonly string[]) {
  *
  * The input is never changed: a copy is made only when a value is replaced, otherwise the same object is returned.
  * `false` returns the headers as is and `[]` redacts nothing. Any other invalid value, or a list holding a value
- * that is not a string, falls back to {@link DEFAULT_REDACTED_HEADERS}. Freeze the list to reuse its lookup set
- * between calls.
+ * that is not a string, falls back to {@link DEFAULT_REDACTED_HEADERS}.
+ * The lookup set of a list is cached by list identity: do not mutate a list after using it.
  *
  * @param headers The headers to redact.
  * @param redact The redaction setting.
