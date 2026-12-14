@@ -156,6 +156,23 @@ describe("inject()", () => {
       expect(await runInContext(ctx, () => inject(B))).toBe(mock);
       expect((await runInContext(ctx, () => inject(A))).b).toBe(mock);
     });
+    it("should give a localsContainer() mock to the constructor dependencies resolved inside a context", async () => {
+      class B {}
+      class A {
+        constructor(public b: B) {}
+      }
+      injectable(B).scope(ProviderScope.REQUEST);
+      injectable(A).scope(ProviderScope.REQUEST).deps([B]);
+
+      const mock = {mocked: true};
+      localsContainer({providers: [{token: B, use: mock}]});
+
+      const ctx = createContext();
+      const a = await runInContext(ctx, () => inject(A));
+
+      expect(a.b).toBe(mock);
+      expect(ctx.container.get(A)).toBe(a);
+    });
     it("should use the global locals outside any context", () => {
       class B {}
       injectable(B).scope(ProviderScope.REQUEST);

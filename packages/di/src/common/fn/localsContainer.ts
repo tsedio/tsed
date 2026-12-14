@@ -7,6 +7,8 @@ import {injector} from "./injector.js";
 let globalLocals: LocalsContainer | undefined;
 let globalInvOpts: any = {};
 const stagedLocals: LocalsContainer[] = [];
+// providers given to localsContainer({providers}) (DITest mocks)
+let overrides: UseImportTokenProviderOpts[] | undefined;
 // returns the container of the current request context; plugged by the node entry, unset in the browser
 let contextLocals: () => LocalsContainer | undefined = () => undefined;
 
@@ -29,7 +31,20 @@ export function setContextLocalsResolver(resolver: () => LocalsContainer | undef
 export function resolveLocals(token: TokenProvider) {
   const locals = localsContainer();
 
-  return locals.has(token) ? locals : contextLocals() || locals;
+  if (locals.has(token)) {
+    return locals;
+  }
+
+  const requestLocals = contextLocals();
+
+  if (!requestLocals) {
+    return locals;
+  }
+
+  // the injector reads only the given container, so the dependencies of the token must find the mocks there too
+  overrides?.forEach(({token, use}) => !requestLocals.has(token) && requestLocals.set(token, use));
+
+  return requestLocals;
 }
 
 /**
@@ -69,6 +84,8 @@ export function localsContainer({
   if (!globalLocals || providers) {
     globalLocals = new LocalsContainer();
 
+    overrides = providers;
+
     if (providers) {
       providers.forEach((p) => {
         globalLocals!.set(p.token, p.use);
@@ -101,6 +118,7 @@ export function detachLocalsContainer() {
   globalLocals && stagedLocals.push(globalLocals);
   globalLocals = undefined;
   globalInvOpts = {};
+  overrides = undefined;
 }
 
 export function cleanAllLocalsContainer() {
