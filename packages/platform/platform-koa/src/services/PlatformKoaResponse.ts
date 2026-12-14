@@ -73,6 +73,7 @@ export class PlatformKoaResponse extends PlatformResponse<Koa.Response> {
   }
 
   stream(data: any) {
+    this.catchStreamError(data);
     this.raw.body = data;
     return this;
   }

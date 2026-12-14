@@ -204,7 +204,8 @@ export class PlatformExpress extends PlatformAdapter<Express.Application> {
       const $ctx = invoke({request, response});
       await $ctx.start();
 
-      $ctx.response.getRes().on("finish", () => $ctx.finish());
+      // "close" follows "finish", and is also the only event of a destroyed or aborted response
+      $ctx.response.getRes().once("close", () => $ctx.finish());
 
       return runInContext($ctx, next);
     });
