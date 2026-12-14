@@ -19,6 +19,11 @@ const encodeKeyArg = (arg: any): string => {
     return `fn:${arg.toString()}`;
   }
 
+  // top-level only: a Date nested in an object or array is still encoded as its ISO string
+  if (arg instanceof Date) {
+    return `date:${Number.isNaN(arg.getTime()) ? "invalid" : arg.toISOString()}`;
+  }
+
   return JSON.stringify(isClass(arg) ? serialize(arg) : arg);
 };
 
