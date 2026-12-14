@@ -144,7 +144,15 @@ export const AgendaService = injectable(Agenda)
 
                   $ctx.set("job", job);
 
-                  return Promise.resolve(runInContext($ctx, () => processor(job)));
+                  // destroy inside the context so request-scoped $onDestroy hooks can still read it
+                  return runInContext($ctx, async () => {
+                    try {
+                      return await processor(job);
+                    } finally {
+                      // keep the job's own error when $onDestroy fails too
+                      await $ctx.destroy().catch((error: unknown) => logger().error({event: "AGENDA_JOB_ERROR", error}));
+                    }
+                  });
                 },
                 options
               );

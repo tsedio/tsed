@@ -94,8 +94,7 @@ export class SocketHandlersBuilder {
     this.buildHandlers(socket, nsp);
 
     if (instance.$onConnection) {
-      const ctx = this.createContext(socket, nsp);
-      await runInContext(ctx, () => this.invoke(instance, socketProviderMetadata.$onConnection, {socket, nsp}), this.injector);
+      await this.runInNewContext(socket, nsp, () => this.invoke(instance, socketProviderMetadata.$onConnection, {socket, nsp}));
     }
   }
 
@@ -104,8 +103,7 @@ export class SocketHandlersBuilder {
     const {socketProviderMetadata} = this;
 
     if (instance.$onDisconnect) {
-      const ctx = this.createContext(socket, nsp);
-      await runInContext(ctx, () => this.invoke(instance, socketProviderMetadata.$onDisconnect, {socket, nsp, reason}), this.injector);
+      await this.runInNewContext(socket, nsp, () => this.invoke(instance, socketProviderMetadata.$onDisconnect, {socket, nsp, reason}));
     }
   }
 
@@ -116,10 +114,7 @@ export class SocketHandlersBuilder {
       const {eventName} = handler;
 
       if (eventName) {
-        socket.on(eventName, async (...args) => {
-          const ctx = this.createContext(socket, nsp);
-          await runInContext(ctx, () => this.runQueue(handler, args, socket, nsp), this.injector);
-        });
+        socket.on(eventName, (...args) => this.runInNewContext(socket, nsp, () => this.runQueue(handler, args, socket, nsp)));
       }
     });
   }
@@ -248,6 +243,24 @@ export class SocketHandlersBuilder {
           return scope.reason;
       }
     });
+  }
+
+  private async runInNewContext(socket: Socket, nsp: Namespace, fn: () => any) {
+    const ctx = this.createContext(socket, nsp);
+
+    // destroy inside the context so request-scoped $onDestroy hooks can still read it
+    return runInContext(
+      ctx,
+      async () => {
+        try {
+          return await fn();
+        } finally {
+          // socket.on() ignores the returned promise: a failing $onDestroy must not become an unhandledRejection
+          await ctx.destroy().catch((error: unknown) => this.injector.logger.error({event: "SOCKET_IO_ERROR", error}));
+        }
+      },
+      this.injector
+    );
   }
 
   private createContext(socket: Socket, nsp: Namespace): DIContext {

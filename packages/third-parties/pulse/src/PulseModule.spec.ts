@@ -1,4 +1,4 @@
-import {Inject, destroyInjector} from "@tsed/di";
+import {DIContext, Inject, Injectable, ProviderScope, Scope, destroyInjector, getContext, injector} from "@tsed/di";
 import {$asyncEmit} from "@tsed/hooks";
 import {Define} from "./decorators/define.js";
 import {Every} from "./decorators/every.js";
@@ -75,6 +75,16 @@ class CustomCampaign2 {
 @JobsController({namespace: "test-nsp-3"})
 class CustomCampaign3 {}
 
+@Injectable()
+@Scope(ProviderScope.REQUEST)
+class JobScopedService {
+  static seenJob: unknown;
+
+  $onDestroy() {
+    JobScopedService.seenJob = getContext()?.get("job");
+  }
+}
+
 describe("PulseModule", () => {
   describe("when pulse is enabled", () => {
     beforeEach(() =>
@@ -84,7 +94,10 @@ describe("PulseModule", () => {
         }
       })
     );
-    afterEach(() => PlatformTest.reset());
+    afterEach(() => {
+      vi.restoreAllMocks();
+      return PlatformTest.reset();
+    });
 
     describe("$afterListen()", () => {
       it("should load all jobs", async () => {
@@ -108,6 +121,54 @@ describe("PulseModule", () => {
         });
 
         expect(result).toEqual("hello test-nsp.test");
+      });
+    });
+
+    describe("define()", () => {
+      it("should destroy the job context after the job, also when it fails", async () => {
+        const pulseModule = PlatformTest.get<any>(PulseModule)!;
+        const destroy = vi.spyOn(DIContext.prototype, "destroy");
+
+        pulseModule.define("ok", () => "done");
+        pulseModule.define("ko", () => {
+          throw new Error("job failed");
+        });
+
+        const [, ok] = pulseModule.$define.mock.calls.find(([name]: any) => name === "ok");
+        const [, ko] = pulseModule.$define.mock.calls.find(([name]: any) => name === "ko");
+
+        expect(await ok({attrs: {}})).toEqual("done");
+        expect(destroy).toHaveBeenCalledTimes(1);
+
+        await expect(ko({attrs: {}})).rejects.toThrow("job failed");
+        expect(destroy).toHaveBeenCalledTimes(2);
+      });
+
+      it("should run request-scoped $onDestroy inside the job context", async () => {
+        const pulseModule = PlatformTest.get<any>(PulseModule)!;
+        const job = {attrs: {}};
+
+        pulseModule.define("scoped", () => injector().invoke(JobScopedService, {locals: getContext()!.container}));
+        const [, scoped] = pulseModule.$define.mock.calls.find(([name]: any) => name === "scoped");
+
+        await scoped(job);
+
+        expect(JobScopedService.seenJob).toBe(job);
+      });
+
+      it("should keep the job error and log the destroy error when both fail", async () => {
+        const pulseModule = PlatformTest.get<any>(PulseModule)!;
+        const error = new Error("destroy failed");
+        vi.spyOn(DIContext.prototype, "destroy").mockRejectedValue(error);
+        vi.spyOn(PlatformTest.injector.logger, "error").mockReturnValue(undefined as any);
+
+        pulseModule.define("ko", () => {
+          throw new Error("job failed");
+        });
+        const [, ko] = pulseModule.$define.mock.calls.find(([name]: any) => name === "ko");
+
+        await expect(ko({attrs: {}})).rejects.toThrow("job failed");
+        expect(PlatformTest.injector.logger.error).toHaveBeenCalledWith({event: "PULSE_JOB_ERROR", error});
       });
     });
 

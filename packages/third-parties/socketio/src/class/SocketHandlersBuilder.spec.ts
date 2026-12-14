@@ -1,4 +1,4 @@
-import {DIContext, InjectorService, ProviderType, getContext} from "@tsed/di";
+import {DIContext, Injectable, InjectorService, ProviderScope, ProviderType, Scope, getContext} from "@tsed/di";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {SocketFilters} from "../interfaces/SocketFilters.js";
 import {SocketHandlersBuilder} from "./SocketHandlersBuilder.js";
@@ -20,9 +20,22 @@ const metadata: any = {
   }
 };
 
+@Injectable()
+@Scope(ProviderScope.REQUEST)
+class EventScopedService {
+  static seenContext: unknown;
+
+  $onDestroy() {
+    EventScopedService.seenContext = getContext();
+  }
+}
+
 describe("SocketHandlersBuilder", () => {
   beforeEach(() => PlatformTest.create());
-  afterEach(() => PlatformTest.reset());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    return PlatformTest.reset();
+  });
   describe("build()", () => {
     function createServiceFixture() {
       const instance: any = {
@@ -197,6 +210,33 @@ describe("SocketHandlersBuilder", () => {
       expect(ctx).toMatchObject({
         id: expect.any(String)
       });
+    });
+    it("should destroy the context after $onConnection, also when it throws", async () => {
+      const destroy = vi.spyOn(DIContext.prototype, "destroy");
+      const instance = {
+        $onConnection: vi.fn().mockRejectedValue(new Error("connection failed"))
+      };
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({
+            handlers: {
+              $onConnection: {
+                eventName: "connection",
+                methodClassName: "$onConnection"
+              }
+            }
+          })
+        }
+      };
+      const builder: any = new SocketHandlersBuilder(provider, {
+        get() {
+          return instance;
+        }
+      } as any);
+
+      await expect(builder.onConnection({id: "id", on: vi.fn()}, {name: "nsp"})).rejects.toThrow("connection failed");
+
+      expect(destroy).toHaveBeenCalledTimes(1);
     });
   });
   describe("onDisconnect()", () => {
@@ -406,6 +446,80 @@ describe("SocketHandlersBuilder", () => {
       expect(ctx).toMatchObject({
         id: expect.any(String)
       });
+    });
+    it("should destroy the context in finally, also when the event run rejects", async () => {
+      const destroy = vi.spyOn(DIContext.prototype, "destroy");
+      const metadata = {
+        handlers: {
+          testHandler: {
+            eventName: "eventName"
+          }
+        }
+      };
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue(metadata)
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      const builder: any = new SocketHandlersBuilder(provider, {} as any);
+      vi.spyOn(builder, "runQueue").mockRejectedValue(new Error("event failed"));
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+
+      await expect(promise).rejects.toThrow("event failed");
+      expect(destroy).toHaveBeenCalledTimes(1);
+    });
+
+    it("should log the error and not reject when the context destroy fails", async () => {
+      const error = new Error("destroy failed");
+      vi.spyOn(DIContext.prototype, "destroy").mockRejectedValue(error);
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({handlers: {testHandler: {eventName: "eventName"}}})
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      const logger = {error: vi.fn()};
+      const builder: any = new SocketHandlersBuilder(provider, {logger} as any);
+      vi.spyOn(builder, "runQueue").mockResolvedValue(undefined);
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+
+      await expect(promise).resolves.toBeUndefined();
+      expect(logger.error).toHaveBeenCalledWith({event: "SOCKET_IO_ERROR", error});
+    });
+
+    it("should run request-scoped $onDestroy inside the event context", async () => {
+      const provider: any = {
+        store: {
+          get: vi.fn().mockReturnValue({handlers: {testHandler: {eventName: "eventName"}}})
+        }
+      };
+      let promise!: Promise<unknown>;
+      const socketStub = {
+        id: "id",
+        on: vi.fn().mockImplementation((_, fn) => (promise = fn("arg1")))
+      };
+      let eventContext!: DIContext;
+      const builder: any = new SocketHandlersBuilder(provider, PlatformTest.injector);
+      vi.spyOn(builder, "runQueue").mockImplementation(() => {
+        eventContext = getContext()!;
+        return PlatformTest.injector.invoke(EventScopedService, {locals: eventContext.container});
+      });
+
+      builder.buildHandlers(socketStub, {name: "ws"});
+      await promise;
+
+      expect(EventScopedService.seenContext).toBe(eventContext);
     });
   });
   describe("invoke()", () => {
