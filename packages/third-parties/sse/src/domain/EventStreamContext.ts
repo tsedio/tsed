@@ -101,9 +101,11 @@ export class EventStreamContext {
       return this;
     }
 
-    this.#pending = this.#pending
-      .then(() => this.responseFilter.transform(data, $ctx as any))
-      .then((data: unknown) => {
+    // transform now, so a producer mutating the object afterwards does not change this event
+    const transformed = this.responseFilter.transform(data, $ctx as any);
+
+    this.#pending = Promise.all([transformed, this.#pending])
+      .then(([data]) => {
         this.write({
           event: event || "",
           data: JSON.stringify(data)

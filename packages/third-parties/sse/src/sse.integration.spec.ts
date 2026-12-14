@@ -317,6 +317,20 @@ describe("SSE integration", () => {
       expect(count()).toEqual(baseline);
     });
 
+    it("should serialize each object event when it is emitted", async () => {
+      const {eventStream, res} = await fixture();
+      const write = vi.spyOn(res, "write");
+      const payload = {id: 1};
+
+      eventStream.emit("event", payload);
+      payload.id = 2;
+      eventStream.emit("event", payload);
+      eventStream.end();
+
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
+      expect(write.mock.calls).toEqual([['event: event\ndata: {"id":1}\n\n'], ['event: event\ndata: {"id":2}\n\n']]);
+    });
+
     it("should log an error raised while destroying the handler stream", async () => {
       const {eventStream, $ctx, res} = await fixture();
       const error = new Error("cursor");
