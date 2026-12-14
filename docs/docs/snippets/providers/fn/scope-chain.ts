@@ -1,4 +1,4 @@
-import {ProviderScope} from "@tsed/di";
+import {controller, inject, injectable, ProviderScope} from "@tsed/di";
 import {Get} from "@tsed/schema";
 
 export class MyService {

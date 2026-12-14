@@ -68,6 +68,7 @@ The bench app (`app/`) uses the public API of Ts.ED v8 and exposes the same rout
 | Route                  | What it costs                                                   |
 | ---------------------- | --------------------------------------------------------------- |
 | `GET /hello`           | the fixed cost of the framework (routing, context, response)    |
+| `GET /scoped`          | a REQUEST-scoped controller and service built on every request  |
 | `GET /users/:id?page=` | path and query parameters, with validation                      |
 | `POST /orders`         | a validated body of 20 items, deserialized then serialized back |
 | `GET /orders?size=500` | the serialization of a large typed response                     |

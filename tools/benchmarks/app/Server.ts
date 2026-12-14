@@ -4,6 +4,7 @@ import {Configuration} from "@tsed/di";
 
 import {HelloController} from "./controllers/HelloController.js";
 import {OrdersController} from "./controllers/OrdersController.js";
+import {ScopedController} from "./controllers/ScopedController.js";
 import {UsersController} from "./controllers/UsersController.js";
 
 @Configuration({
@@ -16,7 +17,7 @@ import {UsersController} from "./controllers/UsersController.js";
     disableBootstrapLog: true
   },
   mount: {
-    "/": [HelloController, UsersController, OrdersController]
+    "/": [HelloController, UsersController, OrdersController, ScopedController]
   }
 })
 export class Server {}
