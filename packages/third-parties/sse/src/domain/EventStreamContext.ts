@@ -104,11 +104,16 @@ export class EventStreamContext {
     // transform now, so a producer mutating the object afterwards does not change this event
     const transformed = this.responseFilter.transform(data, $ctx as any);
 
-    this.#pending = Promise.all([transformed, this.#pending])
-      .then(([data]) => {
+    // allSettled: a rejected transform still waits for the earlier writes
+    this.#pending = Promise.allSettled([transformed, this.#pending])
+      .then(([result]) => {
+        if (result.status === "rejected") {
+          throw result.reason;
+        }
+
         this.write({
           event: event || "",
-          data: JSON.stringify(data)
+          data: JSON.stringify(result.value)
         });
       })
       .catch((error) => $ctx.logger.error({event: "SSE_ERROR", error}));

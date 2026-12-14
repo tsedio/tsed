@@ -331,6 +331,27 @@ describe("SSE integration", () => {
       expect(write.mock.calls).toEqual([['event: event\ndata: {"id":1}\n\n'], ['event: event\ndata: {"id":2}\n\n']]);
     });
 
+    it("should write an earlier event before ending when a later transform rejects", async () => {
+      const {eventStream, $ctx, res} = await fixture();
+      const write = vi.spyOn(res, "write");
+      const error = new Error("transform");
+      let release!: (value: unknown) => void;
+      vi.spyOn((eventStream as any).responseFilter, "transform")
+        .mockImplementationOnce(() => new Promise((resolve) => (release = resolve)))
+        .mockImplementationOnce(() => Promise.reject(error));
+
+      eventStream.emit("event", {id: 1});
+      eventStream.emit("event", {id: 2});
+      eventStream.end();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      release({id: 1});
+
+      await vi.waitFor(() => expect(res.end).toHaveBeenCalled());
+      expect(write).toHaveBeenCalledWith('event: event\ndata: {"id":1}\n\n');
+      expect(write.mock.invocationCallOrder[0]).toBeLessThan((res.end as any).mock.invocationCallOrder[0]);
+      expect($ctx.logger.error).toHaveBeenCalledWith({event: "SSE_ERROR", error});
+    });
+
     it("should log an error raised while destroying the handler stream", async () => {
       const {eventStream, $ctx, res} = await fixture();
       const error = new Error("cursor");
