@@ -126,27 +126,29 @@ export class BullMQModule implements OnInit, OnDestroy {
 
     $ctx.set("BULLMQ_JOB", job);
 
-    try {
-      return await runInContext($ctx, () => {
+    // destroy inside the context so request-scoped $onDestroy hooks can still read it
+    return runInContext($ctx, async () => {
+      try {
         $ctx.logger.info("Processing job");
         try {
-          return jobService.handle(job.data, job);
+          return await jobService.handle(job.data, job);
         } finally {
           $ctx.logger.info("Finished processing job");
         }
-      });
-    } catch (er) {
-      const error = er as Error;
+      } catch (er) {
+        const error = er as Error;
 
-      $ctx.logger.error({
-        event: "BULLMQ_JOB_ERROR",
-        message: error.message,
-        stack: error.stack
-      });
-      throw error;
-    } finally {
-      await $ctx.destroy();
-    }
+        $ctx.logger.error({
+          event: "BULLMQ_JOB_ERROR",
+          message: error.message,
+          stack: error.stack
+        });
+        throw error;
+      } finally {
+        // keep the job's own error when $onDestroy fails too
+        await $ctx.destroy().catch((error: unknown) => logger().error({event: "BULLMQ_JOB_ERROR", error}));
+      }
+    });
   };
 }
 
