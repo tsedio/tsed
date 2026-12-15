@@ -718,7 +718,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       semver:
         specifier: ^7.6.3
-        version: 7.8.5
+        version: 7.8.6
       slm:
         specifier: ^2.0.0
         version: 2.0.0
@@ -3761,7 +3761,7 @@ importers:
     dependencies:
       semver:
         specifier: ^7.6.3
-        version: 7.8.5
+        version: 7.8.6
       tslib:
         specifier: '>=2.7.0'
         version: 2.8.1
@@ -3984,7 +3984,7 @@ importers:
         version: 5.1.6
       semver:
         specifier: ^7.6.3
-        version: 7.8.5
+        version: 7.8.6
       tslib:
         specifier: 2.8.1
         version: 2.8.1
@@ -5092,6 +5092,7 @@ packages:
   '@apollo/server@5.5.0':
     resolution: {integrity: sha512-vWtodBOK/SZwBTJzItECOmLfL8E8pn/IdvP7pnxN5g2tny9iW4+9sxdajE798wV1H2+PYp/rRcl/soSHIBKMPw==}
     engines: {node: '>=20'}
+    deprecated: Apollo Server v5 is deprecated and will be end-of-life on June 10, 2027. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
     peerDependencies:
       graphql: ^16.11.0
 
@@ -12729,6 +12730,7 @@ packages:
   dts-resolver@2.1.3:
     resolution: {integrity: sha512-bihc7jPC90VrosXNzK0LTE2cuLP6jr0Ro8jk+kMugHReJVLIpHz/xadeq3MhuwyO4TD4OA3L1Q8pBBFRc08Tsw==}
     engines: {node: '>=20.19.0'}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -18339,6 +18341,11 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
+    engines: {node: '>=10'}
+    hasBin: true
+
   send@0.19.0:
     resolution: {integrity: sha512-dW41u5VfLXu8SJh5bwRmyYUbAoSB3c9uQh6L8h/KtsFREPWpbX1lrljJo186Jc4nmci/sGUZ9a0a0J2zgfq2hw==}
     engines: {node: '>= 0.8.0'}
@@ -22656,7 +22663,7 @@ snapshots:
   '@commitlint/is-ignored@19.5.0':
     dependencies:
       '@commitlint/types': 19.5.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@commitlint/lint@19.5.0':
     dependencies:
@@ -24549,7 +24556,7 @@ snapshots:
       read-cmd-shim: 4.0.0
       resolve-from: 5.0.0
       rimraf: 4.4.1
-      semver: 7.8.5
+      semver: 7.8.6
       set-blocking: 2.0.0
       signal-exit: 3.0.7
       slash: 3.0.0
@@ -24868,7 +24875,7 @@ snapshots:
       promise-all-reject-late: 1.0.1
       promise-call-limit: 3.0.1
       read-package-json-fast: 3.0.2
-      semver: 7.8.5
+      semver: 7.8.6
       ssri: 10.0.6
       treeverse: 3.0.0
       walk-up-path: 3.0.1
@@ -24878,7 +24885,7 @@ snapshots:
 
   '@npmcli/fs@3.1.1':
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@npmcli/git@5.0.4(bluebird@3.7.2)':
     dependencies:
@@ -24888,7 +24895,7 @@ snapshots:
       proc-log: 3.0.0
       promise-inflight: 1.0.1(bluebird@3.7.2)
       promise-retry: 2.0.1
-      semver: 7.8.5
+      semver: 7.8.6
       which: 4.0.0
     transitivePeerDependencies:
       - bluebird
@@ -24911,7 +24918,7 @@ snapshots:
       json-parse-even-better-errors: 3.0.2
       pacote: 18.0.6(bluebird@3.7.2)(supports-color@8.1.1)
       proc-log: 4.2.0
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - bluebird
       - supports-color
@@ -24928,7 +24935,7 @@ snapshots:
       json-parse-even-better-errors: 3.0.2
       normalize-package-data: 6.0.2
       proc-log: 4.2.0
-      semver: 7.8.5
+      semver: 7.8.6
     transitivePeerDependencies:
       - bluebird
 
@@ -24978,7 +24985,7 @@ snapshots:
       ignore: 5.3.1
       minimatch: 9.0.3
       nx: 19.8.4(@swc-node/register@1.10.9(@swc/core@1.7.28(@swc/helpers@0.5.13))(@swc/types@0.1.17)(supports-color@8.1.1)(typescript@6.0.2))(@swc/core@1.7.28(@swc/helpers@0.5.13))(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      semver: 7.8.5
+      semver: 7.8.6
       tmp: 0.2.7
       tslib: 2.8.1
       yargs-parser: 21.1.1
@@ -26173,7 +26180,7 @@ snapshots:
       read-pkg: 9.0.1
       registry-auth-token: 5.0.2
       semantic-release: 24.2.3(supports-color@8.1.1)(typescript@6.0.2)
-      semver: 7.8.5
+      semver: 7.8.6
       tempy: 3.1.0
 
   '@semantic-release/release-notes-generator@14.0.1(semantic-release@24.2.3(supports-color@8.1.1)(typescript@6.0.2))(supports-color@8.1.1)':
@@ -26862,7 +26869,7 @@ snapshots:
       '@tsed/logger': 8.0.0
       colors: 1.4.0
       date-format: 4.0.14
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.8.1
 
   '@tsed/logger-std@8.0.4(@tsed/logger@8.0.4)':
@@ -26870,21 +26877,21 @@ snapshots:
       '@tsed/logger': 8.0.4
       colors: 1.4.0
       date-format: 4.0.14
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.8.1
 
   '@tsed/logger@8.0.0':
     dependencies:
       colors: 1.4.0
       date-format: 4.0.14
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.8.1
 
   '@tsed/logger@8.0.4':
     dependencies:
       colors: 1.4.0
       date-format: 4.0.14
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.8.1
 
   '@tsed/monorepo-utils@3.3.4(@types/node@22.7.4)(debug@4.4.3(supports-color@8.1.1))(semantic-release@24.2.3(supports-color@8.1.1)(typescript@6.0.2))(supports-color@8.1.1)(zen-observable@0.8.15)':
@@ -26909,7 +26916,7 @@ snapshots:
       normalize-path: 3.0.0
       rxjs: 7.8.2
       semantic-release: 24.2.3(supports-color@8.1.1)(typescript@6.0.2)
-      semver: 7.8.5
+      semver: 7.8.6
       split: 1.0.1
       typescript: 6.0.2
     transitivePeerDependencies:
@@ -26941,7 +26948,7 @@ snapshots:
       normalize-path: 3.0.0
       rxjs: 7.8.2
       semantic-release: 24.2.3(supports-color@8.1.1)(typescript@6.0.2)
-      semver: 7.8.5
+      semver: 7.8.6
       split: 1.0.1
       typescript: 6.0.2
     transitivePeerDependencies:
@@ -27415,7 +27422,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 9.0.3
-      semver: 7.8.5
+      semver: 7.8.6
       ts-api-utils: 1.0.3(typescript@6.0.2)
     optionalDependencies:
       typescript: 6.0.2
@@ -28340,7 +28347,7 @@ snapshots:
       progress: 2.0.3
       reinterval: 1.1.0
       retimer: 3.0.0
-      semver: 7.8.5
+      semver: 7.8.6
       timestring: 6.0.0
 
   autocompleter@7.1.0: {}
@@ -29442,7 +29449,7 @@ snapshots:
       handlebars: 4.7.9
       json-stringify-safe: 5.0.1
       meow: 8.1.2
-      semver: 7.8.5
+      semver: 7.8.6
       split: 1.0.1
 
   conventional-changelog-writer@8.0.0:
@@ -29451,7 +29458,7 @@ snapshots:
       conventional-commits-filter: 5.0.0
       handlebars: 4.7.9
       meow: 13.2.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   conventional-commits-filter@3.0.0:
     dependencies:
@@ -30893,7 +30900,7 @@ snapshots:
       process-warning: 5.1.1
       rfdc: 1.4.1
       secure-json-parse: 4.0.0
-      semver: 7.8.5
+      semver: 7.8.6
       toad-cache: 3.7.0
 
   fastq@1.19.1:
@@ -31168,7 +31175,7 @@ snapshots:
       q: 1.5.1
       resolve: 1.22.11
       resourcejs: 2.6.1(express@4.22.2(supports-color@8.1.1))(mongoose@8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1))(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
-      semver: 7.8.5
+      semver: 7.8.6
       superagent-retry: 0.6.0(superagent@9.0.2(supports-color@8.1.1))
       through: 2.3.8
       vanilla-text-mask: 5.1.1
@@ -31487,7 +31494,7 @@ snapshots:
   git-semver-tags@5.0.1:
     dependencies:
       meow: 8.1.2
-      semver: 7.8.5
+      semver: 7.8.6
 
   git-sha1@0.1.2: {}
 
@@ -32107,7 +32114,7 @@ snapshots:
       npm-package-arg: 11.0.2
       promzard: 1.0.0
       read: 3.0.1
-      semver: 7.8.5
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
       validate-npm-package-name: 5.0.1
     transitivePeerDependencies:
@@ -32190,7 +32197,7 @@ snapshots:
       fengari: 0.1.4
       fengari-interop: 0.1.3(fengari@0.1.4)
       ioredis: 5.4.1(supports-color@8.1.1)
-      semver: 7.8.5
+      semver: 7.8.6
 
   ioredis@5.4.1(supports-color@8.1.1):
     dependencies:
@@ -32784,7 +32791,7 @@ snapshots:
       lodash.isstring: 4.0.1
       lodash.once: 4.1.1
       ms: 2.1.3
-      semver: 7.8.5
+      semver: 7.8.6
 
   jstimezonedetect@1.0.7: {}
 
@@ -33051,7 +33058,7 @@ snapshots:
       read-cmd-shim: 4.0.0
       resolve-from: 5.0.0
       rimraf: 4.4.1
-      semver: 7.8.5
+      semver: 7.8.6
       set-blocking: 2.0.0
       signal-exit: 3.0.7
       slash: 3.0.0
@@ -33103,7 +33110,7 @@ snapshots:
       npm-package-arg: 11.0.2
       npm-registry-fetch: 17.1.0(supports-color@8.1.1)
       proc-log: 4.2.0
-      semver: 7.8.5
+      semver: 7.8.6
       sigstore: 2.2.2(supports-color@8.1.1)
       ssri: 10.0.6
     transitivePeerDependencies:
@@ -33539,7 +33546,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   make-error@1.3.6: {}
 
@@ -34196,7 +34203,7 @@ snapshots:
 
   node-abi@3.56.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   node-abort-controller@3.1.1: {}
 
@@ -34253,7 +34260,7 @@ snapshots:
       make-fetch-happen: 13.0.0(supports-color@8.1.1)
       nopt: 7.2.1
       proc-log: 3.0.0
-      semver: 7.8.5
+      semver: 7.8.6
       tar: 6.2.1
       which: 4.0.0
     transitivePeerDependencies:
@@ -34266,7 +34273,7 @@ snapshots:
       graceful-fs: 4.2.11
       nopt: 9.0.0
       proc-log: 6.1.0
-      semver: 7.8.5
+      semver: 7.8.6
       tar: 7.5.20
       tinyglobby: 0.2.17
       undici: 6.27.0
@@ -34378,13 +34385,13 @@ snapshots:
     dependencies:
       hosted-git-info: 4.1.0
       is-core-module: 2.16.1
-      semver: 7.8.5
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   normalize-package-data@6.0.2:
     dependencies:
       hosted-git-info: 7.0.2
-      semver: 7.8.5
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   normalize-path@2.1.1:
@@ -34402,7 +34409,7 @@ snapshots:
 
   npm-install-checks@6.3.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   npm-normalize-package-bin@3.0.1: {}
 
@@ -34410,7 +34417,7 @@ snapshots:
     dependencies:
       hosted-git-info: 7.0.2
       proc-log: 4.2.0
-      semver: 7.8.5
+      semver: 7.8.6
       validate-npm-package-name: 5.0.1
 
   npm-packlist@8.0.2:
@@ -34422,7 +34429,7 @@ snapshots:
       npm-install-checks: 6.3.0
       npm-normalize-package-bin: 3.0.1
       npm-package-arg: 11.0.2
-      semver: 7.8.5
+      semver: 7.8.6
 
   npm-registry-fetch@17.1.0(supports-color@8.1.1):
     dependencies:
@@ -34497,7 +34504,7 @@ snapshots:
       npm-run-path: 4.0.1
       open: 8.4.2
       ora: 5.3.0
-      semver: 7.8.5
+      semver: 7.8.6
       string-width: 4.2.3
       strong-log-transformer: 2.1.0
       tar-stream: 2.2.0
@@ -36655,7 +36662,7 @@ snapshots:
       p-reduce: 3.0.0
       read-package-up: 11.0.0
       resolve-from: 5.0.0
-      semver: 7.8.5
+      semver: 7.8.6
       semver-diff: 4.0.0
       signale: 1.4.0
       yargs: 17.7.2
@@ -36667,7 +36674,7 @@ snapshots:
 
   semver-diff@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   semver-regex@4.0.5: {}
 
@@ -36684,6 +36691,8 @@ snapshots:
   semver@7.7.3: {}
 
   semver@7.8.5: {}
+
+  semver@7.8.6: {}
 
   send@0.19.0(supports-color@8.1.1):
     dependencies:
@@ -36807,7 +36816,7 @@ snapshots:
     dependencies:
       '@img/colour': 1.0.0
       detect-libc: 2.1.2
-      semver: 7.8.5
+      semver: 7.8.6
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.34.5
       '@img/sharp-darwin-x64': 0.34.5
@@ -37913,7 +37922,7 @@ snapshots:
       chalk: 4.1.2
       enhanced-resolve: 5.19.0
       micromatch: 4.0.8
-      semver: 7.8.5
+      semver: 7.8.6
       source-map: 0.7.4
       typescript: 6.0.2
       webpack: 5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)
@@ -37968,7 +37977,7 @@ snapshots:
       hookable: 5.5.3
       rolldown: 1.0.0-beta.45(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       rolldown-plugin-dts: 0.17.8(rolldown@1.0.0-beta.45(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(typescript@6.0.2)
-      semver: 7.8.5
+      semver: 7.8.6
       tinyexec: 1.1.1
       tinyglobby: 0.2.17
       tree-kill: 1.2.2
@@ -38091,7 +38100,7 @@ snapshots:
       graphql: 16.12.0
       graphql-query-complexity: 0.12.0(graphql@16.12.0)
       graphql-scalars: 2.0.1(graphql@16.12.0)
-      semver: 7.8.5
+      semver: 7.8.6
       tslib: 2.8.1
     optionalDependencies:
       class-validator: 0.14.1
@@ -38485,7 +38494,7 @@ snapshots:
       json5: 2.2.3
       magic-string: 0.30.21
       picomatch: 4.0.4
-      semver: 7.8.5
+      semver: 7.8.6
       sirv: 3.0.1
       source-map-support: 0.5.21
       tinyglobby: 0.2.17
