@@ -46,13 +46,12 @@ function setKey(obj: any, key: any, value: any) {
 // read at load time, like the DateMapper key: fake timers replace the global Date later
 const NativeDate = Date;
 
-// a Date subclass (e.g. the Date of fake timers) has no mapper of its own: it uses the Date mapper
-function valueTypeOf(value: any) {
-  return value instanceof NativeDate ? NativeDate : typeOf(value);
+function isDateSubclass(model: any) {
+  return typeof model === "function" && model !== NativeDate && model.prototype instanceof NativeDate;
 }
 
 function getBestType(type: Type<any>, obj: any) {
-  const dataType = valueTypeOf(obj);
+  const dataType = typeOf(obj);
 
   if (dataType && !isClassObject(dataType) && !isCollection(obj)) {
     return dataType;
@@ -136,6 +135,11 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
     this.addGlobal("canCopyPrimitiveArray", this.canCopyPrimitiveArray.bind(this));
     this.addTypeMapper("ObjectId", (value: any) => String(value));
+  }
+
+  compile(model: Type<any> | string, groups: false | string[], opts: {mapper?: any} = {}) {
+    // a Date subclass without a mapper of its own (e.g. the Date of fake timers) uses the Date mapper
+    return super.compile(isDateSubclass(model) && !this.typeMappers.has(model) ? NativeDate : model, groups, opts);
   }
 
   map(input: any, options: JsonSerializerOptions = {}) {
@@ -402,7 +406,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
         continue;
       }
 
-      setKey(obj, key, value === null ? value : this.compile(valueTypeOf(value), options.groups).fn(value, options));
+      setKey(obj, key, value === null ? value : this.compile(typeOf(value), options.groups).fn(value, options));
     }
 
     return obj;
@@ -463,7 +467,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
 
   private mapItem(input: any, id: string | undefined, options: JsonSerializerOptions) {
     if (!id && input) {
-      return this.compile(valueTypeOf(input), options.groups).fn(input, options);
+      return this.compile(typeOf(input), options.groups).fn(input, options);
     }
 
     return id ? this.execMapper(id, input, options) : input;
@@ -474,7 +478,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
       return input.toJSON({...options, self: undefined, id});
     }
 
-    id = id || nameOf(valueTypeOf(input));
+    id = id || nameOf(typeOf(input));
 
     if (this.mappers[id] && (isDate(input) || isMomentObject(input))) {
       return this.execMapper(id, input, options);
