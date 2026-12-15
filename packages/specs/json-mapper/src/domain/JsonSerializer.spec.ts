@@ -1500,4 +1500,22 @@ describe("JsonSerializer", () => {
       ]);
     });
   });
+  describe("Date subclass", () => {
+    it("should serialize a Date subclass instance with the Date mapper", () => {
+      class MyDate extends Date {}
+
+      expect(serialize(new MyDate("2022-10-02T00:00:00.000Z"))).toEqual("2022-10-02T00:00:00.000Z");
+      expect(serialize({date: new MyDate("2022-10-02T00:00:00.000Z")})).toEqual({date: "2022-10-02T00:00:00.000Z"});
+    });
+
+    it("should serialize a Date created under fake timers", () => {
+      vi.useFakeTimers({now: new Date("2022-10-02T00:00:00.000Z")});
+
+      try {
+        expect(serialize({date: new Date()})).toEqual({date: "2022-10-02T00:00:00.000Z"});
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
