@@ -7,7 +7,8 @@ The Ts.ED MCP endpoint connects each request to a `NodeStreamableHTTPServerTrans
 - Add the `modernProtocol` setting, `false` by default. When enabled, serve requests carrying `Mcp-Protocol-Version: 2026-07-28` (or later) with the SDK `createMcpHandler`, on the same path, with the same server, authentication and upstream attachment.
 - Keep the current transport for every other request, and for all requests without the setting.
 - Close the running handlers of the new path when the application stops.
-- The deprecated DNS rebinding options of `transportOptions` do not apply to the new path; this is documented and is one reason for the opt-in.
+- Serve the new path with one SDK handler per endpoint, so its subscription bus and limit are shared by the endpoint.
+- The deprecated DNS rebinding options of `transportOptions` do not apply to the new path: the application refuses to start when `enableDnsRebindingProtection` is set together with `modernProtocol`, instead of letting a request skip the check by its header.
 
 No breaking change: nothing changes unless the setting is enabled. The CLI `stdio` and Streamable HTTP servers are not part of this change.
 

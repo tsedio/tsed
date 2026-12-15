@@ -568,11 +568,16 @@ The `Mcp-Protocol-Version` header of the request then selects how it is served:
 options have no meaning in this revision. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one
 the platform has already parsed: the limit of the platform body parser bounds that one.
 
+One SDK handler serves all the `2026-07-28` requests of an endpoint, so the limit of open `subscriptions/listen`
+streams is shared by all the callers of that endpoint.
+
 ::: warning
 The DNS rebinding protection options (`enableDnsRebindingProtection`, `allowedHosts`, `allowedOrigins`) do not apply
-to `2026-07-28` requests. They are deprecated in the SDK. If you rely on them, validate the `Host` and `Origin` headers
-in front of the endpoint before you enable `modernProtocol`, e.g. with `hostHeaderValidation` and `originValidation`
-of `@modelcontextprotocol/node`. Both compare host names, without the port.
+to `2026-07-28` requests: a caller could skip them by naming that revision in the `Mcp-Protocol-Version` header. They
+are deprecated in the SDK too. For this reason the application refuses to start when `modernProtocol` is combined with
+`enableDnsRebindingProtection`. Validate the `Host` and `Origin` headers in front of the endpoint instead, e.g. with
+`hostHeaderValidation` and `originValidation` of `@modelcontextprotocol/node`, which protects both revisions. Both
+compare host names, without the port.
 :::
 
 The endpoint is stateless: `GET <path>` and `DELETE <path>` answer `405 Method Not Allowed` with `Allow: POST`, which

@@ -2,7 +2,7 @@ import {application, type OnRoutesInit, type PlatformContext, type PlatformRoute
 import {constant, inject, injectable, logger} from "@tsed/di";
 import type {PlatformMcpAuthSettings, PlatformMcpSettings} from "../../common/index.js";
 import {NodeStreamableHTTPServerTransport, toNodeHandler} from "@modelcontextprotocol/node";
-import {type AuthInfo, createMcpHandler, type McpHttpHandler, type McpServer} from "@modelcontextprotocol/server";
+import {type AuthInfo, createMcpHandler, type McpHttpHandler} from "@modelcontextprotocol/server";
 import {useContextHandler} from "@tsed/platform-router";
 import {attachUpstream} from "../../common/utils/attachUpstream.js";
 import {hasUpstreamPlaceholders} from "../../common/utils/resolveUpstream.js";
@@ -24,7 +24,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   protected mcps: PlatformRouteDetails[] = [];
   protected platformAuthService = inject(PlatformMcpAuthService);
   private loaded = false;
-  private readonly handlers = new Set<McpHttpHandler>();
+  private readonly handlers: McpHttpHandler[] = [];
   private destroyed = false;
 
   $onRoutesInit() {
@@ -65,12 +65,18 @@ export class PlatformMcpModule implements OnRoutesInit {
 
       const corsMiddleware = cors(resolvedSettings.cors);
       const allow = opts.cors ? "POST, OPTIONS" : "POST";
+      // one handler per endpoint: its subscription bus and `maxSubscriptions` limit are shared by the requests of the endpoint
+      const modernHandler = resolvedSettings.modernProtocol ? this.createModernHandler(resolvedSettings) : undefined;
+
+      if (modernHandler) {
+        this.handlers.push(modernHandler);
+      }
 
       this.app.post(
         path,
         useContextHandler(async ($ctx) => {
           corsMiddleware($ctx as PlatformContext);
-          return this.dispatch(resolvedSettings, $ctx as PlatformContext);
+          return this.dispatch(resolvedSettings, $ctx as PlatformContext, modernHandler);
         })
       );
 
@@ -117,7 +123,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   async $onDestroy() {
     this.destroyed = true;
     // ends the `subscriptions/listen` streams, which would otherwise keep the HTTP server open
-    await Promise.all([...this.handlers].map((handler) => handler.close()));
+    await Promise.all(this.handlers.map((handler) => handler.close()));
   }
 
   $logRoutes(routes: PlatformRouteDetails[]) {
@@ -139,6 +145,14 @@ export class PlatformMcpModule implements OnRoutesInit {
     if (opts.upstream && !opts.auth && hasUpstreamPlaceholders(opts.upstream)) {
       throw new Error(`MCP endpoint "${path}": the upstream uses \${OAUTH_*} placeholders but the endpoint declares no auth.`);
     }
+
+    if (opts.modernProtocol && opts.transportOptions?.enableDnsRebindingProtection) {
+      // the SDK handler does not read these options: a request could skip the check by naming 2026-07-28 in its header
+      throw new Error(
+        `MCP endpoint "${path}": enableDnsRebindingProtection does not apply to 2026-07-28 requests, which modernProtocol serves. ` +
+          "Validate the Host and Origin headers in front of the endpoint instead, e.g. with hostHeaderValidation and originValidation of @modelcontextprotocol/node."
+      );
+    }
   }
 
   protected metadata(settings: CreateMcpServerOpts, $ctx: PlatformContext) {
@@ -156,7 +170,7 @@ export class PlatformMcpModule implements OnRoutesInit {
       .body(body);
   }
 
-  protected async dispatch(settings: CreateMcpServerOpts, $ctx: PlatformContext) {
+  protected async dispatch(settings: CreateMcpServerOpts, $ctx: PlatformContext, modernHandler?: McpHttpHandler) {
     const {auth} = settings;
     let authInfo: AuthInfo | undefined;
 
@@ -187,11 +201,15 @@ export class PlatformMcpModule implements OnRoutesInit {
       ($ctx.getReq() as {auth?: AuthInfo}).auth = authInfo;
     }
 
-    const server = createMcpServer(settings);
-
-    if (settings.modernProtocol && isModernProtocolRequest($ctx.getReq().headers)) {
-      return this.dispatchModernProtocol(server, settings, authInfo, $ctx);
+    if (modernHandler && isModernProtocolRequest($ctx.getReq().headers)) {
+      return toNodeHandler(modernHandler, {maxRequestBodySize: settings.transportOptions?.maxRequestBodySize})(
+        $ctx.getReq() as any,
+        $ctx.getRes() as any,
+        $ctx.request.body
+      );
     }
+
+    const server = createMcpServer(settings);
 
     const transport = new NodeStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
@@ -225,48 +243,41 @@ export class PlatformMcpModule implements OnRoutesInit {
   }
 
   /**
-   * Serves a request of MCP 2026-07-28 or later, when `modernProtocol` is enabled. Such a request has no session and no `initialize` handshake, and a
-   * connected transport cannot answer it: the SDK handler takes the place of the transport.
+   * Creates the SDK handler that serves the requests of MCP 2026-07-28 or later of one endpoint, when `modernProtocol` is enabled. Such a request has no
+   * session and no `initialize` handshake, and a connected transport cannot answer it: the SDK handler takes the place of the transport.
    *
-   * @param server Server of this request, holding the local declarations.
+   * The handler lives as long as the application. The factory builds the server of each request from the local declarations and the upstream, with the
+   * identity the SDK passes through from `req.auth`.
+   *
    * @param settings Resolved settings of the MCP endpoint.
-   * @param authInfo Verified identity of the caller.
-   * @param $ctx Context of the request.
    */
-  protected async dispatchModernProtocol(
-    server: McpServer,
-    settings: CreateMcpServerOpts,
-    authInfo: AuthInfo | undefined,
-    $ctx: PlatformContext
-  ) {
-    await attachUpstream(server, settings, authInfo);
-
-    if (this.destroyed) {
-      // `$onDestroy` took its snapshot while the upstream was attaching: a stream opened now would never be closed
-      await server.close();
-
-      return $ctx.response.status(503).body({error: "unavailable", error_description: "The server is shutting down"});
-    }
-
+  protected createModernHandler(settings: CreateMcpServerOpts) {
     const {enableJsonResponse, keepAliveMs, maxRequestBodySize} = settings.transportOptions || {};
-    const handler = createMcpHandler(() => server, {
-      // older revisions keep the transport above, with all of `transportOptions`
-      legacy: "reject",
-      ...(enableJsonResponse === false && {responseMode: "sse" as const}),
-      ...(keepAliveMs !== undefined && {keepAliveMs}),
-      ...(maxRequestBodySize !== undefined && {maxRequestBodySize}),
-      onerror: (error) => logger().warn({event: "MCP_HANDLER_ERROR", error})
-    });
 
-    this.handlers.add(handler);
+    return createMcpHandler(
+      async ({authInfo}) => {
+        const server = createMcpServer(settings);
 
-    try {
-      await toNodeHandler(handler, {maxRequestBodySize})($ctx.getReq() as any, $ctx.getRes() as any, $ctx.request.body);
-    } finally {
-      this.handlers.delete(handler);
-      await handler.close();
-      await server.close();
-    }
+        await attachUpstream(server, settings, authInfo);
+
+        if (this.destroyed) {
+          // `$onDestroy` closed the handler while the upstream was attaching: a stream opened now would never be closed
+          await server.close();
+
+          throw new Error("The server is shutting down");
+        }
+
+        return server;
+      },
+      {
+        // older revisions keep the transport, with all of `transportOptions`
+        legacy: "reject",
+        ...(enableJsonResponse === false && {responseMode: "sse" as const}),
+        ...(keepAliveMs !== undefined && {keepAliveMs}),
+        ...(maxRequestBodySize !== undefined && {maxRequestBodySize}),
+        onerror: (error) => logger().warn({event: "MCP_HANDLER_ERROR", error})
+      }
+    );
   }
 }
 

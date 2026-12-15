@@ -234,7 +234,7 @@ describe("PlatformMcpModule", () => {
       await postHandler($ctx);
 
       expect(setHeaders).toHaveBeenCalledWith(expect.objectContaining({"access-control-allow-origin": "*"}));
-      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({path: "/ai/mcp", cors: true}), $ctx);
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({path: "/ai/mcp", cors: true}), $ctx, undefined);
       expect(setHeaders.mock.invocationCallOrder[0]).toBeLessThan(dispatch.mock.invocationCallOrder[0]);
     });
 
@@ -477,36 +477,51 @@ describe("PlatformMcpModule", () => {
       const {module, servers} = await createModule();
       const context = createContext();
       const $ctx = withModernProtocol(context.$ctx);
-      const {handler, nodeHandler} = mockModernHandler();
+      const settings = {tools: [], prompts: [], resources: [], modernProtocol: true};
+      const {nodeHandler} = mockModernHandler();
+      const authInfo = {token: "token", clientId: "client", scopes: []};
 
-      await module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+      await module["dispatch"](settings, $ctx, module["createModernHandler"](settings));
 
       const [factory, options] = createMcpHandler.mock.calls[0];
 
       expect(transportInstances).toHaveLength(0);
-      expect(factory()).toBe(servers[0]);
+      expect(createMcpServer).not.toHaveBeenCalled();
+      await expect(factory({era: "modern", authInfo})).resolves.toBe(servers[0]);
       expect(options).toEqual({legacy: "reject", onerror: expect.any(Function)});
       expect(nodeHandler).toHaveBeenCalledWith($ctx.getReq(), context.res, $ctx.request.body);
-      expect(handler.close).toHaveBeenCalledOnce();
-      expect(servers[0].close).toHaveBeenCalledOnce();
+    });
+
+    it("creates the SDK handler of an endpoint once, not for each request", async () => {
+      const {module} = await createModule();
+      const settings = {tools: [], prompts: [], resources: [], modernProtocol: true};
+
+      mockModernHandler();
+
+      const handler = module["createModernHandler"](settings);
+
+      await module["dispatch"](settings, withModernProtocol(createContext().$ctx), handler);
+      await module["dispatch"](settings, withModernProtocol(createContext().$ctx), handler);
+
+      expect(createMcpHandler).toHaveBeenCalledOnce();
+      expect(toNodeHandler).toHaveBeenCalledTimes(2);
+      expect(toNodeHandler.mock.calls[0][0]).toBe(handler);
     });
 
     it("maps the transport settings to the SDK handler", async () => {
       const {module} = await createModule();
       const $ctx = withModernProtocol(createContext().$ctx);
+      const settings = {
+        tools: [],
+        prompts: [],
+        resources: [],
+        modernProtocol: true,
+        transportOptions: {enableJsonResponse: false, keepAliveMs: 1000, maxRequestBodySize: 2000}
+      };
 
       mockModernHandler();
 
-      await module["dispatch"](
-        {
-          tools: [],
-          prompts: [],
-          resources: [],
-          modernProtocol: true,
-          transportOptions: {enableJsonResponse: false, keepAliveMs: 1000, maxRequestBodySize: 2000}
-        },
-        $ctx
-      );
+      await module["dispatch"](settings, $ctx, module["createModernHandler"](settings));
 
       expect(createMcpHandler.mock.calls[0][1]).toMatchObject({responseMode: "sse", keepAliveMs: 1000, maxRequestBodySize: 2000});
       expect(toNodeHandler.mock.calls[0][1]).toEqual({maxRequestBodySize: 2000});
@@ -514,46 +529,41 @@ describe("PlatformMcpModule", () => {
 
     it("logs the errors reported by the SDK handler", async () => {
       const {module} = await createModule();
-      const $ctx = withModernProtocol(createContext().$ctx);
       const warn = vi.spyOn(logger(), "warn").mockReturnValue(undefined as never);
       const error = new Error("boom");
 
       mockModernHandler();
 
-      await module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+      module["createModernHandler"]({tools: [], prompts: [], resources: [], modernProtocol: true});
       createMcpHandler.mock.calls[0][1].onerror(error);
 
       expect(warn).toHaveBeenCalledWith({event: "MCP_HANDLER_ERROR", error});
     });
 
-    it("closes the handler and the server when the SDK handler fails", async () => {
-      const {module, servers} = await createModule();
+    it("rejects the request when the SDK handler fails", async () => {
+      const {module} = await createModule();
       const $ctx = withModernProtocol(createContext().$ctx);
-      const {handler} = mockModernHandler(async () => {
+      const settings = {tools: [], prompts: [], resources: [], modernProtocol: true};
+
+      mockModernHandler(async () => {
         throw new Error("boom");
       });
 
-      await expect(module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx)).rejects.toThrow("boom");
-
-      expect(handler.close).toHaveBeenCalledOnce();
-      expect(servers[0].close).toHaveBeenCalledOnce();
+      await expect(module["dispatch"](settings, $ctx, module["createModernHandler"](settings))).rejects.toThrow("boom");
     });
 
-    it("closes the running handlers when the application stops", async () => {
+    it("closes the SDK handlers of the endpoints when the application stops", async () => {
       const {module} = await createModule();
-      const $ctx = withModernProtocol(createContext().$ctx);
-      let release!: () => void;
-      const {handler} = mockModernHandler(() => new Promise<void>((resolve) => (release = resolve)));
+      const {handler} = mockModernHandler();
 
-      const request = module["dispatch"]({tools: [], prompts: [], resources: [], modernProtocol: true}, $ctx);
+      module["settings"] = {modernProtocol: true};
+      module.$onRoutesInit();
 
-      await vi.waitFor(() => expect(toNodeHandler).toHaveBeenCalled());
+      expect(createMcpHandler).toHaveBeenCalledOnce();
+
       await module.$onDestroy();
 
       expect(handler.close).toHaveBeenCalledOnce();
-
-      release();
-      await request;
     });
   });
 });

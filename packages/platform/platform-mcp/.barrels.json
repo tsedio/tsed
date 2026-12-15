@@ -1,5 +1,5 @@
 {
   "directory": ["./src/http", "./src/common", "./src/cli"],
-  "exclude": ["**/__mock__", "**/__mocks__", "**/*.spec.ts"],
+  "exclude": ["**/__mock__", "**/__mocks__", "**/*.spec.ts", "**/isModernProtocolRequest.ts"],
   "delete": true
 }

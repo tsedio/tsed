@@ -24,6 +24,11 @@ Every mounted MCP path SHALL serve the 2025 revisions, and MCP 2026-07-28 as wel
 - **WHEN** a client negotiating the newest revision connects to an endpoint without `modernProtocol`
 - **THEN** it negotiates a 2025 revision
 
+#### Scenario: DNS rebinding protection with the setting
+
+- **WHEN** `enableDnsRebindingProtection` is set on an endpoint with `modernProtocol`
+- **THEN** the application refuses to start
+
 #### Scenario: Application stops with an open subscription
 
 - **WHEN** the application is destroyed while a `subscriptions/listen` stream is open

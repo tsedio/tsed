@@ -5,5 +5,4 @@ export * from "./exports.js";
 export * from "./services/PlatformMcpAuthService.js";
 export * from "./services/PlatformMcpModule.js";
 export * from "./utils/cors.js";
-export * from "./utils/isModernProtocolRequest.js";
 export * from "./utils/methodNotAllowed.js";
