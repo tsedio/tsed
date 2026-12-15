@@ -43,6 +43,13 @@ function setKey(obj: any, key: any, value: any) {
   }
 }
 
+// read at load time, like the DateMapper key: fake timers replace the global Date later
+const NativeDate = Date;
+
+function isDateSubclass(model: any) {
+  return typeof model === "function" && model !== NativeDate && model.prototype instanceof NativeDate;
+}
+
 function getBestType(type: Type<any>, obj: any) {
   const dataType = typeOf(obj);
 
@@ -128,6 +135,14 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     this.addGlobal("mapJSON", this.mapJSON.bind(this));
     this.addGlobal("canCopyPrimitiveArray", this.canCopyPrimitiveArray.bind(this));
     this.addTypeMapper("ObjectId", (value: any) => String(value));
+  }
+
+  compile(model: Type<any> | string, groups: false | string[], opts: {mapper?: any} = {}) {
+    // a Date subclass without a type mapper of its own (e.g. the Date of fake timers) uses the Date mapper.
+    // Same lookup as compile(): a type mapper is registered under the class or its name.
+    const hasOwnMapper = () => !!(this.cache.get(model) || this.cache.get(nameOf(model)))?.has("typeMapper");
+
+    return super.compile(isDateSubclass(model) && !hasOwnMapper() ? NativeDate : model, groups, opts);
   }
 
   map(input: any, options: JsonSerializerOptions = {}) {

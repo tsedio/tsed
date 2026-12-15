@@ -1500,4 +1500,67 @@ describe("JsonSerializer", () => {
       ]);
     });
   });
+  describe("Date subclass", () => {
+    it("should serialize a Date subclass instance with the Date mapper", () => {
+      class MyDate extends Date {}
+
+      expect(serialize(new MyDate("2022-10-02T00:00:00.000Z"))).toEqual("2022-10-02T00:00:00.000Z");
+      expect(serialize({date: new MyDate("2022-10-02T00:00:00.000Z")})).toEqual({date: "2022-10-02T00:00:00.000Z"});
+    });
+
+    it("should serialize a Date subclass declared on a property or a collection", () => {
+      class MyDate extends Date {}
+
+      class Model {
+        @Property(MyDate)
+        date: MyDate;
+
+        @CollectionOf(MyDate)
+        dates: MyDate[];
+      }
+
+      const model = new Model();
+      model.date = new MyDate("2022-10-02T00:00:00.000Z");
+      model.dates = [new MyDate("2022-10-03T00:00:00.000Z")];
+
+      expect(serialize(model)).toEqual({date: "2022-10-02T00:00:00.000Z", dates: ["2022-10-03T00:00:00.000Z"]});
+    });
+
+    it("should keep the mapper registered for a Date subclass", () => {
+      class MyDate extends Date {}
+
+      const types = new Map<any, any>(getJsonMapperTypes());
+      types.set(MyDate, {serialize: (date: Date) => date.getTime(), deserialize: (value: number) => new MyDate(value)});
+
+      const date = new MyDate("2022-10-02T00:00:00.000Z");
+
+      expect(serialize(date, {types})).toEqual(1664668800000);
+      expect(serialize({date}, {types})).toEqual({date: 1664668800000});
+    });
+
+    it("should keep a mapper registered for a Date subclass by name or with addTypeMapper", () => {
+      class MyDate extends Date {}
+
+      const types = new Map<any, any>(getJsonMapperTypes());
+      types.set("MyDate", {serialize: (date: Date) => date.getTime(), deserialize: (value: number) => new MyDate(value)});
+
+      const date = new MyDate("2022-10-02T00:00:00.000Z");
+
+      expect(new JsonSerializer().map({date}, {types})).toEqual({date: 1664668800000});
+
+      const local = new JsonSerializer().addTypeMapper(MyDate, (value: Date) => value.getTime());
+
+      expect(local.map(date)).toEqual(1664668800000);
+    });
+
+    it("should serialize a Date created under fake timers", () => {
+      vi.useFakeTimers({now: new Date("2022-10-02T00:00:00.000Z")});
+
+      try {
+        expect(serialize({date: new Date()})).toEqual({date: "2022-10-02T00:00:00.000Z"});
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });
