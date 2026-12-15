@@ -10,6 +10,9 @@ import {getPrefix} from "../utils/getPrefix.js";
 
 // each arg is JSON-encoded so ("a:b", "c") and ("a", "b:c") don't collide.
 // Values JSON can't represent get a form that is not valid JSON, so they can't match any other arg.
+// JSON.stringify throws on a bigint: a nested one is written as {"$bigint": "<value>"} so it stays apart from numbers and strings
+const nestedBigintReplacer = (_key: string, value: any) => (typeof value === "bigint" ? {$bigint: String(value)} : value);
+
 const encodeKeyArg = (arg: any): string => {
   if (arg === undefined || (typeof arg === "number" && !Number.isFinite(arg))) {
     return String(arg); // undefined, NaN, Infinity, -Infinity
@@ -24,12 +27,11 @@ const encodeKeyArg = (arg: any): string => {
     return `date:${Number.isNaN(arg.getTime()) ? "invalid" : arg.toISOString()}`;
   }
 
-  // top-level only, like Date: a bigint nested in an object or array still makes JSON.stringify throw
   if (typeof arg === "bigint") {
     return `bigint:${arg}`;
   }
 
-  return JSON.stringify(isClass(arg) ? serialize(arg) : arg);
+  return JSON.stringify(isClass(arg) ? serialize(arg) : arg, nestedBigintReplacer);
 };
 
 const defaultKeyResolver = (args: any[]) => args.map(encodeKeyArg).join(":");
