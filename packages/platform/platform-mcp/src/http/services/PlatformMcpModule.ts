@@ -25,6 +25,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   protected platformAuthService = inject(PlatformMcpAuthService);
   private loaded = false;
   private readonly handlers = new Set<McpHttpHandler>();
+  private destroyed = false;
 
   $onRoutesInit() {
     if (this.loaded) {
@@ -114,6 +115,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   }
 
   async $onDestroy() {
+    this.destroyed = true;
     // ends the `subscriptions/listen` streams, which would otherwise keep the HTTP server open
     await Promise.all([...this.handlers].map((handler) => handler.close()));
   }
@@ -238,6 +240,13 @@ export class PlatformMcpModule implements OnRoutesInit {
     $ctx: PlatformContext
   ) {
     await attachUpstream(server, settings, authInfo);
+
+    if (this.destroyed) {
+      // `$onDestroy` took its snapshot while the upstream was attaching: a stream opened now would never be closed
+      await server.close();
+
+      return $ctx.response.status(503).body({error: "unavailable", error_description: "The server is shutting down"});
+    }
 
     const {enableJsonResponse, keepAliveMs, maxRequestBodySize} = settings.transportOptions || {};
     const handler = createMcpHandler(() => server, {

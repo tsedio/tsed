@@ -565,7 +565,8 @@ The `Mcp-Protocol-Version` header of the request then selects how it is served:
 
 `transportOptions` configures the transport of 2025 requests. For `2026-07-28` requests, only these options apply:
 `enableJsonResponse: false` (always answer with an event stream), `keepAliveMs` and `maxRequestBodySize`. Session
-options have no meaning in this revision.
+options have no meaning in this revision. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one
+the platform has already parsed: the limit of the platform body parser bounds that one.
 
 ::: warning
 The DNS rebinding protection options (`enableDnsRebindingProtection`, `allowedHosts`, `allowedOrigins`) do not apply

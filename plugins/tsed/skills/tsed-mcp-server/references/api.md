@@ -29,7 +29,7 @@ The package depends on `@modelcontextprotocol/server` and `@modelcontextprotocol
 | `upstream`                                    | -                                                           | Third-party MCP server proxied by this endpoint. See [gateway and OAuth](gateway-and-oauth.md).     |
 | `auth`                                        | -                                                           | OAuth protection of the endpoint (HTTP module only). See [gateway and OAuth](gateway-and-oauth.md). |
 
-With `modernProtocol: true` (default `false`), the HTTP module also serves MCP `2026-07-28` on the same path: the `Mcp-Protocol-Version` header selects the SDK `createMcpHandler` or the transport. For `2026-07-28` requests, only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply, not the DNS rebinding options.
+With `modernProtocol: true` (default `false`), the HTTP module also serves MCP `2026-07-28` on the same path: the `Mcp-Protocol-Version` header selects the SDK `createMcpHandler` or the transport. For `2026-07-28` requests, only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply, not the DNS rebinding options. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one the platform has already parsed: the platform body parser limit bounds that one.
 
 `mcp` accepts one object or an array of objects. Each array entry is an independent server with its own path and provider lists. The standalone `mcpServerConnect` accepts one object only.
 

@@ -63,8 +63,10 @@ export interface PlatformMcpSettings {
    * such a revision is answered by the SDK `createMcpHandler` instead of the transport. Defaults to `false`.
    *
    * Only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply to these
-   * requests. The DNS rebinding protection options do not: validate the `Host` and `Origin` headers in front of the
-   * endpoint, e.g. with `hostHeaderValidation` and `originValidation` of `@modelcontextprotocol/node`.
+   * requests. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one the platform has already
+   * parsed: the limit of the platform body parser bounds that one. The DNS rebinding protection options do not:
+   * validate the `Host` and `Origin` headers in front of the endpoint, e.g. with `hostHeaderValidation` and
+   * `originValidation` of `@modelcontextprotocol/node`.
    */
   modernProtocol?: boolean;
   /**

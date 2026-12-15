@@ -137,7 +137,7 @@ export function describeMcpProtocol(name: string, adapter: unknown) {
       const result = await client.callTool({name: "who-am-i", arguments: {}});
 
       expect(client.getProtocolEra()).toEqual("modern");
-      expect(JSON.stringify(result)).toContain("client");
+      expect(result.structuredContent).toEqual({clientId: "client"});
     });
 
     it("rejects a 2026-07-28 request without a valid token", async () => {
