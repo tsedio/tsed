@@ -24,7 +24,8 @@ export class PlatformMcpModule implements OnRoutesInit {
   protected mcps: PlatformRouteDetails[] = [];
   protected platformAuthService = inject(PlatformMcpAuthService);
   private loaded = false;
-  private readonly handlers: McpHttpHandler[] = [];
+  // the SDK handler of each endpoint with `modernProtocol`, by the resolved settings of the endpoint
+  private readonly modernHandlers = new Map<CreateMcpServerOpts, McpHttpHandler>();
   private destroyed = false;
 
   $onRoutesInit() {
@@ -66,17 +67,15 @@ export class PlatformMcpModule implements OnRoutesInit {
       const corsMiddleware = cors(resolvedSettings.cors);
       const allow = opts.cors ? "POST, OPTIONS" : "POST";
       // one handler per endpoint: its subscription bus and `maxSubscriptions` limit are shared by the requests of the endpoint
-      const modernHandler = resolvedSettings.modernProtocol ? this.createModernHandler(resolvedSettings) : undefined;
-
-      if (modernHandler) {
-        this.handlers.push(modernHandler);
+      if (resolvedSettings.modernProtocol) {
+        this.modernHandlers.set(resolvedSettings, this.createModernHandler(resolvedSettings));
       }
 
       this.app.post(
         path,
         useContextHandler(async ($ctx) => {
           corsMiddleware($ctx as PlatformContext);
-          return this.dispatch(resolvedSettings, $ctx as PlatformContext, modernHandler);
+          return this.dispatch(resolvedSettings, $ctx as PlatformContext);
         })
       );
 
@@ -123,7 +122,7 @@ export class PlatformMcpModule implements OnRoutesInit {
   async $onDestroy() {
     this.destroyed = true;
     // ends the `subscriptions/listen` streams, which would otherwise keep the HTTP server open
-    await Promise.all(this.handlers.map((handler) => handler.close()));
+    await Promise.all([...this.modernHandlers.values()].map((handler) => handler.close()));
   }
 
   $logRoutes(routes: PlatformRouteDetails[]) {
@@ -170,7 +169,7 @@ export class PlatformMcpModule implements OnRoutesInit {
       .body(body);
   }
 
-  protected async dispatch(settings: CreateMcpServerOpts, $ctx: PlatformContext, modernHandler?: McpHttpHandler) {
+  protected async dispatch(settings: CreateMcpServerOpts, $ctx: PlatformContext) {
     const {auth} = settings;
     let authInfo: AuthInfo | undefined;
 
@@ -200,6 +199,8 @@ export class PlatformMcpModule implements OnRoutesInit {
       // the SDK transport reads `req.auth` and exposes it to handlers as `ctx.http.authInfo`
       ($ctx.getReq() as {auth?: AuthInfo}).auth = authInfo;
     }
+
+    const modernHandler = this.modernHandlers.get(settings);
 
     if (modernHandler && isModernProtocolRequest($ctx.getReq().headers)) {
       return toNodeHandler(modernHandler, {maxRequestBodySize: settings.transportOptions?.maxRequestBodySize})(

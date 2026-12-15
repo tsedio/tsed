@@ -234,7 +234,7 @@ describe("PlatformMcpModule", () => {
       await postHandler($ctx);
 
       expect(setHeaders).toHaveBeenCalledWith(expect.objectContaining({"access-control-allow-origin": "*"}));
-      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({path: "/ai/mcp", cors: true}), $ctx, undefined);
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({path: "/ai/mcp", cors: true}), $ctx);
       expect(setHeaders.mock.invocationCallOrder[0]).toBeLessThan(dispatch.mock.invocationCallOrder[0]);
     });
 
@@ -481,7 +481,8 @@ describe("PlatformMcpModule", () => {
       const {nodeHandler} = mockModernHandler();
       const authInfo = {token: "token", clientId: "client", scopes: []};
 
-      await module["dispatch"](settings, $ctx, module["createModernHandler"](settings));
+      module["modernHandlers"].set(settings, module["createModernHandler"](settings));
+      await module["dispatch"](settings, $ctx);
 
       const [factory, options] = createMcpHandler.mock.calls[0];
 
@@ -500,8 +501,10 @@ describe("PlatformMcpModule", () => {
 
       const handler = module["createModernHandler"](settings);
 
-      await module["dispatch"](settings, withModernProtocol(createContext().$ctx), handler);
-      await module["dispatch"](settings, withModernProtocol(createContext().$ctx), handler);
+      module["modernHandlers"].set(settings, handler);
+
+      await module["dispatch"](settings, withModernProtocol(createContext().$ctx));
+      await module["dispatch"](settings, withModernProtocol(createContext().$ctx));
 
       expect(createMcpHandler).toHaveBeenCalledOnce();
       expect(toNodeHandler).toHaveBeenCalledTimes(2);
@@ -521,7 +524,8 @@ describe("PlatformMcpModule", () => {
 
       mockModernHandler();
 
-      await module["dispatch"](settings, $ctx, module["createModernHandler"](settings));
+      module["modernHandlers"].set(settings, module["createModernHandler"](settings));
+      await module["dispatch"](settings, $ctx);
 
       expect(createMcpHandler.mock.calls[0][1]).toMatchObject({responseMode: "sse", keepAliveMs: 1000, maxRequestBodySize: 2000});
       expect(toNodeHandler.mock.calls[0][1]).toEqual({maxRequestBodySize: 2000});
@@ -549,7 +553,9 @@ describe("PlatformMcpModule", () => {
         throw new Error("boom");
       });
 
-      await expect(module["dispatch"](settings, $ctx, module["createModernHandler"](settings))).rejects.toThrow("boom");
+      module["modernHandlers"].set(settings, module["createModernHandler"](settings));
+
+      await expect(module["dispatch"](settings, $ctx)).rejects.toThrow("boom");
     });
 
     it("closes the SDK handlers of the endpoints when the application stops", async () => {
