@@ -138,8 +138,11 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
   }
 
   compile(model: Type<any> | string, groups: false | string[], opts: {mapper?: any} = {}) {
-    // a Date subclass without a mapper of its own (e.g. the Date of fake timers) uses the Date mapper
-    return super.compile(isDateSubclass(model) && !this.typeMappers.has(model) ? NativeDate : model, groups, opts);
+    // a Date subclass without a type mapper of its own (e.g. the Date of fake timers) uses the Date mapper.
+    // Same lookup as compile(): a type mapper is registered under the class or its name.
+    const hasOwnMapper = () => !!(this.cache.get(model) || this.cache.get(nameOf(model)))?.has("typeMapper");
+
+    return super.compile(isDateSubclass(model) && !hasOwnMapper() ? NativeDate : model, groups, opts);
   }
 
   map(input: any, options: JsonSerializerOptions = {}) {

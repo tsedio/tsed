@@ -1538,6 +1538,21 @@ describe("JsonSerializer", () => {
       expect(serialize({date}, {types})).toEqual({date: 1664668800000});
     });
 
+    it("should keep a mapper registered for a Date subclass by name or with addTypeMapper", () => {
+      class MyDate extends Date {}
+
+      const types = new Map<any, any>(getJsonMapperTypes());
+      types.set("MyDate", {serialize: (date: Date) => date.getTime(), deserialize: (value: number) => new MyDate(value)});
+
+      const date = new MyDate("2022-10-02T00:00:00.000Z");
+
+      expect(new JsonSerializer().map({date}, {types})).toEqual({date: 1664668800000});
+
+      const local = new JsonSerializer().addTypeMapper(MyDate, (value: Date) => value.getTime());
+
+      expect(local.map(date)).toEqual(1664668800000);
+    });
+
     it("should serialize a Date created under fake timers", () => {
       vi.useFakeTimers({now: new Date("2022-10-02T00:00:00.000Z")});
 
