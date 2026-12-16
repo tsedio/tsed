@@ -256,13 +256,14 @@ export class MyController {
 ```
 
 ::: tip Note
-UseCache will generate automatically a key based on the Verb and Uri of your route. If @@QueryParams@@ and/or
-@@PathParams@@ are used on the method, the key will be generated with them.
+UseCache will generate automatically a key based on the class name, the method name and the method arguments. If
+@@QueryParams@@ and/or @@PathParams@@ are used on the method, the key will be generated with them. Each argument is
+JSON-encoded, so arguments that contain `:` never collide.
 According to our previous example, the generated key will be:
 
 ```
-GET:my-path:1  // if the id is 1
-GET:my-path:2  // etc...
+MyController:get:"1"  // if the id is 1
+MyController:get:"2"  // etc...
 ```
 
 :::
