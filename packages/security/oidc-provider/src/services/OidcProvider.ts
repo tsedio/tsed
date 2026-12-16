@@ -1,40 +1,15 @@
-import {Env, setValue} from "@tsed/core";
+import {DEFAULT_REDACTED_HEADERS, Env, type RedactHeadersSetting, redactHeaders, setValue} from "@tsed/core";
 import {constant, context, inject, Injectable, InjectorService} from "@tsed/di";
 import {PlatformApplication, PlatformContext} from "@tsed/platform-http";
 import Provider, {type Configuration, type KoaContextWithOIDC} from "oidc-provider";
 import {$asyncAlter} from "@tsed/hooks";
-import {INTERACTIONS} from "../constants/constants.js";
+import {DEFAULT_OIDC_REDACTED_PARAMS, INTERACTIONS} from "../constants/constants.js";
 import {OIDC_ERROR_EVENTS} from "../utils/events.js";
 import {OidcAccountsMethods} from "../domain/OidcAccountsMethods.js";
 import {OidcAdapters} from "./OidcAdapters.js";
 import {OidcJwks} from "./OidcJwks.js";
 import {OidcPolicy} from "./OidcPolicy.js";
 import {OidcSettings} from "../domain/OidcSettings.js";
-
-const DEFAULT_REDACT_HEADERS = ["authorization", "proxy-authorization", "cookie", "set-cookie", "x-api-key"];
-
-const DEFAULT_REDACT_PARAMS = [
-  "access_token",
-  "client_assertion",
-  "client_secret",
-  "code",
-  "code_verifier",
-  "id_token_hint",
-  "logout_token",
-  "password",
-  "refresh_token",
-  "subject_token",
-  "actor_token",
-  "token"
-];
-
-function redact(obj: Record<string, any> | undefined, keys: Set<string>) {
-  if (!obj) {
-    return obj;
-  }
-
-  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, keys.has(key.toLowerCase()) ? "[REDACTED]" : value]));
-}
 
 function mapError(error: any) {
   return Object.getOwnPropertyNames(error).reduce((obj: any, key) => {
@@ -55,8 +30,8 @@ export class OidcProvider {
   protected issuer = constant<string>("oidc.issuer", "");
   protected oidc = constant<OidcSettings>("oidc")!;
   protected platformName = constant<string>("PLATFORM_NAME");
-  protected redactHeaders = new Set(constant<string[]>("oidc.logRedact.headers", DEFAULT_REDACT_HEADERS).map((key) => key.toLowerCase()));
-  protected redactParams = new Set(constant<string[]>("oidc.logRedact.params", DEFAULT_REDACT_PARAMS).map((key) => key.toLowerCase()));
+  protected logRedactHeaders = constant<RedactHeadersSetting<KoaContextWithOIDC>>("oidc.logRedact.headers", DEFAULT_REDACTED_HEADERS);
+  protected logRedactParams = constant<RedactHeadersSetting<KoaContextWithOIDC>>("oidc.logRedact.params", DEFAULT_OIDC_REDACTED_PARAMS);
   protected oidcJwks = inject(OidcJwks);
   protected oidcPolicy = inject(OidcPolicy);
   protected adapters = inject(OidcAdapters);
@@ -191,8 +166,8 @@ export class OidcProvider {
         type: event,
         error: mapError(error),
         account_id: accountId,
-        params: redact(ctx.oidc.params, this.redactParams),
-        headers: redact(ctx.headers, this.redactHeaders),
+        params: redactHeaders(ctx.oidc.params, this.logRedactParams, ctx),
+        headers: redactHeaders(ctx.headers, this.logRedactHeaders, ctx),
         sid
       });
 

@@ -218,4 +218,50 @@ describe("OidcProvider", () => {
       expect(logged.params).toEqual({client_secret: "value", custom_param: "[REDACTED]"});
     });
   });
+  describe("createErrorHandler() with logRedact functions or false", () => {
+    const redactParams = vi.fn((key: string, value: unknown) => (key.endsWith("_secret") ? "***" : value));
+
+    beforeEach(() =>
+      PlatformTest.create({
+        env: Env.PROD,
+        oidc: {
+          issuer: "http://localhost:8081",
+          secureKey: ["secureKey"],
+          logRedact: {
+            headers: false,
+            params: redactParams
+          }
+        }
+      })
+    );
+    afterEach(() => PlatformTest.reset());
+
+    const ctx = {
+      headers: {authorization: "Basic value"},
+      oidc: {params: {client_id: "client_id", client_secret: "secret"}}
+    };
+
+    async function logError() {
+      const oidcProvider = PlatformTest.get<OidcProvider>(OidcProvider);
+      const $ctx = PlatformTest.createDIContext();
+      vi.spyOn($ctx.logger, "error");
+
+      const fn = (oidcProvider as any).createErrorHandler("event");
+      await runInContext($ctx, () => fn(ctx, {error: "error"}, "account_id", "sid"));
+
+      return vi.mocked($ctx.logger.error).mock.calls[0][0] as any;
+    }
+
+    it("should apply a function setting", async () => {
+      const logged = await logError();
+
+      expect(logged.params).toEqual({client_id: "client_id", client_secret: "***"});
+      expect(redactParams).toHaveBeenCalledWith("client_secret", "secret", ctx);
+    });
+    it("should keep the values as is with false", async () => {
+      const logged = await logError();
+
+      expect(logged.headers).toEqual({authorization: "Basic value"});
+    });
+  });
 });
