@@ -110,5 +110,72 @@ describe("OidcProvider", () => {
         type: "event"
       });
     });
+    it("should redact sensitive headers and params", async () => {
+      const oidcProvider = PlatformTest.get<OidcProvider>(OidcProvider);
+      const $ctx = PlatformTest.createDIContext();
+      vi.spyOn($ctx.logger, "error");
+
+      const fn = (oidcProvider as any).createErrorHandler("event");
+      await runInContext($ctx, () =>
+        fn(
+          {
+            headers: {
+              origin: "origin",
+              authorization: "Basic secret",
+              Cookie: "_session=secret",
+              "set-cookie": ["a=secret"],
+              "proxy-authorization": "Bearer secret",
+              "x-api-key": "secret"
+            },
+            oidc: {
+              params: {
+                client_id: "client_id",
+                grant_type: "authorization_code",
+                client_secret: "secret",
+                code: "secret",
+                refresh_token: "secret",
+                code_verifier: "secret",
+                client_assertion: "secret",
+                id_token_hint: "secret",
+                password: "secret",
+                access_token: "secret",
+                token: "secret",
+                subject_token: "secret",
+                logout_token: "secret"
+              }
+            }
+          },
+          {error: "error"},
+          "account_id",
+          "sid"
+        )
+      );
+
+      const logged = vi.mocked($ctx.logger.error).mock.calls[0][0] as any;
+
+      expect(logged.headers).toEqual({
+        origin: "origin",
+        authorization: "[REDACTED]",
+        Cookie: "[REDACTED]",
+        "set-cookie": "[REDACTED]",
+        "proxy-authorization": "[REDACTED]",
+        "x-api-key": "[REDACTED]"
+      });
+      expect(logged.params).toEqual({
+        client_id: "client_id",
+        grant_type: "authorization_code",
+        client_secret: "[REDACTED]",
+        code: "[REDACTED]",
+        refresh_token: "[REDACTED]",
+        code_verifier: "[REDACTED]",
+        client_assertion: "[REDACTED]",
+        id_token_hint: "[REDACTED]",
+        password: "[REDACTED]",
+        access_token: "[REDACTED]",
+        token: "[REDACTED]",
+        subject_token: "[REDACTED]",
+        logout_token: "[REDACTED]"
+      });
+    });
   });
 });

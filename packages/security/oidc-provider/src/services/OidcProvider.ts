@@ -11,6 +11,31 @@ import {OidcJwks} from "./OidcJwks.js";
 import {OidcPolicy} from "./OidcPolicy.js";
 import {OidcSettings} from "../domain/OidcSettings.js";
 
+const SENSITIVE_HEADERS = new Set(["authorization", "proxy-authorization", "cookie", "set-cookie", "x-api-key"]);
+
+const SENSITIVE_PARAMS = new Set([
+  "access_token",
+  "client_assertion",
+  "client_secret",
+  "code",
+  "code_verifier",
+  "id_token_hint",
+  "logout_token",
+  "password",
+  "refresh_token",
+  "subject_token",
+  "actor_token",
+  "token"
+]);
+
+function redact(obj: Record<string, any> | undefined, keys: Set<string>) {
+  if (!obj) {
+    return obj;
+  }
+
+  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, keys.has(key.toLowerCase()) ? "[REDACTED]" : value]));
+}
+
 function mapError(error: any) {
   return Object.getOwnPropertyNames(error).reduce((obj: any, key) => {
     return {
@@ -163,8 +188,8 @@ export class OidcProvider {
         type: event,
         error: mapError(error),
         account_id: accountId,
-        params: ctx.oidc.params,
-        headers: ctx.headers,
+        params: redact(ctx.oidc.params, SENSITIVE_PARAMS),
+        headers: redact(ctx.headers, SENSITIVE_HEADERS),
         sid
       });
 
