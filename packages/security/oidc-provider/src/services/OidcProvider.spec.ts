@@ -141,7 +141,9 @@ describe("OidcProvider", () => {
                 access_token: "secret",
                 token: "secret",
                 subject_token: "secret",
-                logout_token: "secret"
+                logout_token: "secret",
+                device_code: "secret",
+                auth_req_id: "secret"
               }
             }
           },
@@ -174,7 +176,9 @@ describe("OidcProvider", () => {
         access_token: "[REDACTED]",
         token: "[REDACTED]",
         subject_token: "[REDACTED]",
-        logout_token: "[REDACTED]"
+        logout_token: "[REDACTED]",
+        device_code: "[REDACTED]",
+        auth_req_id: "[REDACTED]"
       });
     });
   });

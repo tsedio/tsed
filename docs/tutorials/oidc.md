@@ -283,8 +283,8 @@ replaced with `[REDACTED]` by `redactHeaders` from `@tsed/core` (key names are c
 
 - headers: `DEFAULT_REDACTED_HEADERS` from `@tsed/core` (`authorization`, `proxy-authorization`, `cookie`,
   `set-cookie`, `x-api-key`),
-- params: `DEFAULT_OIDC_REDACTED_PARAMS` from `@tsed/oidc-provider` (`access_token`, `actor_token`,
-  `client_assertion`, `client_secret`, `code`, `code_verifier`, `id_token_hint`, `logout_token`, `password`,
+- params: `DEFAULT_OIDC_REDACTED_PARAMS` from `@tsed/oidc-provider` (`access_token`, `actor_token`, `auth_req_id`,
+  `client_assertion`, `client_secret`, `code`, `code_verifier`, `device_code`, `id_token_hint`, `logout_token`, `password`,
   `refresh_token`, `subject_token`, `token`).
 
 Use `logRedact.headers` and `logRedact.params` to change them. Both accept the same values as

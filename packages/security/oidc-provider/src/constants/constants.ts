@@ -15,10 +15,12 @@ export const INTERACTIONS = "interactions";
 export const DEFAULT_OIDC_REDACTED_PARAMS: readonly string[] = Object.freeze([
   "access_token",
   "actor_token",
+  "auth_req_id",
   "client_assertion",
   "client_secret",
   "code",
   "code_verifier",
+  "device_code",
   "id_token_hint",
   "logout_token",
   "password",
