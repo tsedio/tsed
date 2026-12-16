@@ -62,11 +62,14 @@ export class OidcInteractionContext {
     const handler = this.oidcInteractions.getInteractionHandler(name);
 
     if (handler) {
-      this.raw.prompt = {
-        ...this.raw.prompt,
-        name,
-        reasons: [name]
-      };
+      // keep the reasons computed by oidc-provider unless another interaction is forced (e.g. /interaction/:uid/abort)
+      if (name !== this.prompt.name) {
+        this.raw.prompt = {
+          ...this.raw.prompt,
+          name,
+          reasons: [name]
+        };
+      }
 
       await handler(this.$ctx);
     }
