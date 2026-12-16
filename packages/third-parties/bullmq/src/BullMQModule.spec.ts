@@ -326,6 +326,16 @@ describe("BullMQModule", () => {
       it("should dispatch cron jobs automatically", () => {
         verify(dispatcher.dispatch(CustomCronJob)).once();
       });
+
+      it("should reject $onInit when a cron job dispatch fails", async () => {
+        const bullMQModule = PlatformTest.get<BullMQModule>(BullMQModule);
+
+        when(dispatcher.dispatch(CustomCronJob)).thenReject(new Error("redis down"));
+
+        const error = await catchAsyncError(() => bullMQModule.$onInit());
+
+        expect(error?.message).toEqual("redis down");
+      });
     });
 
     describe("queues", () => {
@@ -375,7 +385,7 @@ describe("BullMQModule", () => {
         expect(worker.handle).toHaveBeenCalledWith({test: "test"}, job);
       });
 
-      it("should log warning when the worker doesn't exists", async () => {
+      it("should log a warning and reject when the worker doesn't exist", async () => {
         const bullMQModule = PlatformTest.get<BullMQModule>(BullMQModule);
 
         vi.spyOn(PlatformTest.injector.logger, "warn");
@@ -386,8 +396,9 @@ describe("BullMQModule", () => {
           data: {test: "test"}
         };
 
-        await (bullMQModule as any).onProcess(job);
+        const error = await catchAsyncError(() => (bullMQModule as any).onProcess(job));
 
+        expect(error?.message).toEqual("Job regular toto not found");
         expect(PlatformTest.injector.logger.warn).toHaveBeenCalledWith({
           event: "BULLMQ_JOB_NOT_FOUND",
           message: "Job regular toto not found"

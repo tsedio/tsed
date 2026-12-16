@@ -47,9 +47,9 @@ export class BullMQModule implements OnInit, OnDestroy {
     return constant<BullMQConfig>("bullmq")!;
   }
 
-  $onInit() {
+  async $onInit() {
     if (this.isEnabled()) {
-      injectMany<JobMethods>(BullMQTypes.CRON).map((job) => this.dispatcher.dispatch(getComputedType(job)));
+      await Promise.all(injectMany<JobMethods>(BullMQTypes.CRON).map((job) => this.dispatcher.dispatch(getComputedType(job))));
     }
   }
 
@@ -106,11 +106,11 @@ export class BullMQModule implements OnInit, OnDestroy {
     const jobService = this.getJob(job.name, job.queueName);
 
     if (!jobService) {
-      logger().warn({
-        event: "BULLMQ_JOB_NOT_FOUND",
-        message: `Job ${job.name} ${job.queueName} not found`
-      });
-      return;
+      const message = `Job ${job.name} ${job.queueName} not found`;
+
+      logger().warn({event: "BULLMQ_JOB_NOT_FOUND", message});
+      // fail the job so BullMQ retries it (attempts/backoff) instead of marking it completed
+      throw new Error(message);
     }
 
     const $ctx = new DIContext({
