@@ -29,8 +29,7 @@
     "test:ci": "vitest run --coverage.thresholds.autoUpdate=true"
   },
   "dependencies": {
-    "psl": "1.9.0",
-    "wildcard": "2.0.1"
+    "psl": "1.9.0"
   },
   "devDependencies": {
     "@tsed/barrels": "workspace:*",
