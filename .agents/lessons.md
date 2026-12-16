@@ -35,3 +35,15 @@ Format: one entry per pattern, with the rule, why it matters and how to apply it
 - **Rule**: run the HTTP benchmark on one platform at a time, with few rounds (`--rounds 3 --startups 1`), one profiled server at a time, and check the free memory (`memory_pressure`) before and during the run.
 - **Why**: a full run (several targets × platforms × routes) on a machine already loaded by other sessions saturated the user's RAM and the run failed anyway.
 - **How to apply**: watch the run with a guard that stops it below ~25% of free memory, and leave the full matrix to the CI workflow.
+
+## A dev-only plugin still must not cross its own limit
+
+- **Rule**: before reporting a security finding on an opt-in plugin, check whether its readme says not to enable it in production and whether it logs a warning when enabled. If it does, loose behaviour inside the plugin's stated scope is a decision, not a finding. Behaviour that crosses that scope (for example, a wildcard redirect URI that accepts another origin) is still a bug.
+- **Why**: `@tsed/oidc-provider-plugin-wildcard-redirect-uri` is meant for development (its readme says "DO NOT ENABLE THIS PLUGIN in PRODUCTION MODE" and it warns at boot), so its loose matching was first dismissed. An external report then showed that `*` could swallow `@`, `/` or `?` and let an unrelated origin match, and it was fixed in tsedio/tsed#3657.
+- **How to apply**: grep the package for `warn(` and its readme for "production", then check whether the issue stays inside the registered domain or escapes it.
+
+## Name every pushed branch `<type>-<githubId>-<short-name>`
+
+- **Rule**: push branches only under a name like `fix-3618-inject-request-locals`: conventional commit type, GitHub issue number, kebab-case summary. Never push the name a tool generated (`claude/stoic-lumiere-207b5c`, `claude/fix-3599-redis-ttl-33eb34`).
+- **Why**: the audit fix PRs (tsedio/tsed#3619 to #3630) were pushed under the session branch names: random words, a `claude/` prefix and a hash suffix. They say nothing about the change and do not match the repository convention.
+- **How to apply**: before the first push, pick the name from the commit type and the issue number, and push with an explicit refspec `refs/heads/<local>:refs/heads/<name>`.
