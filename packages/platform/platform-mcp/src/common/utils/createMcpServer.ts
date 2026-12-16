@@ -53,5 +53,7 @@ export function createMcpServer(settings: CreateMcpServerOpts) {
     server.registerPrompt(name, opts as any, handler as any);
   });
 
+  settings.configureServer?.(server);
+
   return server;
 }

@@ -33,6 +33,23 @@ describe("createMcpServer", () => {
     expect((server as any).server._serverInfo).toMatchObject({name: "application", version: "1.2.3"});
   });
 
+  it("lets the application configure each server once its definitions are registered", () => {
+    const registered: unknown[] = [];
+    const configureServer = vi.fn((server) => registered.push(Object.keys(server._registeredTools)));
+    const options = {
+      tools: [{name: "search", handler: vi.fn()}],
+      resources: [],
+      prompts: [],
+      configureServer
+    } as unknown as CreateMcpServerOpts;
+
+    const first = createMcpServer(options);
+    const second = createMcpServer(options);
+
+    expect(configureServer.mock.calls).toEqual([[first], [second]]);
+    expect(registered).toEqual([["search"], ["search"]]);
+  });
+
   it("registers resources backed by a URI template", () => {
     const template = new ResourceTemplate("docs:///{name}", {list: undefined});
     const server = createMcpServer({

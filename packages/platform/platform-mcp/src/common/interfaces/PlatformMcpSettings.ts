@@ -1,4 +1,4 @@
-import type {Implementation, ServerOptions} from "@modelcontextprotocol/server";
+import type {Implementation, McpServer, ServerOptions} from "@modelcontextprotocol/server";
 import type {StreamableHTTPServerTransportOptions} from "@modelcontextprotocol/node";
 import type {TokenProvider} from "@tsed/di";
 import type {PlatformMcpAuthSettings} from "./PlatformMcpAuthSettings.js";
@@ -54,6 +54,13 @@ export interface PlatformMcpSettings {
    * Optional low-level MCP server options forwarded to `new McpServer(serverInfo, options)`.
    */
   serverOptions?: ServerOptions;
+  /**
+   * Called with every new `McpServer`, after the configured tools, resources and prompts are registered and before the
+   * server is connected to a transport. Use it for what needs the server instance, such as attaching an SDK extension.
+   *
+   * The HTTP endpoint creates a server per request, so the callback runs on every request. It must be synchronous.
+   */
+  configureServer?: (server: McpServer) => void;
   /**
    * Optional transport options for the MCP server.
    */

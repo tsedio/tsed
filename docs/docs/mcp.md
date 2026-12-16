@@ -546,6 +546,35 @@ of the underlying framework.
 The endpoint is stateless: `GET <path>` and `DELETE <path>` answer `405 Method Not Allowed` with `Allow: POST`, which
 tells MCP clients that there is no event stream to open and no session to close.
 
+### Configure the `McpServer` instance
+
+Ts.ED creates the `McpServer` of an endpoint. Use `configureServer` for what needs that instance before it is connected
+to a transport, such as an extension of the SDK. This example serves the skills of a folder with the experimental
+[Skills extension](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/servers/skills.md), which requires
+`@modelcontextprotocol/server` 2.4.0 or later:
+
+```typescript [src/Server.ts]
+import {Configuration} from "@tsed/di";
+import "@tsed/platform-express";
+import "@tsed/platform-mcp";
+import {loadSkills} from "@modelcontextprotocol/server/ext/skills/node";
+
+const skills = await loadSkills("./skills");
+
+@Configuration({
+  mcp: {
+    configureServer: (server) => skills.attach(server)
+  }
+})
+export class Server {}
+```
+
+The callback runs after the tools, resources and prompts of the configuration are registered, and in gateway mode before
+the ones of the upstream are added. It applies to the HTTP endpoint and to the CLI transports.
+
+The endpoint creates a server for every request: keep the callback synchronous and cheap, and build what it can share
+between requests outside of it.
+
 ## Gateway: expose a third-party MCP server <Badge text="v8.42.0+" />
 
 An MCP endpoint can act as a gateway for a third-party MCP server. Declare it under `upstream`: Ts.ED connects to it
