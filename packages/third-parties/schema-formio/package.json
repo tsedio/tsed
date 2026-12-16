@@ -50,7 +50,7 @@
     "@tsed/typescript": "workspace:*",
     "@types/lodash": "^4.14.181",
     "typescript": "6.0.2",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vitest": "4.1.4"
   },
   "peerDependencies": {
