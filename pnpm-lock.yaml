@@ -388,19 +388,19 @@ importers:
         version: 6.0.2
       unplugin-swc:
         specifier: 2.0.0
-        version: 2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
+        version: 2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vite-plugin-dts:
         specifier: 4.5.4
-        version: 4.5.4(@types/node@22.7.4)(rollup@4.59.0)(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.5.4(@types/node@22.7.4)(rollup@4.59.0)(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       vite-tsconfig-paths:
         specifier: 5.1.4
-        version: 5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/config/aws-secrets:
     dependencies:
@@ -468,7 +468,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/config/ioredis:
     dependencies:
@@ -514,7 +514,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/core:
     dependencies:
@@ -548,7 +548,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/di:
     dependencies:
@@ -581,11 +581,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/engines:
     dependencies:
@@ -760,7 +760,7 @@ importers:
         version: 2.1.7(supports-color@8.1.1)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       walrus:
         specifier: ^0.10.1
         version: 0.10.1
@@ -836,7 +836,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/graphql/graphql-ws:
     dependencies:
@@ -1003,7 +1003,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/hooks:
     dependencies:
@@ -1027,11 +1027,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/adapters:
     dependencies:
@@ -1098,7 +1098,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/adapters-ioredis:
     dependencies:
@@ -1150,7 +1150,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/adapters-redis:
     dependencies:
@@ -1202,7 +1202,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/ioredis:
     dependencies:
@@ -1239,7 +1239,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/mikro-orm:
     dependencies:
@@ -1318,7 +1318,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/mongoose:
     dependencies:
@@ -1397,7 +1397,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/objection:
     dependencies:
@@ -1464,7 +1464,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/prisma:
     dependencies:
@@ -1540,7 +1540,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/orm/redis:
     dependencies:
@@ -1574,7 +1574,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/perf:
     dependencies:
@@ -1651,7 +1651,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-accept-mimes:
     dependencies:
@@ -1688,7 +1688,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-cache:
     dependencies:
@@ -1734,7 +1734,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-exceptions:
     dependencies:
@@ -1777,7 +1777,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-express:
     dependencies:
@@ -1886,7 +1886,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-fastify:
     dependencies:
@@ -1977,7 +1977,7 @@ importers:
         version: 10.9.2(@swc/core@1.7.28(@swc/helpers@0.5.13))(@types/node@22.7.4)(typescript@6.0.2)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-fulmine:
     dependencies:
@@ -2074,7 +2074,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-http:
     dependencies:
@@ -2195,7 +2195,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-koa:
     dependencies:
@@ -2310,7 +2310,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-log-middleware:
     dependencies:
@@ -2341,7 +2341,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-log-request:
     dependencies:
@@ -2372,7 +2372,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-mcp:
     dependencies:
@@ -2445,7 +2445,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-middlewares:
     dependencies:
@@ -2479,7 +2479,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-multer:
     dependencies:
@@ -2555,7 +2555,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-params:
     dependencies:
@@ -2589,7 +2589,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-response-filter:
     dependencies:
@@ -2623,7 +2623,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-router:
     dependencies:
@@ -2663,7 +2663,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-serverless:
     dependencies:
@@ -2733,7 +2733,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-serverless-http:
     dependencies:
@@ -2791,7 +2791,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-serverless-testing:
     dependencies:
@@ -2913,7 +2913,7 @@ importers:
         version: 14.0.0
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/platform/platform-views:
     dependencies:
@@ -2956,7 +2956,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/security/jwks:
     dependencies:
@@ -2984,7 +2984,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/security/oidc-provider:
     dependencies:
@@ -3120,7 +3120,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/security/oidc-provider-plugin-wildcard-redirect-uri:
     dependencies:
@@ -3163,7 +3163,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/security/passport:
     dependencies:
@@ -3269,7 +3269,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/ajv:
     dependencies:
@@ -3308,11 +3308,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/exceptions:
     dependencies:
@@ -3342,11 +3342,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/json-mapper:
     dependencies:
@@ -3383,7 +3383,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/openapi-utils:
     dependencies:
@@ -3435,7 +3435,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/openspec:
     devDependencies:
@@ -3529,7 +3529,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/schema:
     dependencies:
@@ -3599,7 +3599,7 @@ importers:
         version: 14.0.0
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/schema-async-api:
     dependencies:
@@ -3660,7 +3660,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/specs/swagger:
     dependencies:
@@ -3742,7 +3742,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/testcontainers/localstack:
     dependencies:
@@ -3795,7 +3795,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/testcontainers/postgres:
     dependencies:
@@ -3895,7 +3895,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/bullmq:
     dependencies:
@@ -3935,7 +3935,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/components-scan:
     dependencies:
@@ -3966,7 +3966,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/directus-sdk:
     dependencies:
@@ -4027,7 +4027,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/event-emitter:
     dependencies:
@@ -4081,11 +4081,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/formio:
     dependencies:
@@ -4200,7 +4200,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/formio-types:
     dependencies:
@@ -4250,7 +4250,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/pulse:
     dependencies:
@@ -4311,7 +4311,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/schema-formio:
     dependencies:
@@ -4356,11 +4356,11 @@ importers:
         specifier: 6.0.2
         version: 6.0.2
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/socketio:
     dependencies:
@@ -4448,7 +4448,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/socketio-testing:
     dependencies:
@@ -4537,7 +4537,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/stripe:
     dependencies:
@@ -4592,7 +4592,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/temporal:
     dependencies:
@@ -4662,7 +4662,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/terminus:
     dependencies:
@@ -4720,7 +4720,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   packages/third-parties/vike:
     dependencies:
@@ -4772,13 +4772,13 @@ importers:
         version: 6.0.2
       vike:
         specifier: 0.4.230
-        version: 0.4.230(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 0.4.230(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       vite:
-        specifier: 7.3.7
-        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   tools/barrels:
     dependencies:
@@ -4854,7 +4854,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   tools/github-sponsors:
     dependencies:
@@ -4973,14 +4973,14 @@ importers:
         version: 16.2.4
       unplugin-swc:
         specifier: 2.0.0
-        version: 2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
+        version: 2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
       vite-tsconfig-paths:
         specifier: 5.1.4
-        version: 5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
     devDependencies:
       vitest:
         specifier: 4.1.4
-        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
 packages:
 
@@ -7441,6 +7441,7 @@ packages:
   '@koa/router@15.2.0':
     resolution: {integrity: sha512-7YUhq4W83cybfNa4E7JqJpWzoCTSvbnFltkvRaUaUX1ybFzlUoLNY1SqT8XmIAO6nGbFrev+FvJHw4mL+4WhuQ==}
     engines: {node: '>= 20'}
+    deprecated: 'Security: before 15.7.2, middleware added with router.use() (such as an auth check) can be skipped by a router prefix, a route path, or the case or percent-encoding of a request, and a nested router ignores its host option. Upgrade to 15.7.2 or later: https://github.com/koajs/router/security/advisories'
     peerDependencies:
       koa: ^2.0.0 || ^3.0.0
 
@@ -19899,8 +19900,8 @@ packages:
       vite:
         optional: true
 
-  vite@7.3.7:
-    resolution: {integrity: sha512-AHEzTORMbi7/7aXp7w7KZ5+DCUdSeLsJz0grY8xHpc9DHdYb0vQu6DqJfm2tOw3gDExNgPgnJTXxM6syYFHaCA==}
+  vite@7.3.8:
+    resolution: {integrity: sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -27480,7 +27481,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.0.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+      vitest: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
 
   '@vitest/expect@4.1.4':
     dependencies:
@@ -27491,21 +27492,21 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.4(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))':
+  '@vitest/mocker@4.1.4(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))':
     dependencies:
       '@vitest/spy': 4.1.4
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
 
-  '@vitest/mocker@4.1.4(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))':
+  '@vitest/mocker@4.1.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))':
     dependencies:
       '@vitest/spy': 4.1.4
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
 
   '@vitest/pretty-format@4.1.4':
     dependencies:
@@ -30898,6 +30899,10 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.4):
     optionalDependencies:
       picomatch: 4.0.4
+
+  fdir@6.5.0(picomatch@4.0.7):
+    optionalDependencies:
+      picomatch: 4.0.7
 
   fengari-interop@0.1.3(fengari@0.1.4):
     dependencies:
@@ -37797,8 +37802,8 @@ snapshots:
 
   tinyglobby@0.2.17:
     dependencies:
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
 
   tinyliquid@0.2.34: {}
 
@@ -38269,12 +38274,12 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  unplugin-swc@2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
+  unplugin-swc@2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.59.0)
       '@swc/core': 1.7.28(@swc/helpers@0.5.13)
       load-tsconfig: 0.2.5
-      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
+      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -38287,12 +38292,12 @@ snapshots:
       - vite
       - webpack
 
-  unplugin-swc@2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
+  unplugin-swc@2.0.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
     dependencies:
       '@rollup/pluginutils': 5.5.1(rollup@4.59.0)
       '@swc/core': 1.7.28(@swc/helpers@0.5.13)
       load-tsconfig: 0.2.5
-      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
+      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3))
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -38317,7 +38322,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
+  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -38327,10 +38332,10 @@ snapshots:
       esbuild: 0.28.2
       rolldown: 1.0.3
       rollup: 4.59.0
-      vite: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       webpack: 5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)
 
-  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
+  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.0.3)(rollup@4.59.0)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))(webpack@5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.0.1
@@ -38340,7 +38345,7 @@ snapshots:
       esbuild: 0.28.2
       rolldown: 1.0.3
       rollup: 4.59.0
-      vite: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       webpack: 5.105.0(@swc/core@1.7.28(@swc/helpers@0.5.13))(esbuild@0.28.2)(uglify-js@3.15.3)
 
   unrun@0.2.34(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0):
@@ -38466,7 +38471,7 @@ snapshots:
       unist-util-stringify-position: 2.0.3
       vfile-message: 2.0.4
 
-  vike@0.4.230(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vike@0.4.230(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       '@brillout/import': 0.2.6
       '@brillout/json-serializer': 0.5.15
@@ -38485,9 +38490,9 @@ snapshots:
       source-map-support: 0.5.21
       tinyglobby: 0.2.17
     optionalDependencies:
-      vite: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
 
-  vite-plugin-dts@4.5.4(@types/node@22.7.4)(rollup@4.59.0)(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vite-plugin-dts@4.5.4(@types/node@22.7.4)(rollup@4.59.0)(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       '@microsoft/api-extractor': 7.52.8(@types/node@22.7.4)
       '@rollup/pluginutils': 5.3.0(rollup@4.59.0)
@@ -38500,39 +38505,39 @@ snapshots:
       magic-string: 0.30.21
       typescript: 6.0.2
     optionalDependencies:
-      vite: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
     transitivePeerDependencies:
       - '@types/node'
       - rollup
       - supports-color
 
-  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       globrex: 0.1.2
       tsconfck: 3.1.6(typescript@6.0.2)
     optionalDependencies:
-      vite: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@6.0.2)(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       globrex: 0.1.2
       tsconfck: 3.1.6(typescript@6.0.2)
     optionalDependencies:
-      vite: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3):
+  vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3):
     dependencies:
       esbuild: 0.28.2
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
       postcss: 8.5.19
       rollup: 4.59.0
       tinyglobby: 0.2.17
@@ -38545,11 +38550,11 @@ snapshots:
       tsx: 4.22.4
       yaml: 2.8.3
 
-  vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3):
+  vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3):
     dependencies:
       esbuild: 0.28.2
-      fdir: 6.5.0(picomatch@4.0.4)
-      picomatch: 4.0.4
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
       postcss: 8.5.19
       rollup: 4.59.0
       tinyglobby: 0.2.17
@@ -38578,10 +38583,10 @@ snapshots:
       tsx: 4.22.4
       yaml: 2.8.3
 
-  vitest@4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vitest@4.1.4(@opentelemetry/api@1.9.0)(@types/node@22.7.4)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       '@vitest/expect': 4.1.4
-      '@vitest/mocker': 4.1.4(vite@7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+      '@vitest/mocker': 4.1.4(vite@7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       '@vitest/pretty-format': 4.1.4
       '@vitest/runner': 4.1.4
       '@vitest/snapshot': 4.1.4
@@ -38598,7 +38603,7 @@ snapshots:
       tinyexec: 1.1.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 7.3.7(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@22.7.4)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
@@ -38608,10 +38613,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
+  vitest@4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)):
     dependencies:
       '@vitest/expect': 4.1.4
-      '@vitest/mocker': 4.1.4(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+      '@vitest/mocker': 4.1.4(vite@7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
       '@vitest/pretty-format': 4.1.4
       '@vitest/runner': 4.1.4
       '@vitest/snapshot': 4.1.4
@@ -38628,7 +38633,7 @@ snapshots:
       tinyexec: 1.1.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vite: 7.3.8(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.9.0

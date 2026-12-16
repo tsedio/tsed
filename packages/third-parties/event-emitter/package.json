@@ -48,7 +48,7 @@
     "eventemitter2": "^6.4.9",
     "method-override": "3.0.0",
     "typescript": "6.0.2",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vitest": "4.1.4"
   },
   "peerDependencies": {
