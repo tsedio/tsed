@@ -543,6 +543,43 @@ All Ts.ED adapters (Express, Fastify, Koa) forward `POST <path>` requests to
 `@modelcontextprotocol/server`, so any MCP-capable client (Claude Desktop, etc.) can talk with your server regardless
 of the underlying framework.
 
+### Protocol revisions
+
+By default the endpoint serves the 2025 revisions of MCP. Set `modernProtocol: true` to serve `2026-07-28` as well, on
+the same path, with the same tools, resources, prompts, upstream and authentication:
+
+```ts
+@Configuration({
+  mcp: {
+    modernProtocol: true
+  }
+})
+export class Server {}
+```
+
+The `Mcp-Protocol-Version` header of the request then selects how it is served:
+
+- `2026-07-28` or later: by the SDK `createMcpHandler`, without the transport. There is no `initialize` handshake: the
+  client reads the server description with `server/discover`.
+- Any other request: by the transport, as without the option.
+
+`transportOptions` configures the transport of 2025 requests. For `2026-07-28` requests, only these options apply:
+`enableJsonResponse: false` (always answer with an event stream), `keepAliveMs` and `maxRequestBodySize`. Session
+options have no meaning in this revision. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one
+the platform has already parsed: the limit of the platform body parser bounds that one.
+
+One SDK handler serves all the `2026-07-28` requests of an endpoint, so the limit of open `subscriptions/listen`
+streams is shared by all the callers of that endpoint.
+
+::: warning
+The DNS rebinding protection options (`enableDnsRebindingProtection`, `allowedHosts`, `allowedOrigins`) do not apply
+to `2026-07-28` requests: a caller could skip them by naming that revision in the `Mcp-Protocol-Version` header. They
+are deprecated in the SDK too. For this reason the application refuses to start when `modernProtocol` is combined with
+`enableDnsRebindingProtection`. Validate the `Host` and `Origin` headers in front of the endpoint instead, e.g. with
+`hostHeaderValidation` and `originValidation` of `@modelcontextprotocol/node`, which protects both revisions. Both
+compare host names, without the port.
+:::
+
 The endpoint is stateless: `GET <path>` and `DELETE <path>` answer `405 Method Not Allowed` with `Allow: POST`, which
 tells MCP clients that there is no event stream to open and no session to close.
 

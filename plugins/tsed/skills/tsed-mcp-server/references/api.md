@@ -26,8 +26,11 @@ The package depends on `@modelcontextprotocol/server` and `@modelcontextprotocol
 | `serverOptions`                               | -                                                           | Passed to the SDK `McpServer` constructor (capabilities, instructions).                             |
 | `configureServer`                             | -                                                           | `(server) => void`, synchronous, called with every new `McpServer` before it is connected.          |
 | `transportOptions`                            | `{sessionIdGenerator: undefined, enableJsonResponse: true}` | Merged into the Streamable HTTP transport options (HTTP module only).                               |
+| `modernProtocol`                              | `false`                                                     | Serve MCP `2026-07-28` too (HTTP module only). See below.                                           |
 | `upstream`                                    | -                                                           | Third-party MCP server proxied by this endpoint. See [gateway and OAuth](gateway-and-oauth.md).     |
 | `auth`                                        | -                                                           | OAuth protection of the endpoint (HTTP module only). See [gateway and OAuth](gateway-and-oauth.md). |
+
+With `modernProtocol: true` (default `false`), the HTTP module also serves MCP `2026-07-28` on the same path: the `Mcp-Protocol-Version` header selects the SDK `createMcpHandler` or the transport. For `2026-07-28` requests, only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply, not the DNS rebinding options: `enableDnsRebindingProtection` with `modernProtocol` fails at startup, so validate `Host` and `Origin` in front of the endpoint. One SDK handler serves all these requests of an endpoint, so its limit of open `subscriptions/listen` streams is shared by the callers. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one the platform has already parsed: the platform body parser limit bounds that one.
 
 `mcp` accepts one object or an array of objects. Each array entry is an independent server with its own path and provider lists. The standalone `mcpServerConnect` accepts one object only.
 

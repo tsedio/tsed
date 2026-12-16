@@ -66,6 +66,21 @@ export interface PlatformMcpSettings {
    */
   transportOptions?: StreamableHTTPServerTransportOptions;
   /**
+   * Also serve MCP 2026-07-28 and later on the HTTP endpoint: a request whose `Mcp-Protocol-Version` header names
+   * such a revision is answered by the SDK `createMcpHandler` instead of the transport. Defaults to `false`.
+   *
+   * Only `enableJsonResponse: false`, `keepAliveMs` and `maxRequestBodySize` of `transportOptions` apply to these
+   * requests. The SDK enforces `maxRequestBodySize` on a body it reads itself, not on one the platform has already
+   * parsed: the limit of the platform body parser bounds that one. One SDK handler serves all these requests of an
+   * endpoint, so its limit of open `subscriptions/listen` streams is shared by the callers.
+   *
+   * The DNS rebinding protection options do not apply to these requests, so the application refuses to start when
+   * `enableDnsRebindingProtection` is set together with `modernProtocol`. Validate the `Host` and `Origin` headers in
+   * front of the endpoint instead, e.g. with `hostHeaderValidation` and `originValidation` of
+   * `@modelcontextprotocol/node`.
+   */
+  modernProtocol?: boolean;
+  /**
    * Third-party MCP server exposed through this endpoint (gateway mode).
    */
   upstream?: PlatformMcpUpstreamSettings;
