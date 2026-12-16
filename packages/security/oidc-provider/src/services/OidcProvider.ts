@@ -11,9 +11,9 @@ import {OidcJwks} from "./OidcJwks.js";
 import {OidcPolicy} from "./OidcPolicy.js";
 import {OidcSettings} from "../domain/OidcSettings.js";
 
-const SENSITIVE_HEADERS = new Set(["authorization", "proxy-authorization", "cookie", "set-cookie", "x-api-key"]);
+const DEFAULT_REDACT_HEADERS = ["authorization", "proxy-authorization", "cookie", "set-cookie", "x-api-key"];
 
-const SENSITIVE_PARAMS = new Set([
+const DEFAULT_REDACT_PARAMS = [
   "access_token",
   "client_assertion",
   "client_secret",
@@ -26,7 +26,7 @@ const SENSITIVE_PARAMS = new Set([
   "subject_token",
   "actor_token",
   "token"
-]);
+];
 
 function redact(obj: Record<string, any> | undefined, keys: Set<string>) {
   if (!obj) {
@@ -55,6 +55,8 @@ export class OidcProvider {
   protected issuer = constant<string>("oidc.issuer", "");
   protected oidc = constant<OidcSettings>("oidc")!;
   protected platformName = constant<string>("PLATFORM_NAME");
+  protected redactHeaders = new Set(constant<string[]>("oidc.logRedact.headers", DEFAULT_REDACT_HEADERS).map((key) => key.toLowerCase()));
+  protected redactParams = new Set(constant<string[]>("oidc.logRedact.params", DEFAULT_REDACT_PARAMS).map((key) => key.toLowerCase()));
   protected oidcJwks = inject(OidcJwks);
   protected oidcPolicy = inject(OidcPolicy);
   protected adapters = inject(OidcAdapters);
@@ -85,6 +87,7 @@ export class OidcProvider {
       Adapter,
       connectionName,
       render,
+      logRedact,
       ...options
     } = this.oidc;
 
@@ -188,8 +191,8 @@ export class OidcProvider {
         type: event,
         error: mapError(error),
         account_id: accountId,
-        params: redact(ctx.oidc.params, SENSITIVE_PARAMS),
-        headers: redact(ctx.headers, SENSITIVE_HEADERS),
+        params: redact(ctx.oidc.params, this.redactParams),
+        headers: redact(ctx.headers, this.redactHeaders),
         sid
       });
 

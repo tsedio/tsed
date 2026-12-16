@@ -178,4 +178,44 @@ describe("OidcProvider", () => {
       });
     });
   });
+  describe("createErrorHandler() with logRedact settings", () => {
+    beforeEach(() =>
+      PlatformTest.create({
+        env: Env.PROD,
+        oidc: {
+          issuer: "http://localhost:8081",
+          secureKey: ["secureKey"],
+          logRedact: {
+            headers: ["X-Custom-Secret"],
+            params: ["custom_param"]
+          }
+        }
+      })
+    );
+    afterEach(() => PlatformTest.reset());
+
+    it("should replace the default lists with the configured ones", async () => {
+      const oidcProvider = PlatformTest.get<OidcProvider>(OidcProvider);
+      const $ctx = PlatformTest.createDIContext();
+      vi.spyOn($ctx.logger, "error");
+
+      const fn = (oidcProvider as any).createErrorHandler("event");
+      await runInContext($ctx, () =>
+        fn(
+          {
+            headers: {authorization: "Basic value", "x-custom-secret": "secret"},
+            oidc: {params: {client_secret: "value", custom_param: "secret"}}
+          },
+          {error: "error"},
+          "account_id",
+          "sid"
+        )
+      );
+
+      const logged = vi.mocked($ctx.logger.error).mock.calls[0][0] as any;
+
+      expect(logged.headers).toEqual({authorization: "Basic value", "x-custom-secret": "[REDACTED]"});
+      expect(logged.params).toEqual({client_secret: "value", custom_param: "[REDACTED]"});
+    });
+  });
 });

@@ -52,6 +52,23 @@ export interface OidcSettings extends Configuration {
 
   plugins?: TsED.OIDCPluginSettings;
 
+  /**
+   * Keys whose values are replaced with `[REDACTED]` in OIDC error logs. A configured list replaces the default one.
+   */
+  logRedact?: {
+    /**
+     * Request headers to redact (case-insensitive).
+     * Default: `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`.
+     */
+    headers?: string[];
+    /**
+     * OAuth params to redact (case-insensitive).
+     * Default: `access_token`, `actor_token`, `client_assertion`, `client_secret`, `code`, `code_verifier`,
+     * `id_token_hint`, `logout_token`, `password`, `refresh_token`, `subject_token`, `token`.
+     */
+    params?: string[];
+  };
+
   render?: {
     /**
      * By default ["clientSecret"] is omitted

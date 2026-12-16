@@ -276,6 +276,29 @@ sometimes this options in `integration` environment because your server isn't un
 })
 ```
 
+## Redact error logs
+
+On each OIDC error event, Ts.ED logs the request headers and the OAuth params. The values of sensitive keys are
+replaced with `[REDACTED]` (key names are compared case-insensitively):
+
+- headers: `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`,
+- params: `access_token`, `actor_token`, `client_assertion`, `client_secret`, `code`, `code_verifier`, `id_token_hint`,
+  `logout_token`, `password`, `refresh_token`, `subject_token`, `token`.
+
+Use `logRedact` to change these lists. A configured list replaces the default one, so repeat the default keys you want
+to keep:
+
+```typescript
+@Configuration({
+  oidc: {
+    logRedact: {
+      headers: ["authorization", "proxy-authorization", "cookie", "set-cookie", "x-api-key", "x-custom-secret"],
+      params: ["client_secret", "code", "refresh_token", "custom_param"]
+    }
+  }
+})
+```
+
 ## TLS proxy
 
 The OpenID Connect specification does not allow unsecured HTTP requests and oidc-provider blocks them by default. While
