@@ -276,6 +276,37 @@ sometimes this options in `integration` environment because your server isn't un
 })
 ```
 
+## Redact error logs
+
+On each OIDC error event, Ts.ED logs the request headers and the OAuth params. The values of sensitive keys are
+replaced with `[REDACTED]` by `redactHeaders` from `@tsed/core` (key names are compared case-insensitively):
+
+- headers: `DEFAULT_REDACTED_HEADERS` from `@tsed/core` (`authorization`, `proxy-authorization`, `cookie`,
+  `set-cookie`, `x-api-key`),
+- params: `DEFAULT_OIDC_REDACTED_PARAMS` from `@tsed/oidc-provider` (`access_token`, `actor_token`, `auth_req_id`,
+  `client_assertion`, `client_secret`, `code`, `code_verifier`, `device_code`, `id_token_hint`, `logout_token`, `password`,
+  `refresh_token`, `subject_token`, `token`).
+
+Use `logRedact.headers` and `logRedact.params` to change them. Both accept the same values as
+[`logger.redact`](/docs/logger.md#redact-sensitive-headers): a key name or a list of key names (a list replaces the
+default one), a function `(key, value, ctx) => value`, or `false` to log the values as is.
+
+```typescript
+import {DEFAULT_REDACTED_HEADERS} from "@tsed/core";
+import {DEFAULT_OIDC_REDACTED_PARAMS} from "@tsed/oidc-provider";
+
+@Configuration({
+  oidc: {
+    logRedact: {
+      headers: [...DEFAULT_REDACTED_HEADERS, "x-custom-secret"],
+      params: [...DEFAULT_OIDC_REDACTED_PARAMS, "custom_param"]
+      // params: (key, value, ctx) => (key.endsWith("_token") ? "***" : value)
+      // params: false
+    }
+  }
+})
+```
+
 ## TLS proxy
 
 The OpenID Connect specification does not allow unsecured HTTP requests and oidc-provider blocks them by default. While

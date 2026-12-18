@@ -131,6 +131,16 @@ describe("defaultAlterLog", () => {
       expect(log.headers).toEqual({...headers, Authorization: "[REDACTED]"});
     });
 
+    it("should keep the headers and params already carried by the log entry", () => {
+      DITest.create();
+
+      const entry = {headers: {"x-custom-secret": "[REDACTED]"}, params: {client_secret: "[REDACTED]"}};
+      const log: Record<string, unknown> = defaultAlterLog("error", entry, createCtx({...headers, "x-custom-secret": "secret"}));
+
+      expect(log.headers).toEqual({"x-custom-secret": "[REDACTED]"});
+      expect(log.params).toEqual({client_secret: "[REDACTED]"});
+    });
+
     it("should use the redact setting given as argument", () => {
       const log: Record<string, unknown> = defaultAlterLog("error", {}, createCtx(headers), ["cookie"]);
 

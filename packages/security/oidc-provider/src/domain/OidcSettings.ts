@@ -1,8 +1,8 @@
 import type {Adapter} from "@tsed/adapters";
-import type {Configuration} from "oidc-provider";
+import type {Configuration, KoaContextWithOIDC} from "oidc-provider";
 import type {JwksKeyParameters} from "@tsed/jwks";
 import type {OidcAccountsMethods} from "./OidcAccountsMethods.js";
-import type {Type} from "@tsed/core";
+import type {RedactHeadersSetting, Type} from "@tsed/core";
 
 export interface OidcSettings extends Configuration {
   /**
@@ -51,6 +51,23 @@ export interface OidcSettings extends Configuration {
   connectionName?: string;
 
   plugins?: TsED.OIDCPluginSettings;
+
+  /**
+   * Values replaced by `"[REDACTED]"` in the OIDC error logs. Each option accepts the same values as
+   * [`logger.redact`](https://tsed.dev/docs/logger.html#redact-sensitive-headers): a key name or a list of key names
+   * (case-insensitive, a list replaces the default one), a function `(key, value, ctx) => value`, or `false` to log
+   * the values as is.
+   */
+  logRedact?: {
+    /**
+     * Request headers to redact. Default: `DEFAULT_REDACTED_HEADERS` from `@tsed/core`.
+     */
+    headers?: RedactHeadersSetting<KoaContextWithOIDC>;
+    /**
+     * OAuth params to redact. Default: `DEFAULT_OIDC_REDACTED_PARAMS`.
+     */
+    params?: RedactHeadersSetting<KoaContextWithOIDC>;
+  };
 
   render?: {
     /**

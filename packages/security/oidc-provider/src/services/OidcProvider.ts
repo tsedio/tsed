@@ -1,9 +1,9 @@
-import {Env, setValue} from "@tsed/core";
+import {DEFAULT_REDACTED_HEADERS, Env, type RedactHeadersSetting, redactHeaders, setValue} from "@tsed/core";
 import {constant, context, inject, Injectable, InjectorService} from "@tsed/di";
 import {PlatformApplication, PlatformContext} from "@tsed/platform-http";
 import Provider, {type Configuration, type KoaContextWithOIDC} from "oidc-provider";
 import {$asyncAlter} from "@tsed/hooks";
-import {INTERACTIONS} from "../constants/constants.js";
+import {DEFAULT_OIDC_REDACTED_PARAMS, INTERACTIONS} from "../constants/constants.js";
 import {OIDC_ERROR_EVENTS} from "../utils/events.js";
 import {OidcAccountsMethods} from "../domain/OidcAccountsMethods.js";
 import {OidcAdapters} from "./OidcAdapters.js";
@@ -30,6 +30,8 @@ export class OidcProvider {
   protected issuer = constant<string>("oidc.issuer", "");
   protected oidc = constant<OidcSettings>("oidc")!;
   protected platformName = constant<string>("PLATFORM_NAME");
+  protected logRedactHeaders = constant<RedactHeadersSetting<KoaContextWithOIDC>>("oidc.logRedact.headers", DEFAULT_REDACTED_HEADERS);
+  protected logRedactParams = constant<RedactHeadersSetting<KoaContextWithOIDC>>("oidc.logRedact.params", DEFAULT_OIDC_REDACTED_PARAMS);
   protected oidcJwks = inject(OidcJwks);
   protected oidcPolicy = inject(OidcPolicy);
   protected adapters = inject(OidcAdapters);
@@ -60,6 +62,7 @@ export class OidcProvider {
       Adapter,
       connectionName,
       render,
+      logRedact,
       ...options
     } = this.oidc;
 
@@ -163,8 +166,8 @@ export class OidcProvider {
         type: event,
         error: mapError(error),
         account_id: accountId,
-        params: ctx.oidc.params,
-        headers: ctx.headers,
+        params: redactHeaders(ctx.oidc.params, this.logRedactParams, ctx),
+        headers: redactHeaders(ctx.headers, this.logRedactHeaders, ctx),
         sid
       });
 
