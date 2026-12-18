@@ -258,7 +258,7 @@ const best = computed(() => {
       <h2 id="methodology">How it is measured</h2>
       <ul>
         <li>
-          Both versions run the same application with the same versions of Express, Koa, Fastify and fulmine.js, in
+          Both versions run the same application with the same framework versions, on the platforms that each one publishes, in
           {{ data.config.rounds }} interleaved rounds of {{ data.config.duration }} s per route ({{ data.config.connections }} connections,
           autocannon).
         </li>
