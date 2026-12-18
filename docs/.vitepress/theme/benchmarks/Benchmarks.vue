@@ -22,7 +22,7 @@ interface BenchmarkComparison {
   }[];
 }
 
-const PLATFORMS: Record<string, string> = {express: "Express", koa: "Koa", fastify: "Fastify"};
+const PLATFORMS: Record<string, string> = {express: "Express", koa: "Koa", fastify: "Fastify", fulmine: "fulmine.js"};
 const ROUTES: Record<string, {label: string; detail: string}> = {
   hello: {label: "GET /hello", detail: "fixed cost of the framework"},
   users: {label: "GET /users/:id", detail: "validated path and query parameters"},
@@ -88,6 +88,16 @@ const routes = computed(() => {
   const ids = new Set(data.value?.platforms.flatMap((platform) => platform.routes.map((route) => route.route)) ?? []);
   return Object.keys(ROUTES).filter((id) => ids.has(id));
 });
+
+// a platform added after the reference version has no gap to show
+const compared = computed(() => data.value?.platforms.filter((platform) => platform.hello.reference !== null) ?? []);
+const notCompared = computed(
+  () =>
+    data.value?.platforms
+      .filter((platform) => platform.hello.reference === null)
+      .map((platform) => PLATFORMS[platform.platform] ?? platform.platform)
+      .join(", ") ?? ""
+);
 
 const cell = (platform: BenchmarkComparison["platforms"][number], route: string) => {
   const row = platform.routes.find((item) => item.route === route);
@@ -172,7 +182,7 @@ const best = computed(() => {
               {key: 'raw', label: 'Plain', value: platform.hello.raw},
               {key: 'reference', label: `v${data.reference}`, value: platform.hello.reference},
               {key: 'latest', label: `v${data.latest}`, value: platform.hello.latest}
-            ]"
+            ].filter((item) => item.key !== 'reference' || item.value !== null)"
             :key="bar.key"
             class="benchmarks-bar-row"
           >
@@ -198,6 +208,7 @@ const best = computed(() => {
       <p>
         Gap per route from v{{ data.reference }} to v{{ data.latest }}, with its 95% confidence interval. Positive is better: more requests
         per second, or less CPU time per request. A gap whose interval contains 0 is within the noise of the measurement.
+        <template v-if="notCompared">Not available in v{{ data.reference }}: {{ notCompared }}.</template>
       </p>
 
       <div class="benchmarks-switch" role="group" aria-label="Metric">
@@ -214,7 +225,7 @@ const best = computed(() => {
           <thead>
             <tr>
               <th>Route</th>
-              <th v-for="platform in data.platforms" :key="platform.platform">{{ PLATFORMS[platform.platform] ?? platform.platform }}</th>
+              <th v-for="platform in compared" :key="platform.platform">{{ PLATFORMS[platform.platform] ?? platform.platform }}</th>
             </tr>
           </thead>
           <tbody>
@@ -223,7 +234,7 @@ const best = computed(() => {
                 <code>{{ ROUTES[route].label }}</code>
                 <small>{{ ROUTES[route].detail }}</small>
               </td>
-              <td v-for="platform in data.platforms" :key="platform.platform" :class="gapClass(cell(platform, route))">
+              <td v-for="platform in compared" :key="platform.platform" :class="gapClass(cell(platform, route))">
                 <strong>{{ formatGap(cell(platform, route)) }}</strong>
                 <small>{{ formatInterval(cell(platform, route)) }}</small>
                 <small v-if="isNoise(cell(platform, route))">within noise</small>
@@ -234,7 +245,7 @@ const best = computed(() => {
                 Cold start
                 <small>from the process spawn to the first response</small>
               </td>
-              <td v-for="platform in data.platforms" :key="platform.platform" :class="gapClass(platform.startup.gap)">
+              <td v-for="platform in compared" :key="platform.platform" :class="gapClass(platform.startup.gap)">
                 <strong>{{ formatGap(platform.startup.gap) }}</strong>
                 <small>{{ formatInterval(platform.startup.gap) }}</small>
                 <small v-if="isNoise(platform.startup.gap)">within noise</small>
@@ -247,8 +258,9 @@ const best = computed(() => {
       <h2 id="methodology">How it is measured</h2>
       <ul>
         <li>
-          Both versions run the same application with the same versions of Express, Koa and Fastify, in {{ data.config.rounds }} interleaved
-          rounds of {{ data.config.duration }} s per route ({{ data.config.connections }} connections, autocannon).
+          Both versions run the same application with the same versions of Express, Koa, Fastify and fulmine.js, in
+          {{ data.config.rounds }} interleaved rounds of {{ data.config.duration }} s per route ({{ data.config.connections }} connections,
+          autocannon).
         </li>
         <li>
           One GitHub Actions machine: {{ data.environment.cpu }}, {{ data.environment.cores }} cores, Node.js {{ data.environment.node
