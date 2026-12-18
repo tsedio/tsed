@@ -26,7 +26,8 @@ function createTypeMapperEntry(mapper: JsonMapperMethods, model: any, name: stri
     return isFunction(conversion) ? conversion.call(mapper, value, options) : mapper.deserialize(value, {...options, type: model});
   };
 
-  return {mapper, name, fn};
+  // the function calls the conversion method of the mapper: the generated mappers inline it while that method is the built-in one
+  return {mapper, name, fn, inline: true};
 }
 
 function isDeserializable(obj: any, options: JsonDeserializerOptions) {
