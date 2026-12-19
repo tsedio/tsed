@@ -13,7 +13,7 @@ The **Benchmark** workflow SHALL run when a GitHub release is published, except 
 #### Scenario: Stable release
 
 - **WHEN** the release `v8.45.0` is published
-- **THEN** the workflow MUST benchmark `8.44.1,8.45.0` on Express, Koa and Fastify
+- **THEN** the workflow MUST benchmark `8.44.1,8.45.0` on Express, Koa, Fastify and fulmine.js
 - **AND** the published run MUST have the trigger `release`, the ref `v8.45.0` and the title `Release v8.45.0`
 
 #### Scenario: Prerelease
@@ -53,6 +53,12 @@ The website SHALL have a `/benchmarks` page that fetches `GET /rest/benchmarks` 
 
 - **WHEN** the endpoint answers a run
 - **THEN** the page MUST render the three bars per platform and the gap tables, and title them with the reference and latest versions
+
+#### Scenario: Platform added after the reference
+
+- **WHEN** the endpoint answers a platform without values for the reference
+- **THEN** the page MUST render its bars for the raw framework and the latest release only
+- **AND** the gap table MUST leave it out, and the page MUST say that it is not available in the reference
 
 #### Scenario: Reference first
 
