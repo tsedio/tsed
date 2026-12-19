@@ -74,6 +74,7 @@ See specific platform options for:
 - [Express.js](/docs/configuration/express.md)
 - [Koa.js](/docs/configuration/koa.md)
 - [Fastify.js](/docs/configuration/fastify.md)
+- [fulmine.js](/docs/configuration/fulmine.md)
 
 ## Get configuration
 
