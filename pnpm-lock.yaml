@@ -14116,8 +14116,8 @@ packages:
     resolution: {integrity: sha512-uPpH7OKX4H25hBmU6G1jWNaqJGpTXxey+YOUizJUAgu0AjLUeC8D73hTrhvDS5D+GJN1DN1+hhc/eF/wpxtp0w==}
     engines: {node: '>= 0.8'}
 
-  http-cache-semantics@4.1.1:
-    resolution: {integrity: sha512-er295DKPVsV82j5kw1Gjt+ADA/XYHsajl82cGNQG2eyoPkvgUhX+nDIyelzhIWbbsXP39EHcI6l5tYs2FYqYXQ==}
+  http-cache-semantics@4.3.0:
+    resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
 
   http-errors@1.6.3:
     resolution: {integrity: sha512-lks+lVC8dgGyh97jxvxeYTWQFvh4uw4yC12gVl63Cg30sjPX4wuGcdkICVXDAESr6OJGjqGA8Iz5mkeN6zlD7A==}
@@ -20557,7 +20557,7 @@ snapshots:
       '@apollo/utils.withrequired': 3.0.0
       '@types/http-cache-semantics': 4.0.1
       graphql: 16.12.0
-      http-cache-semantics: 4.1.1
+      http-cache-semantics: 4.3.0
       lodash.clonedeep: 4.5.0
       lodash.isplainobject: 4.0.6
       node-fetch: 2.7.0(encoding@0.1.13)
@@ -31922,7 +31922,7 @@ snapshots:
       deep-equal: 1.0.1
       http-errors: 1.8.1
 
-  http-cache-semantics@4.1.1: {}
+  http-cache-semantics@4.3.0: {}
 
   http-errors@1.6.3:
     dependencies:
@@ -33545,7 +33545,7 @@ snapshots:
     dependencies:
       '@npmcli/agent': 2.2.0(supports-color@8.1.1)
       cacache: 18.0.4
-      http-cache-semantics: 4.1.1
+      http-cache-semantics: 4.3.0
       is-lambda: 1.0.1
       minipass: 7.1.2
       minipass-fetch: 3.0.4
