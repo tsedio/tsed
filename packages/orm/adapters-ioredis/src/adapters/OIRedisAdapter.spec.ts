@@ -327,6 +327,16 @@ describe("OIRedisAdapter", () => {
       expect(client.name).toBe(base.name);
       expect(client.secret).toBe("secret");
     });
+    it("should stop matching the previous value of an updated indexed field", async () => {
+      const {adapter} = await createAdapterFixture({});
+
+      const {_id} = await adapter.create({name: "alice", secret: "secret"});
+      await adapter.updateOne({name: "alice"}, {name: "bob"} as Client);
+
+      expect(await adapter.findOne({name: "alice"})).toBeUndefined();
+      expect(await adapter.findAll({name: "alice"})).toEqual([]);
+      expect(await adapter.findOne({name: "bob"})).toMatchObject({_id, name: "bob", secret: "secret"});
+    });
     it("should not update item", async () => {
       const {adapter} = await createAdapterFixture({});
 
