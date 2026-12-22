@@ -1,6 +1,6 @@
 import "../../src/index.js";
-import {BodyParams, ParamTypes, ParamValidationError, QueryParams, UseParam, ValidationPipe} from "@tsed/platform-params";
-import {JsonParameterStore, MinLength, Post, Property, Required, Schema, compile} from "@tsed/schema";
+import {BodyParams, ParamTypes, ParamValidationError, PathParams, QueryParams, UseParam, ValidationPipe} from "@tsed/platform-params";
+import {DateTime, JsonParameterStore, MinLength, Pattern, Post, Property, Required, Schema, compile} from "@tsed/schema";
 import {BadRequest} from "@tsed/exceptions";
 import {PlatformTest} from "@tsed/platform-http/testing";
 
@@ -114,6 +114,50 @@ describe("AjvValidationPipe", () => {
       expect(await validate(undefined, metadata)).toBeUndefined();
     });
   });
+  describe("With PathParams", () => {
+    class PathModel {
+      @Required()
+      @Pattern(/^\d+$/)
+      id: string;
+    }
+
+    class Ctrl {
+      get(
+        @PathParams() params: PathModel,
+        @PathParams("day") @DateTime() day: Date,
+        @PathParams("scope") scope: any,
+        @PathParams() all: Object
+      ) {}
+    }
+
+    const validateParam = (value: any, index: number) => validate(value, JsonParameterStore.get(Ctrl, "get", index));
+
+    it("should validate a model", async () => {
+      expect(await validateParam({id: "1"}, 0)).toEqual({id: "1"});
+
+      const error = await validateParam({id: "../x"}, 0);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.status).toEqual(400);
+      expect(error.origin.errors[0].keyword).toEqual("pattern");
+    });
+
+    it("should validate a formatted date", async () => {
+      expect(await validateParam("2026-12-23T00:00:00.000Z", 1)).toEqual("2026-12-23T00:00:00.000Z");
+
+      const error = await validateParam("not-a-date", 1);
+
+      expect(error).toBeInstanceOf(ParamValidationError);
+      expect(error.status).toEqual(400);
+      expect(error.origin.errors[0].keyword).toEqual("format");
+    });
+
+    it("should not validate an untyped param", async () => {
+      expect(await validateParam("abc", 2)).toEqual("abc");
+      expect(await validateParam({id: "../x"}, 3)).toEqual({id: "../x"});
+    });
+  });
+
   describe("With model", () => {
     it("should validate object", async () => {
       class Model {

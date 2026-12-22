@@ -415,7 +415,7 @@ describe("ValidationPipe", () => {
     });
     expect(result).toEqual("value");
   });
-  it("should skip validation for array path params", async () => {
+  it("should skip validation for untyped path params", async () => {
     const validator = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
     // @ts-ignore
     validator.validator = {
