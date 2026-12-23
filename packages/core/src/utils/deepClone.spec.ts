@@ -137,6 +137,23 @@ describe("deepClone", () => {
     expect(result).toBeInstanceOf(Int8Array);
   });
 
+  it("should clone typed arrays with elements wider than one byte", () => {
+    const original = new Float64Array([1, 2, 3]).subarray(1);
+    const result = deepClone(original);
+
+    expect(result).toEqual(new Float64Array([2, 3]));
+    expect(result.buffer).not.toBe(original.buffer);
+  });
+
+  it("should clone a DataView", () => {
+    const original = new DataView(new Uint8Array([1, 2, 3, 4]).buffer, 1, 2);
+    const result = deepClone(original);
+
+    expect(result).toBeInstanceOf(DataView);
+    expect(result.byteLength).toEqual(2);
+    expect(result.getUint8(0)).toEqual(2);
+  });
+
   describe("edge cases", () => {
     it("should ignore the elements appended to an array while it is cloned", () => {
       const source: any[] = [];

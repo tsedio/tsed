@@ -28,7 +28,7 @@ export const deepClone = (source: any, stack = new WeakMap()): any => {
     return Buffer.isBuffer(source)
       ? Buffer.from(source)
       : // adds support for all kind of TypedArray such as Int8Array, Uint8Array, etc
-        new (classOf(source))(source.buffer.slice(0), source.byteOffset, source.byteLength);
+        new (classOf(source))(source.buffer.slice(0), source.byteOffset, "length" in source ? source.length : source.byteLength);
   }
 
   // instanceof instead of isDate(): an invalid date (new Date(NaN)) is still a date to clone
