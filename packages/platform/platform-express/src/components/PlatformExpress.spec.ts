@@ -1,7 +1,8 @@
 import {$off, $on} from "@tsed/hooks";
-import {application} from "@tsed/platform-http";
-import {PlatformTest} from "@tsed/platform-http/testing";
+import {application, PlatformContext} from "@tsed/platform-http";
+import {getContext} from "@tsed/di";
 import {PlatformExpress} from "./PlatformExpress.js";
+import {PlatformTest} from "@tsed/platform-http/testing";
 
 class Server {}
 
@@ -22,28 +23,59 @@ describe("PlatformExpress", () => {
   });
 
   describe("useContext()", () => {
-    it("should pass the error thrown by a $onRequest hook to next()", async () => {
+    async function callWithFailingHook(error: unknown, next: any) {
       const platform = PlatformExpress.create(Server, {});
       const use = vi.spyOn(application(), "use").mockReturnThis();
-      const error = new Error("test");
-      const next = vi.fn();
+      const response = PlatformTest.createResponse();
       const ref = {};
 
-      $on("$onRequest", ref, () => {
-        throw error;
-      });
+      $on("$onRequest", ref, () => Promise.reject(error));
 
       try {
         platform.adapter.useContext();
 
         const middleware: any = use.mock.calls[0][0];
-        await middleware(PlatformTest.createRequest(), PlatformTest.createResponse(), next);
+        await middleware(PlatformTest.createRequest(), response, next);
       } finally {
         $off(ref);
       }
 
+      return response;
+    }
+
+    it("should pass the error of a $onRequest hook to next() in the request context", async () => {
+      const error = new Error("test");
+      const contexts: unknown[] = [];
+      const next = vi.fn(() => contexts.push(getContext()));
+
+      await callWithFailingHook(error, next);
+
       expect(next).toHaveBeenCalledTimes(1);
       expect(next).toHaveBeenCalledWith(error);
+      expect(contexts[0]).toBeInstanceOf(PlatformContext);
+    });
+    it("should pass an error to next() when a $onRequest hook rejects without a value", async () => {
+      const next = vi.fn();
+
+      await callWithFailingHook(undefined, next);
+
+      expect(next).toHaveBeenCalledWith(expect.any(Error));
+    });
+    it("should finish the context when a $onRequest hook fails", async () => {
+      const onResponse = vi.fn();
+      const ref = {};
+
+      $on("$onResponse", ref, onResponse);
+
+      try {
+        const response = await callWithFailingHook(new Error("test"), vi.fn());
+
+        response.emit("close");
+      } finally {
+        $off(ref);
+      }
+
+      expect(onResponse).toHaveBeenCalledTimes(1);
     });
   });
 

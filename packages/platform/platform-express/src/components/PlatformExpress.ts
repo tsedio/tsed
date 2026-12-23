@@ -203,15 +203,15 @@ export class PlatformExpress extends PlatformAdapter<Express.Application> {
     app.use(async (request: any, response: any, next: any) => {
       const $ctx = invoke({request, response});
 
+      // "close" follows "finish", and is also the only event of a destroyed or aborted response
+      $ctx.response.getRes().once("close", () => $ctx.finish());
+
       try {
         await $ctx.start();
       } catch (er) {
-        // express 4 ignores the promise returned by a middleware
-        return next(er);
+        // express 4 ignores the promise returned by a middleware, and next() without a truthy error calls the next handler
+        return runInContext($ctx, () => next(er || new Error("Rejected promise")));
       }
-
-      // "close" follows "finish", and is also the only event of a destroyed or aborted response
-      $ctx.response.getRes().once("close", () => $ctx.finish());
 
       return runInContext($ctx, next);
     });
