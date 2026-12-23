@@ -1,6 +1,7 @@
 import {Injectable, inject, runInContext} from "@tsed/di";
 import {catchAsyncError, catchError} from "@tsed/core";
 import {OidcInteractionContext} from "./OidcInteractionContext.js";
+import {OidcInteractions} from "./OidcInteractions.js";
 import {OidcProvider} from "./OidcProvider.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 
@@ -303,6 +304,29 @@ describe("OidcInteractionContext", () => {
         const result = await oidcCtx.getGrant();
         expect(result).toEqual({});
       });
+    });
+  });
+  describe("runInteraction()", () => {
+    async function runInteraction(name?: string) {
+      const {$ctx, oidcCtx, interactionDetails} = await createOidcInteractionContextFixture();
+      interactionDetails.prompt = {name: "login", reasons: ["my_reason"], details: {}};
+      let prompt: any;
+      vi.spyOn(inject(OidcInteractions), "getInteractionHandler").mockReturnValue((() => {
+        prompt = oidcCtx.prompt;
+      }) as any);
+
+      await runInContext($ctx, () => oidcCtx.runInteraction(name));
+
+      return prompt;
+    }
+
+    it("should keep the reasons computed by oidc-provider when running the current prompt", async () => {
+      expect(await runInteraction()).toEqual({name: "login", reasons: ["my_reason"], details: {}});
+      expect(await runInteraction("login")).toEqual({name: "login", reasons: ["my_reason"], details: {}});
+    });
+
+    it("should replace the prompt name and reasons when running another interaction", async () => {
+      expect(await runInteraction("abort")).toEqual({name: "abort", reasons: ["abort"], details: {}});
     });
   });
 });
