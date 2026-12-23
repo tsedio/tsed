@@ -319,6 +319,26 @@ export class MyModule implements OnDestroy {
 }
 ```
 
+## $afterDestroy
+
+The `$afterDestroy` hook is called once every `$onDestroy` listener has settled, even if one of them failed. It's the right
+place to close a resource that other providers can still use in their own `$onDestroy` hook, like a database connection.
+
+```typescript
+import {Module, AfterDestroy} from "@tsed/di";
+
+@Module()
+export class MyModule implements AfterDestroy {
+  async $afterDestroy(): Promise<any> {
+    await this.closeConnection();
+  }
+}
+```
+
+::: tip Note
+Request-scoped providers only get `$onDestroy`.
+:::
+
 ## $onRequest and $onResponse
 
 Ts.ED provide a way to intercept the request and response event. You can listen these hooks by implementing a

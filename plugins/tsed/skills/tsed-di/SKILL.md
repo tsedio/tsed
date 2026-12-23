@@ -108,8 +108,8 @@ await $asyncEmit("$orderCreated", [order]); // emit a custom hook; listeners are
 ```
 
 - Any method starting with `$` on a provider is registered as a hook listener.
-- Order: `$beforeInit` → `$onInit` → `$afterInit` → `$beforeRoutesInit` → `$onRoutesInit` → `$afterRoutesInit` → `$beforeListen` → `$afterListen` → `$onReady`; per request `$onRequest` / `$onResponse`; shutdown `$onDestroy`.
-- `OnInit` and `OnDestroy` types come from `@tsed/di`; `BeforeInit`, `AfterInit`, `BeforeRoutesInit`, `OnRoutesInit`, `AfterRoutesInit`, `BeforeListen`, `AfterListen`, `OnReady` come from `@tsed/platform-http`.
+- Order: `$beforeInit` → `$onInit` → `$afterInit` → `$beforeRoutesInit` → `$onRoutesInit` → `$afterRoutesInit` → `$beforeListen` → `$afterListen` → `$onReady`; per request `$onRequest` / `$onResponse`; shutdown `$onDestroy` → `$afterDestroy`.
+- `OnInit`, `OnDestroy` and `AfterDestroy` types come from `@tsed/di`; `BeforeInit`, `AfterInit`, `BeforeRoutesInit`, `OnRoutesInit`, `AfterRoutesInit`, `BeforeListen`, `AfterListen`, `OnReady` come from `@tsed/platform-http`.
 - Use `$alter("$name", value, [args])` / `$asyncAlter` for hooks that transform a value. `$emit` is synchronous and does not await listeners.
 
 ## 7. Read the request context
