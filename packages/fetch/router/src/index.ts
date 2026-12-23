@@ -16,3 +16,4 @@ export * from "./utils/expandOptionalSegments.js";
 export * from "./utils/parseSegment.js";
 export * from "./utils/segmentsToTokens.js";
 export * from "./utils/splitPattern.js";
+export * from "./utils/startsWithAt.js";

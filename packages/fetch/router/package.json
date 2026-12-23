@@ -16,7 +16,7 @@
     }
   },
   "scripts": {
-    "build": "yarn barrels && yarn build:ts",
+    "build": "pnpm run barrels && pnpm run build:ts",
     "barrels": "barrels",
     "test": "vitest run",
     "bench": "vitest bench --run",
@@ -35,7 +35,7 @@
     "@tsed/typescript": "workspace:*",
     "cross-env": "7.0.3",
     "typescript": "6.0.2",
-    "vite": "7.3.2",
+    "vite": "7.3.7",
     "vitest": "4.1.4"
   }
 }

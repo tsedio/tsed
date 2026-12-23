@@ -768,6 +768,43 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
 
+  packages/fetch/router:
+    dependencies:
+      '@tsed/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@tsed/di':
+        specifier: workspace:*
+        version: link:../../di
+      '@tsed/openspec':
+        specifier: workspace:*
+        version: link:../../specs/openspec
+      '@tsed/schema':
+        specifier: workspace:*
+        version: link:../../specs/schema
+      tslib:
+        specifier: '>=2.7.0'
+        version: 2.8.1
+    devDependencies:
+      '@tsed/barrels':
+        specifier: workspace:*
+        version: link:../../../tools/barrels
+      '@tsed/typescript':
+        specifier: workspace:*
+        version: link:../../../tools/typescript
+      cross-env:
+        specifier: 7.0.3
+        version: 7.0.3
+      typescript:
+        specifier: 6.0.2
+        version: 6.0.2
+      vite:
+        specifier: 7.3.7
+        version: 7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3)
+      vitest:
+        specifier: 4.1.4
+        version: 4.1.4(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@7.3.7(@types/node@24.19.2)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.8.3))
+
   packages/graphql/apollo:
     dependencies:
       tslib:
@@ -5092,6 +5129,7 @@ packages:
   '@apollo/server@5.5.0':
     resolution: {integrity: sha512-vWtodBOK/SZwBTJzItECOmLfL8E8pn/IdvP7pnxN5g2tny9iW4+9sxdajE798wV1H2+PYp/rRcl/soSHIBKMPw==}
     engines: {node: '>=20'}
+    deprecated: Apollo Server v5 is deprecated and will be end-of-life on June 10, 2027. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
     peerDependencies:
       graphql: ^16.11.0
 
@@ -12729,6 +12767,7 @@ packages:
   dts-resolver@2.1.3:
     resolution: {integrity: sha512-bihc7jPC90VrosXNzK0LTE2cuLP6jr0Ro8jk+kMugHReJVLIpHz/xadeq3MhuwyO4TD4OA3L1Q8pBBFRc08Tsw==}
     engines: {node: '>=20.19.0'}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:

@@ -2,7 +2,7 @@ import {bench, describe} from "vitest";
 import {RouteMatcher} from "./RouteMatcher.js";
 
 /**
- * Run with `yarn bench` from packages/fetch/router.
+ * Run with `pnpm run bench` from packages/fetch/router.
  *
  * Scenarios mirror the isolated single-route cases of find-my-way's benchmark, then
  * scale the route table and finish with a realistic REST API and registration cost.
