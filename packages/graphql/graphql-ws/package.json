@@ -33,7 +33,7 @@
     "@types/ws": "8.18.1",
     "graphql-ws": "6.0.5",
     "typescript": "6.0.2",
-    "ws": "8.20.1"
+    "ws": "8.23.0"
   },
   "peerDependencies": {
     "@tsed/core": ">=8.0.0",
