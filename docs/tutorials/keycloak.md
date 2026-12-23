@@ -51,7 +51,7 @@ bun add -D @types/express-session
 
 Put the keycloak.json file for your Keycloak client to `src/config/keycloak`.
 
-How exactly the file is downloaded can be found in the official [Keycloak documentation](https://www.keycloak.org/docs/latest/securing_apps/index.html#_nodejs_adapter).
+How exactly the file is downloaded can be found in the official [Keycloak documentation](https://www.keycloak.org/securing-apps/overview).
 
 ## KeycloakService
 
