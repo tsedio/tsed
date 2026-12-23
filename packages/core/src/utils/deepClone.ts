@@ -1,3 +1,4 @@
+import {classOf} from "./classOf.js";
 import {isRegExp} from "./isRegExp.js";
 
 /**
@@ -24,17 +25,13 @@ export const deepClone = (source: any, stack = new WeakMap()): any => {
   }
 
   if (ArrayBuffer.isView(source)) {
-    // Buffer#slice() shares the memory with the source
-    if (Buffer.isBuffer(source)) {
-      return Buffer.from(source);
-    }
+    // the constructor keeps the class of the source, and only the viewed bytes are copied
+    const clone = Buffer.isBuffer(source)
+      ? Buffer.from(source)
+      : new (classOf(source))(source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength));
+    stack.set(source, clone);
 
-    if (source instanceof DataView) {
-      return new DataView(source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength));
-    }
-
-    // TypedArray#slice() copies only the viewed elements into a new buffer
-    return (source as any).slice();
+    return clone;
   }
 
   // instanceof instead of isDate(): an invalid date (new Date(NaN)) is still a date to clone

@@ -1,3 +1,5 @@
+import {runInNewContext} from "node:vm";
+
 import {deepClone} from "./deepClone.js";
 
 describe("deepClone", () => {
@@ -154,6 +156,41 @@ describe("deepClone", () => {
     expect(result.byteLength).toEqual(2);
     expect(result.buffer.byteLength).toEqual(2);
     expect(result.getUint8(0)).toEqual(2);
+  });
+
+  it("should keep the class of a DataView", () => {
+    class View extends DataView {
+      first() {
+        return this.getUint8(0);
+      }
+    }
+
+    const result = deepClone(new View(new Uint8Array([1, 2]).buffer, 1));
+
+    expect(result).toBeInstanceOf(View);
+    expect(result.first()).toEqual(2);
+  });
+
+  it("should clone a DataView from another realm", () => {
+    const result = deepClone(runInNewContext("new DataView(new Uint8Array([1, 2]).buffer, 1)"));
+
+    expect(result.byteLength).toEqual(1);
+    expect(result.getUint8(0)).toEqual(2);
+  });
+
+  it("should not call the slice() method of a typed array", () => {
+    const original: any = new Uint8Array([1, 2]);
+    original.slice = () => original;
+
+    expect(deepClone(original)).not.toBe(original);
+  });
+
+  it("should keep a typed array shared by two properties shared", () => {
+    const view = new Float64Array([1, 2]);
+    const result = deepClone({a: view, b: view});
+
+    expect(result.a).toBe(result.b);
+    expect(result.a).not.toBe(view);
   });
 
   describe("edge cases", () => {
