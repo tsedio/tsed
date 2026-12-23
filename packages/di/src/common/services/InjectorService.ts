@@ -281,6 +281,12 @@ export class InjectorService {
         }
 
         return instance as Type;
+      case ProviderScope.INSTANCE:
+        if (provider.hooks?.$onDestroy) {
+          options.locals?.hooks.on("$onDestroy", (...args: unknown[]) => provider.hooks?.$onDestroy?.(instance, ...args));
+        }
+
+        return instance as Type;
     }
 
     return instance as Type;

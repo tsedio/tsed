@@ -182,6 +182,32 @@ describe("InjectorService", () => {
 
         await injector().destroy();
       });
+      it("should call $onDestroy for each instance when the locals are destroyed", async () => {
+        // GIVEN
+        const token = class Test {};
+        const onDestroy = vi.fn();
+
+        const provider = new Provider<any>(token);
+        provider.scope = ProviderScope.INSTANCE;
+        provider.hooks = {$onDestroy: onDestroy};
+
+        const container = new Container();
+        container.set(token, provider);
+
+        await injector().load(container);
+
+        const locals = new LocalsContainer();
+        const instance1: any = inject(token, {locals});
+        const instance2: any = inject(token, {locals});
+
+        // WHEN
+        await locals.destroy();
+
+        // THEN
+        expect(onDestroy).toHaveBeenCalledTimes(2);
+        expect(onDestroy.mock.calls[0][0]).toBe(instance1);
+        expect(onDestroy.mock.calls[1][0]).toBe(instance2);
+      });
     });
     describe("when provider is a SINGLETON", () => {
       it("should invoke the provider from container", () => {
