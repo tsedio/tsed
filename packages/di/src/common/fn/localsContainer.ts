@@ -83,6 +83,7 @@ export function localsContainer({
 } = {}) {
   if (!globalLocals || providers) {
     globalLocals = new LocalsContainer();
+    globalLocals.isGlobal = true;
 
     overrides = providers;
 

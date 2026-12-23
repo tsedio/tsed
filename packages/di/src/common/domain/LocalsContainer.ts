@@ -24,6 +24,10 @@ import type {TokenProvider} from "../interfaces/TokenProvider.js";
  */
 export class LocalsContainer extends Map<TokenProvider, any> {
   readonly hooks = new Hooks();
+  /**
+   * `true` for the container used by `inject()` outside of a request. It is never destroyed.
+   */
+  isGlobal = false;
 
   async destroy() {
     await this.hooks.asyncEmit("$onDestroy");

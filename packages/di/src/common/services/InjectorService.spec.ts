@@ -11,6 +11,7 @@ import {ProviderScope} from "../domain/ProviderScope.js";
 import {ProviderType} from "../domain/ProviderType.js";
 import {inject} from "../fn/inject.js";
 import {injectable} from "../fn/injectable.js";
+import {localsContainer} from "../fn/localsContainer.js";
 
 vi.mock("@tsed/hooks", async (importOriginal) => {
   const mod = await importOriginal<typeof import("@tsed/hooks")>();
@@ -207,6 +208,54 @@ describe("InjectorService", () => {
         expect(onDestroy).toHaveBeenCalledTimes(2);
         expect(onDestroy.mock.calls[0][0]).toBe(instance1);
         expect(onDestroy.mock.calls[1][0]).toBe(instance2);
+      });
+      it("should not call $onDestroy of an instance injected in a singleton when the locals are destroyed", async () => {
+        // GIVEN
+        const token = class Test {};
+        const singleton = class Singleton {};
+        const onDestroy = vi.fn();
+
+        const provider = new Provider<any>(token);
+        provider.scope = ProviderScope.INSTANCE;
+        provider.hooks = {$onDestroy: onDestroy};
+
+        const singletonProvider = new Provider<any>(singleton);
+        singletonProvider.deps = [token];
+
+        const container = new Container();
+        container.set(token, provider);
+        container.set(singleton, singletonProvider);
+
+        injector().settings.lazyProviders = true;
+        await injector().load(container);
+
+        const locals = new LocalsContainer();
+        inject(singleton, {locals});
+
+        // WHEN
+        await locals.destroy();
+
+        // THEN
+        expect(onDestroy).not.toHaveBeenCalled();
+      });
+      it("should not register $onDestroy when the instance is injected outside of a request", async () => {
+        // GIVEN
+        const token = class Test {};
+
+        const provider = new Provider<any>(token);
+        provider.scope = ProviderScope.INSTANCE;
+        provider.hooks = {$onDestroy: vi.fn()};
+
+        const container = new Container();
+        container.set(token, provider);
+
+        await injector().load(container);
+
+        // WHEN
+        inject(token);
+
+        // THEN
+        expect(localsContainer().hooks.has("$onDestroy")).toEqual(false);
       });
     });
     describe("when provider is a SINGLETON", () => {

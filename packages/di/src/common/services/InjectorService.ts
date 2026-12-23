@@ -282,8 +282,9 @@ export class InjectorService {
 
         return instance as Type;
       case ProviderScope.INSTANCE:
-        if (provider.hooks?.$onDestroy) {
-          options.locals?.hooks.on("$onDestroy", (...args: unknown[]) => provider.hooks?.$onDestroy?.(instance, ...args));
+        // an instance injected in a singleton lives as long as the singleton, and nothing destroys the global locals
+        if (provider.hooks?.$onDestroy && options.locals && !options.locals.isGlobal && !this.isResolvingSingleton()) {
+          options.locals.hooks.on("$onDestroy", (...args: unknown[]) => provider.hooks?.$onDestroy?.(instance, ...args));
         }
 
         return instance as Type;
@@ -719,6 +720,10 @@ export class InjectorService {
       provider,
       locals
     };
+  }
+
+  private isResolvingSingleton() {
+    return [...this.#resolvingProviders].some((token) => this.#providers.get(token)?.scope === ProviderScope.SINGLETON);
   }
 
   private registerHooks(provider: Provider, options: Partial<InvokeOptions>) {
