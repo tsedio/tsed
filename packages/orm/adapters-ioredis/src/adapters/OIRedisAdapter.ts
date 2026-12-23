@@ -10,6 +10,9 @@ const flatKeys = (keys: [Error | null, string[]][]): string[] => {
   return keys.flatMap(([, result]) => result).filter(Boolean);
 };
 
+// Redis reads these characters as wildcards in a KEYS pattern, so a looked up value has to escape them to match itself only
+const escapeGlob = (value: unknown) => String(value).replace(/[*?[\]\\]/g, "\\$&");
+
 export interface OIRedisAdapterConstructorOptions extends AdapterConstructorOptions {
   connectionName?: string;
   keyPrefix?: string;
@@ -195,7 +198,7 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
     this.indexes
       .filter(({propertyKey}) => keys.includes(propertyKey))
       .forEach(({propertyKey}) => {
-        const value = props[propertyKey];
+        const value = escapeGlob(props[propertyKey]);
         const patterns = this.getIndexedKey("*", propertyKey, value);
 
         pipeline.keys(patterns);

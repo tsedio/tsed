@@ -227,6 +227,28 @@ describe("RedisAdapter", () => {
 
       expect(result).toBeUndefined();
     });
+    it("should not read glob characters of the value as a pattern", async () => {
+      const {adapter} = await createAdapterFixture({});
+
+      await adapter.create({name: "alice", secret: "secret"});
+
+      for (const name of ["*", "a?ice", "[a-z]lice", "al\\ice"]) {
+        expect(await adapter.findOne({name})).toBeUndefined();
+        expect(await adapter.findAll({name})).toEqual([]);
+      }
+    });
+    it("should find a value made of glob characters literally", async () => {
+      const {adapter} = await createAdapterFixture({});
+
+      await adapter.create({name: "alice", secret: "secret"});
+
+      for (const name of ["*", "a?ice", "[a-z]lice", "al\\ice"]) {
+        const {_id} = await adapter.create({name, secret: "secret"});
+
+        expect(await adapter.findOne({name})).toMatchObject({_id, name});
+        expect(await adapter.findAll({name})).toEqual([expect.objectContaining({_id, name})]);
+      }
+    });
   });
   describe("findAll()", () => {
     it("should find all data (one prop)", async () => {

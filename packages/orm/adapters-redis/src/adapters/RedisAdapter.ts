@@ -7,6 +7,9 @@ import {v4 as uuid} from "uuid";
 
 type Redis = any;
 
+// Redis reads these characters as wildcards in a KEYS pattern, so a looked up value has to escape them to match itself only
+const escapeGlob = (value: unknown) => String(value).replace(/[*?[\]\\]/g, "\\$&");
+
 export interface RedisAdapterConstructorOptions extends AdapterConstructorOptions {
   connectionName?: string;
   keyPrefix?: string;
@@ -197,7 +200,7 @@ export class RedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
     const keys: string[] = Object.keys(props);
     const patterns = this.indexes
       .filter(({propertyKey}) => keys.includes(propertyKey))
-      .map(({propertyKey}) => this.getIndexedKey("*", propertyKey, props[propertyKey]));
+      .map(({propertyKey}) => this.getIndexedKey("*", propertyKey, escapeGlob(props[propertyKey])));
 
     if (!patterns.length) {
       return [];
