@@ -5,6 +5,7 @@ import type {ImportTokenProviderOpts} from "../interfaces/ImportTokenProviderOpt
 import type {TokenProvider} from "../interfaces/TokenProvider.js";
 import type {TokenRoute} from "../interfaces/TokenRoute.js";
 import {getValue} from "@tsed/core/utils/getValue.js";
+import {inheritedDescriptorOf} from "@tsed/core/utils/inheritedDescriptorOf.js";
 import {isFunction} from "@tsed/core/utils/isFunction.js";
 import {setValue} from "@tsed/core/utils/setValue.js";
 
@@ -226,7 +227,7 @@ export class DIConfiguration {
     if (typeof propertyKey === "string") {
       value = $alter(`$alterConfig:${propertyKey}`, value);
 
-      if (this.hasSetter(propertyKey)) {
+      if (inheritedDescriptorOf(this, propertyKey)?.set) {
         // @ts-ignore
         this[propertyKey] = value;
       } else {
@@ -302,22 +303,5 @@ export class DIConfiguration {
     }
 
     return getValue(this.default, propertyKey, defaultValue);
-  }
-
-  private hasSetter(propertyKey: string) {
-    let proto = Object.getPrototypeOf(this);
-
-    // stops before Object.prototype, which has a __proto__ setter
-    while (proto && proto !== Object.prototype) {
-      const descriptor = Object.getOwnPropertyDescriptor(proto, propertyKey);
-
-      if (descriptor) {
-        return !!descriptor.set;
-      }
-
-      proto = Object.getPrototypeOf(proto);
-    }
-
-    return false;
   }
 }
