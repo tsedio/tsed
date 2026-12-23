@@ -81,7 +81,7 @@ export class IORedisStore implements Store {
       for (const [key, value] of args) {
         this.assertCacheable(value);
 
-        multi.setex(key, ttl / 1000, getVal(value));
+        multi.setex(key, ttl, getVal(value));
       }
 
       await multi.exec();

@@ -109,4 +109,12 @@ describe("RedisStore", () => {
     await redisCache.store.mset([["foo", "bar"]], 300);
     expect(await redisCache.store.mget("foo")).toEqual(["bar"]);
   });
+
+  it("should use the same ttl unit for set() and mset()", async () => {
+    await redisCache.set("foo", "bar", 300);
+    await redisCache.store.mset([["foo2", "bar"]], 300);
+
+    expect(await redisCache.store.ttl("foo")).toEqual(300);
+    expect(await redisCache.store.ttl("foo2")).toEqual(300);
+  });
 });
