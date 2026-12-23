@@ -226,7 +226,7 @@ export class DIConfiguration {
     if (typeof propertyKey === "string") {
       value = $alter(`$alterConfig:${propertyKey}`, value);
 
-      if (Reflect.has(this, propertyKey)) {
+      if (this.hasSetter(propertyKey)) {
         // @ts-ignore
         this[propertyKey] = value;
       } else {
@@ -302,5 +302,22 @@ export class DIConfiguration {
     }
 
     return getValue(this.default, propertyKey, defaultValue);
+  }
+
+  private hasSetter(propertyKey: string) {
+    let proto = Object.getPrototypeOf(this);
+
+    // stops before Object.prototype, which has a __proto__ setter
+    while (proto && proto !== Object.prototype) {
+      const descriptor = Object.getOwnPropertyDescriptor(proto, propertyKey);
+
+      if (descriptor) {
+        return !!descriptor.set;
+      }
+
+      proto = Object.getPrototypeOf(proto);
+    }
+
+    return false;
   }
 }

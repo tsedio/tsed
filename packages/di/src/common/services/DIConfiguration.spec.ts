@@ -82,6 +82,33 @@ describe("DIConfiguration", () => {
       expect(configuration.mount).toEqual({});
     });
   });
+  describe("set()", () => {
+    it.each(["map", "default", "get", "set", "forEach"])("should keep the '%s' member when a key has the same name", (key) => {
+      const configuration: any = new DIConfiguration();
+      const member = configuration[key];
+
+      configuration.set({[key]: {test: "value"}, other: "other"});
+
+      expect(configuration[key]).toBe(member);
+      expect(configuration.get("other")).toEqual("other");
+      expect(configuration.get("routes")).toEqual([]);
+    });
+    it("should store a key named like a member", () => {
+      const configuration = new DIConfiguration();
+
+      configuration.set("map", {test: "value"});
+
+      expect(configuration.get("map.test")).toEqual("value");
+    });
+    it("should delegate to the accessors", () => {
+      const configuration = new DIConfiguration();
+
+      configuration.set("debug", true);
+
+      expect(configuration.logger.level).toEqual("debug");
+      expect(configuration.get("debug")).toBeUndefined();
+    });
+  });
   describe("decorate()", () => {
     it("should decorate configuration with new method", () => {
       // GIVEN
