@@ -21,6 +21,19 @@ describe("inheritedDescriptorOf()", () => {
     expect(inheritedDescriptorOf(new Child(), "method")?.value).toBe(Parent.prototype.method);
     expect(inheritedDescriptorOf(new Child(), "method")?.set).toBeUndefined();
   });
+  it("should return the descriptor of the closest class", () => {
+    class ReadOnly extends Parent {
+      get name() {
+        return "other";
+      }
+    }
+
+    expect(inheritedDescriptorOf(new ReadOnly(), "name")?.get?.call(null)).toEqual("other");
+    expect(inheritedDescriptorOf(new ReadOnly(), "name")?.set).toBeUndefined();
+  });
+  it("should return the descriptor inherited by an unnamed class", () => {
+    expect(inheritedDescriptorOf(new (class extends Parent {})(), "name")?.set).toBeInstanceOf(Function);
+  });
   it("should return undefined for an unknown key", () => {
     expect(inheritedDescriptorOf(new Child(), "unknown")).toBeUndefined();
   });

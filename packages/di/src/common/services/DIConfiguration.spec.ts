@@ -108,6 +108,13 @@ describe("DIConfiguration", () => {
       expect(configuration.logger.level).toEqual("debug");
       expect(configuration.get("debug")).toBeUndefined();
     });
+    it("should delegate to the accessors inherited by an unnamed class", () => {
+      const configuration = new (class extends DIConfiguration {})();
+
+      configuration.set("debug", true);
+
+      expect(configuration.logger.level).toEqual("debug");
+    });
   });
   describe("decorate()", () => {
     it("should decorate configuration with new method", () => {
