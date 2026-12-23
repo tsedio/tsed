@@ -143,6 +143,7 @@ describe("deepClone", () => {
 
     expect(result).toEqual(new Float64Array([2, 3]));
     expect(result.buffer).not.toBe(original.buffer);
+    expect(result.buffer.byteLength).toEqual(16);
   });
 
   it("should clone a DataView", () => {
@@ -151,6 +152,7 @@ describe("deepClone", () => {
 
     expect(result).toBeInstanceOf(DataView);
     expect(result.byteLength).toEqual(2);
+    expect(result.buffer.byteLength).toEqual(2);
     expect(result.getUint8(0)).toEqual(2);
   });
 
