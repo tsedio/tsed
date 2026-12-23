@@ -422,7 +422,13 @@ export class Hooks {
         const item = items[i];
 
         if (match(ref, item)) {
-          results.push(item.cb.apply(null, args));
+          try {
+            results.push(item.cb.apply(null, args));
+          } catch (er) {
+            // the promises of the previous listeners still need Promise.all() to handle their rejection
+            results.push(Promise.reject(er));
+            break;
+          }
         }
       }
 
