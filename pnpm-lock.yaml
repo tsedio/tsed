@@ -179,8 +179,8 @@ importers:
         specifier: 8.17.1
         version: 8.17.1
       axios:
-        specifier: 1.21.1
-        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 1.22.0
+        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       change-case:
         specifier: 5.4.4
         version: 5.4.4
@@ -1372,8 +1372,8 @@ importers:
         specifier: 0.0.35
         version: 0.0.35
       axios:
-        specifier: 1.21.1
-        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 1.22.0
+        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       body-parser:
         specifier: 2.4.0
         version: 2.4.0(supports-color@8.1.1)
@@ -2875,8 +2875,8 @@ importers:
         specifier: ^8.17.1
         version: 8.17.1
       axios:
-        specifier: 1.21.1
-        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 1.22.0
+        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       read-pkg-up:
         specifier: 7.0.1
         version: 7.0.1
@@ -4942,8 +4942,8 @@ importers:
         specifier: 0.0.35
         version: 0.0.35
       axios:
-        specifier: 1.21.1
-        version: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 1.22.0
+        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       typescript:
         specifier: 6.0.2
         version: 6.0.2
@@ -11019,8 +11019,8 @@ packages:
   axios@1.16.1:
     resolution: {integrity: sha512-caYkukvroVPO8KrzuJEb50Hm07KwfBZPEC3VeFHTsqWHvKTsy54hjJz9BS/cdaypROE2rH6xvm9mHX4fgWkr3A==}
 
-  axios@1.21.1:
-    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   b4a@1.6.6:
     resolution: {integrity: sha512-5Tk1HLk6b6ctmjIkAcU/Ujv/1WqiDl0F0JdRCR80VsOcUlHcu7pWeWRlOqQLHfDEsVx9YH/aif5AG4ehoCtTmg==}
@@ -26886,7 +26886,7 @@ snapshots:
       '@samverschueren/stream-to-observable': 0.3.1(rxjs@7.8.2)(zen-observable@0.8.15)
       '@typescript-eslint/typescript-estree': 6.20.0(supports-color@8.1.1)(typescript@6.0.2)
       any-observable: 0.6.0(rxjs@7.8.2)(zen-observable@0.8.15)
-      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 5.6.2
       cli-table3: 0.6.5
       commander: 14.0.2
@@ -26918,7 +26918,7 @@ snapshots:
       '@samverschueren/stream-to-observable': 0.3.1(rxjs@7.8.2)(zen-observable@0.8.15)
       '@typescript-eslint/typescript-estree': 6.20.0(supports-color@8.1.1)(typescript@6.0.2)
       any-observable: 0.6.0(rxjs@7.8.2)(zen-observable@0.8.15)
-      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 5.6.2
       cli-table3: 0.6.5
       commander: 14.0.2
@@ -27009,7 +27009,7 @@ snapshots:
 
   '@types/axios@0.14.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -28371,23 +28371,21 @@ snapshots:
       - debug
       - supports-color
 
-  axios@1.21.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
+  axios@1.22.0(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.3(debug@4.3.6(supports-color@8.1.1))
       form-data: 4.0.6
       https-proxy-agent: 5.0.1(supports-color@8.1.1)
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
     optional: true
 
-  axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
+  axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@8.1.1))
       form-data: 4.0.6
       https-proxy-agent: 5.0.1(supports-color@8.1.1)
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -33522,7 +33520,7 @@ snapshots:
 
   mailgun.js@8.2.2(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
-      axios: 1.21.1(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.3.6(supports-color@8.1.1))(supports-color@8.1.1)
       base-64: 1.0.0
       url-join: 4.0.1
     transitivePeerDependencies:
@@ -34475,7 +34473,7 @@ snapshots:
       '@yarnpkg/lockfile': 1.1.0
       '@yarnpkg/parsers': 3.0.0-rc.46
       '@zkochan/js-yaml': 0.0.7
-      axios: 1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       chalk: 4.1.0
       cli-cursor: 3.1.0
       cli-spinners: 2.6.1
