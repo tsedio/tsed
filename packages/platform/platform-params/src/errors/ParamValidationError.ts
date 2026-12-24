@@ -18,7 +18,7 @@ export class ParamValidationError extends BadRequest {
       const message = `Bad request on parameter "request.${dataPath}".\n${origin.message}`.trim();
 
       const error = new ParamValidationError(message);
-      error.dataPath = String(metadata.expression) || "";
+      error.dataPath = metadata.expression ? String(metadata.expression) : "";
       error.requestType = nameOf(metadata.paramType);
       error.origin = origin.origin || origin;
 
