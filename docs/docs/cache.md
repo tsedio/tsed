@@ -67,6 +67,7 @@ Ts.ED passes `ttl` to the store unchanged. To decide when to refresh a key, it c
 the store with `ttl - refreshThreshold`. The `memory` store of `cache-manager` v5 uses milliseconds, but some third-party
 stores use seconds. Express `ttl` and `refreshThreshold` in the unit of the store you use. The `Cache-Control` header
 assumes milliseconds (see [Configure TTL](#configure-ttl)).
+The `@tsed/ioredis` and `@tsed/redis` stores read `ttl` in seconds, for both `set()` and `mset()`.
 :::
 
 ### Store Engines
