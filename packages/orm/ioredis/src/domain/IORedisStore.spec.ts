@@ -219,7 +219,7 @@ describe("RedisStore", () => {
       const result = await redisCache.store.mset([["foo", "bar"]]);
       expect(result).toEqual(undefined);
 
-      expect(redisCache.store.client.setex).toHaveBeenCalledWith("foo", 0.005, '"bar"');
+      expect(redisCache.store.client.setex).toHaveBeenCalledWith("foo", 5, '"bar"');
     });
 
     it("should set multiple value with ttl  using .set()", async () => {

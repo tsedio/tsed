@@ -89,9 +89,9 @@ export class RedisStore implements Store {
         this.assertCacheable(value);
 
         if (multi.setEx) {
-          multi.setEx(key, ttl / 1000, getVal(value));
+          multi.setEx(key, ttl, getVal(value));
         } else {
-          multi.set(key, getVal(value), {EX: ttl / 1000});
+          multi.set(key, getVal(value), {EX: ttl});
         }
       }
 
