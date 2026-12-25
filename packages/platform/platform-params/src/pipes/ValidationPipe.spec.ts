@@ -13,9 +13,11 @@ import {
   getSpec
 } from "@tsed/schema";
 import {BodyParams} from "../decorators/bodyParams.js";
+import {HeaderParams} from "../decorators/headerParams.js";
 import {PathParams} from "../decorators/pathParams.js";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {QueryParams} from "../decorators/queryParams.js";
+import {RequiredValidationError} from "../errors/RequiredValidationError.js";
 import {ValidationPipe} from "./ValidationPipe.js";
 import {catchAsyncError} from "@tsed/core";
 
@@ -634,6 +636,58 @@ describe("ValidationPipe", () => {
     // THEN
     expect(result).toEqual(null);
     expect(defaultValidator.validate).toHaveBeenCalledWith(null, expect.any(Object));
+  });
+  describe('when the value is the string "null"', () => {
+    class Test {
+      @Post("/:id")
+      test(
+        @BodyParams("nickname") nickname: string,
+        @BodyParams("requiredNickname") @Required() requiredNickname: string,
+        @BodyParams("nicknames", String) nicknames: string[],
+        @HeaderParams("x-nickname") header: string,
+        @PathParams("id") id: string,
+        @QueryParams("nickname") query: string,
+        @PathParams("id") @Required() requiredId: string,
+        @BodyParams("age") age: number,
+        @BodyParams("active") active: boolean
+      ) {}
+    }
+
+    async function transform(index: number) {
+      const validator = await PlatformTest.invoke<ValidationPipe>(ValidationPipe);
+
+      (validator as any).validators.set("default", {validate: (value: any) => value});
+
+      return validator.transform("null", JsonParameterStore.get(Test, "test", index));
+    }
+
+    it("should keep the string (Body)", async () => {
+      expect(await transform(0)).toEqual("null");
+    });
+    it("should keep the string (Body, required)", async () => {
+      expect(await transform(1)).toEqual("null");
+    });
+    it("should keep the string as array item (Body, array)", async () => {
+      expect(await transform(2)).toEqual(["null"]);
+    });
+    it("should keep the string (Header)", async () => {
+      expect(await transform(3)).toEqual("null");
+    });
+    it("should return null (Path)", async () => {
+      expect(await transform(4)).toEqual(null);
+    });
+    it("should return null (Query)", async () => {
+      expect(await transform(5)).toEqual(null);
+    });
+    it("should return null (Body, number and boolean)", async () => {
+      expect(await transform(7)).toEqual(null);
+      expect(await transform(8)).toEqual(null);
+    });
+    it("should throw a required error (Path, required)", async () => {
+      const error = await catchAsyncError(() => transform(6));
+
+      expect(error).toBeInstanceOf(RequiredValidationError);
+    });
   });
   it("should not process undefined value", async () => {
     const defaultValidator = {
