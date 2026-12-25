@@ -159,7 +159,7 @@ describe("deepClone", () => {
   });
 
   it("should keep the class of a DataView", () => {
-    class View extends DataView {
+    class View extends DataView<ArrayBuffer> {
       first() {
         return this.getUint8(0);
       }
