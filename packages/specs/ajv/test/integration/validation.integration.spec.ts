@@ -99,6 +99,14 @@ describe("AjvValidationPipe", () => {
 
       expect(await validate(["test"], metadata)).toEqual(["test"]);
     });
+    it('should keep the string "null" from the body', async () => {
+      class Ctrl {
+        get(@BodyParams("nickname") nickname: string, @BodyParams("nickname") @Required() requiredNickname: string) {}
+      }
+
+      expect(await validate("null", JsonParameterStore.get(Ctrl, "get", 0))).toEqual("null");
+      expect(await validate("null", JsonParameterStore.get(Ctrl, "get", 1))).toEqual("null");
+    });
   });
   describe("With QueryParam with boolean", () => {
     it("should validate value", async () => {

@@ -68,7 +68,8 @@ export class ValidationPipe implements PipeMethods {
       return value;
     }
 
-    if (value === "null") {
+    // query and path params are sent as text, "null" is how they express null; other sources leave it to the type cast
+    if (value === "null" && (metadata.paramType === ParamTypes.QUERY || metadata.paramType === ParamTypes.PATH)) {
       return null;
     }
 
