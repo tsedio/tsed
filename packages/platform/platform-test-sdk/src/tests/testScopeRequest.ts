@@ -1,9 +1,11 @@
 import {Controller, inject, ProviderScope, Scope, Service} from "@tsed/di";
-import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {afterAll, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {Get} from "@tsed/schema";
 import {PathParams} from "@tsed/platform-params";
 import {PlatformTest} from "@tsed/platform-http/testing";
 import {PlatformTestingSdkOpts} from "../interfaces/index.js";
+import http from "node:http";
+import type {AddressInfo} from "node:net";
 import SuperTest from "supertest";
 
 @Service()
@@ -65,6 +67,55 @@ export class ScopeRequestInjectCtrl {
   }
 }
 
+const abortState = {
+  onResponseUrls: [] as string[],
+  onDestroyIds: [] as string[],
+  onEntered: null as (() => void) | null,
+  waitForRelease: null as Promise<void> | null
+};
+
+@Service()
+export class AbortedRequestObserver {
+  $onResponse($ctx: any) {
+    if ($ctx.request?.url?.startsWith("/rest/scopes-abort/")) {
+      abortState.onResponseUrls.push($ctx.request.url);
+    }
+  }
+}
+
+@Service()
+@Scope(ProviderScope.REQUEST)
+export class AbortedRequestService {
+  id?: string;
+
+  $onDestroy() {
+    if (this.id) {
+      abortState.onDestroyIds.push(this.id);
+    }
+  }
+}
+
+@Controller("/scopes-abort")
+@Scope(ProviderScope.REQUEST)
+export class AbortedRequestCtrl {
+  constructor(
+    public abortedRequestService: AbortedRequestService,
+    public observer: AbortedRequestObserver
+  ) {}
+
+  @Get("/:id")
+  async get(@PathParams("id") id: string) {
+    this.abortedRequestService.id = id;
+    abortState.onEntered?.();
+
+    if (abortState.waitForRelease) {
+      await abortState.waitForRelease;
+    }
+
+    return {id};
+  }
+}
+
 export function testScopeRequest(options: PlatformTestingSdkOpts) {
   let request: SuperTest.Agent;
 
@@ -72,7 +123,7 @@ export function testScopeRequest(options: PlatformTestingSdkOpts) {
     PlatformTest.bootstrap(options.server, {
       ...options,
       mount: {
-        "/rest": [ScopeRequestCtrl, ScopeRequestInjectCtrl]
+        "/rest": [ScopeRequestCtrl, ScopeRequestInjectCtrl, AbortedRequestCtrl]
       }
     })
   );
@@ -136,6 +187,76 @@ export function testScopeRequest(options: PlatformTestingSdkOpts) {
         {userId: "1", idSrv: "1"},
         {userId: "2", idSrv: "2"}
       ]);
+    });
+  });
+
+  describe("GET /rest/scopes-abort/:id", () => {
+    beforeEach(() => {
+      abortState.onResponseUrls = [];
+      abortState.onDestroyIds = [];
+      abortState.onEntered = null;
+      abortState.waitForRelease = null;
+    });
+
+    it("should call $onResponse and $onDestroy once on a normal request", async () => {
+      await request.get("/rest/scopes-abort/normal").expect(200, {id: "normal"});
+
+      await vi.waitFor(() => {
+        expect(abortState.onResponseUrls).toEqual(["/rest/scopes-abort/normal"]);
+        expect(abortState.onDestroyIds).toEqual(["normal"]);
+      });
+
+      await new Promise((resolve) => setTimeout(resolve, 30));
+
+      expect(abortState.onResponseUrls).toEqual(["/rest/scopes-abort/normal"]);
+      expect(abortState.onDestroyIds).toEqual(["normal"]);
+    });
+
+    it("should call $onResponse and $onDestroy once when the client aborts a slow request", async () => {
+      let resolveEntered!: () => void;
+      const entered = new Promise<void>((resolve) => {
+        resolveEntered = resolve;
+      });
+      let resolveRelease!: () => void;
+      abortState.onEntered = resolveEntered;
+      abortState.waitForRelease = new Promise<void>((resolve) => {
+        resolveRelease = resolve;
+      });
+
+      const server = http.createServer(PlatformTest.callback());
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+
+      try {
+        const {port} = server.address() as AddressInfo;
+        const clientReq = http.get({
+          host: "127.0.0.1",
+          port,
+          path: "/rest/scopes-abort/aborted",
+          agent: false
+        });
+        const closed = new Promise<void>((resolve) => clientReq.once("close", () => resolve()));
+        clientReq.on("error", () => {});
+
+        await entered;
+        clientReq.destroy();
+        await closed;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        resolveRelease();
+
+        await vi.waitFor(() => {
+          expect(abortState.onResponseUrls).toEqual(["/rest/scopes-abort/aborted"]);
+          expect(abortState.onDestroyIds).toEqual(["aborted"]);
+        });
+
+        await new Promise((resolve) => setTimeout(resolve, 30));
+
+        expect(abortState.onResponseUrls).toEqual(["/rest/scopes-abort/aborted"]);
+        expect(abortState.onDestroyIds).toEqual(["aborted"]);
+      } finally {
+        resolveRelease?.();
+        server.closeAllConnections?.();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     });
   });
 }
