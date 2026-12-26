@@ -1,8 +1,41 @@
-import {configuration, logger} from "@tsed/di";
+import {setImmediate, setTimeout} from "node:timers/promises";
+import {configuration, injector, logger} from "@tsed/di";
 import ioredis, {type Cluster, type Redis, type RedisOptions} from "ioredis";
 import {IORedisConfiguration} from "../domain/IORedisConfiguration.js";
 import {ioRedisStore} from "../domain/IORedisStore.js";
 import {setValue} from "@tsed/core";
+
+const CLOSE_TIMEOUT = 2000;
+
+async function closeConnection(connection: Cluster | Redis) {
+  // enableAutoPipelining still holds back the commands of the current tick
+  await setImmediate();
+
+  const timer = new AbortController();
+
+  try {
+    // without a live connection, quit() would wait behind the queued commands until Redis is back
+    if (connection.status === "ready") {
+      await Promise.race([
+        connection.quit(),
+        setTimeout(CLOSE_TIMEOUT, undefined, {signal: timer.signal}).then(() => {
+          throw new Error("Redis did not answer quit");
+        })
+      ]);
+    }
+  } catch (error) {
+    // "end": the app or Redis closed the connection first
+    if (connection.status !== "end") {
+      logger().warn({event: "REDIS_CLOSE_ERROR", error});
+    }
+  } finally {
+    timer.abort();
+
+    if (connection.status !== "end") {
+      connection.disconnect();
+    }
+  }
+}
 
 export async function createConnection(config: IORedisConfiguration) {
   const {name, cache, ...redisOptions} = config;
@@ -51,6 +84,11 @@ export async function createConnection(config: IORedisConfiguration) {
       lazyConnect: true
     } as RedisOptions);
   }
+
+  // direct calls do not go through registerConnectionProvider(), and a client that never connects has to be closed too
+  const token = Symbol("ioredis:connection");
+  injector().add(token, {useValue: connection, hooks: {$afterDestroy: closeConnection}});
+  injector().invoke(token);
 
   await connection.connect();
 

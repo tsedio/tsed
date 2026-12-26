@@ -71,6 +71,7 @@ export class InjectorService {
   #hooksReady: boolean = false;
   #registeredSingletonHooks = new Set<TokenProvider>();
   #resolvingProviders = new Set<TokenProvider>();
+  readonly #onDestroyResults: Promise<unknown>[] = [];
 
   constructor() {
     this.#cache.set(InjectorService, this);
@@ -457,9 +458,21 @@ export class InjectorService {
 
   /**
    * Destroy the injector and all services.
+   *
+   * Emits `$onDestroy`, then `$afterDestroy` once every `$onDestroy` listener has settled.
    */
   async destroy() {
-    await $asyncEmit("$onDestroy");
+    const onDestroy = $asyncEmit("$onDestroy");
+
+    // $asyncEmit() rejects on the first error, while other listeners can still be running
+    await Promise.allSettled([onDestroy, ...this.#onDestroyResults.splice(0)]);
+
+    try {
+      await $asyncEmit("$afterDestroy");
+    } finally {
+      await onDestroy;
+    }
+
     this.#cache.forEach((_, token) => {
       $off(token);
     });
@@ -740,11 +753,18 @@ export class InjectorService {
           let instance = this.#cache.get(provider.token);
 
           if (instance === undefined) {
-            if (event === "$onDestroy" || this.#resolvingProviders.has(provider.token)) {
+            if (event === "$onDestroy" || event === "$afterDestroy" || this.#resolvingProviders.has(provider.token)) {
               return;
             }
 
             instance = this.resolve(provider.token);
+          }
+
+          if (event === "$onDestroy") {
+            const result = Promise.resolve(cb(instance, ...args));
+            this.#onDestroyResults.push(result);
+
+            return result;
           }
 
           return cb(instance, ...args);
