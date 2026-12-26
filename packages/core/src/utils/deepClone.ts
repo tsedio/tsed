@@ -25,10 +25,13 @@ export const deepClone = (source: any, stack = new WeakMap()): any => {
   }
 
   if (ArrayBuffer.isView(source)) {
-    return Buffer.isBuffer(source)
+    // the constructor keeps the class of the source, and only the viewed bytes are copied
+    const clone = Buffer.isBuffer(source)
       ? Buffer.from(source)
-      : // adds support for all kind of TypedArray such as Int8Array, Uint8Array, etc
-        new (classOf(source))(source.buffer.slice(0), source.byteOffset, source.byteLength);
+      : new (classOf(source))(source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength));
+    stack.set(source, clone);
+
+    return clone;
   }
 
   // instanceof instead of isDate(): an invalid date (new Date(NaN)) is still a date to clone
