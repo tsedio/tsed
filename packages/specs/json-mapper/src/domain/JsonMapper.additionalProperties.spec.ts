@@ -67,6 +67,47 @@ class HookModel {
   skipped: string;
 }
 
+class Base {
+  protected _level: number = 0;
+
+  get level() {
+    return this._level;
+  }
+
+  set level(value: number) {
+    this._level = value;
+  }
+
+  get readOnly() {
+    return "computed";
+  }
+
+  canEdit() {
+    return false;
+  }
+}
+
+@AdditionalProperties(true)
+class OpenModelWithMethods extends Base {
+  owner: string = "default";
+
+  canDelete() {
+    return false;
+  }
+}
+
+class Extra {
+  @Property()
+  id: string;
+}
+
+@AdditionalProperties(Extra)
+class TypedModelWithMethods extends Base {
+  canDelete() {
+    return false;
+  }
+}
+
 describe("JsonMapper: additional properties", () => {
   describe("deserialize, additionalProperties option", () => {
     it("should copy the unknown keys only, without overwriting the declared properties", () => {
@@ -198,6 +239,27 @@ describe("JsonMapper: additional properties", () => {
       expect(deserializer.map({skipped: "raw"}, {type: HookModel}).skipped).toEqual("raw");
     });
 
+    it("should not overwrite the methods of the model", () => {
+      const result = new JsonDeserializer().map(
+        {canEdit: true, canDelete: true, toString: "a", readOnly: "b", extra: 1},
+        {type: OpenModelWithMethods}
+      );
+
+      expect(result.canEdit()).toBe(false);
+      expect(result.canDelete()).toBe(false);
+      expect(result.toString).toBe(Object.prototype.toString);
+      expect(result.readOnly).toEqual("computed");
+      expect(result.extra).toEqual(1);
+    });
+
+    it("should assign the inherited setters and the fields of the instance", () => {
+      const result = new JsonDeserializer().map({level: 2, owner: "a"}, {type: OpenModelWithMethods});
+
+      expect(result.level).toEqual(2);
+      expect(Object.hasOwn(result, "level")).toBe(false);
+      expect(result.owner).toEqual("a");
+    });
+
     it("should serialize the unknown keys, but not the declared ones", () => {
       const model = Object.assign(new OpenModel(), {id: "1", name: "a", extra: 1, other: {deep: true}});
 
@@ -205,6 +267,27 @@ describe("JsonMapper: additional properties", () => {
 
       expect(result).toEqual({id: "1", label: "a", extra: 1, other: {deep: true}});
       expect(Object.keys(result)).toEqual(["id", "label", "extra", "other"]);
+    });
+  });
+
+  describe("@AdditionalProperties(Model)", () => {
+    it("should not overwrite the methods of the model", () => {
+      const result = new JsonDeserializer().map(
+        {canEdit: {id: "1"}, canDelete: {id: "2"}, extra: {id: "3"}},
+        {type: TypedModelWithMethods}
+      );
+
+      expect(result.canEdit()).toBe(false);
+      expect(result.canDelete()).toBe(false);
+      expect(result.extra).toBeInstanceOf(Extra);
+      expect(result.extra.id).toEqual("3");
+    });
+
+    it("should assign the inherited setters", () => {
+      const result = new JsonDeserializer().map({level: {id: "1"}}, {type: TypedModelWithMethods});
+
+      expect(result.level).toBeInstanceOf(Extra);
+      expect(Object.hasOwn(result, "level")).toBe(false);
     });
   });
 });
