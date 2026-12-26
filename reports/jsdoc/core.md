@@ -20,6 +20,8 @@ How to use
 
 #### utils
 
+- [x] packages/core/src/utils/AnyToPromise.ts — `call()` and the new `run()` document what is returned synchronously and what returns a promise
+- [x] packages/core/src/utils/chain.ts — `chain` documents the same-tick and the promise paths, and the rejection without `onError`
 - [x] packages/core/src/utils/deepClone.ts — `deepClone` lists the supported values, primitive wrappers included
 - [x] packages/core/src/utils/isBoolean.ts — `isBoolean` is primitive only and points to `isBooleanOrBooleanClass` for constructors and wrappers
 - [x] packages/core/src/utils/mayBeThenable.ts — `mayBeThenable` tells whether `await` could adopt a value, without reading `then`
@@ -27,6 +29,10 @@ How to use
 - [x] packages/core/src/utils/classOf.ts — `classOf` holds the implementation and points to `typeOf` for external data; `getClass` is its deprecated alias
 - [x] packages/core/src/utils/typeOf.ts — `typeOf` reads the class from the prototype chain and ignores the own `constructor` / `prototype` keys that `classOf` reads
 - [x] packages/core/src/utils/http/redactHeaders.ts — `redactHeaders` copies only on a replaced value, accepts a single name and falls back to `DEFAULT_REDACTED_HEADERS` on invalid values; `RedactHeadersSetting` documents the list, function and `false` forms
+
+#### types
+
+- [x] packages/core/src/types/MaybePromise.ts — `MaybePromise` is a value or a promise of it, used by the same-tick APIs such as `chain`
 
 ---
 

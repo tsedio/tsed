@@ -109,7 +109,7 @@ describe("inject()", () => {
 
       expect(b1).not.toBe(b2);
       expect(ctx1.container.get(B)).toBe(b1);
-      await expect(runInContext(ctx1, () => s.getB())).resolves.toBe(b1);
+      expect(await runInContext(ctx1, () => s.getB())).toBe(b1);
     });
     it("should give the same REQUEST provider before and after an await in an async factory", async () => {
       class B {}
