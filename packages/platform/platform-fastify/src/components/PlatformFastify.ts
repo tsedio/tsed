@@ -45,7 +45,7 @@ function finishContext(this: ServerResponse) {
   const req: any = this.req;
   const $ctx: PlatformContext | undefined = req.$ctx;
 
-  // "error" may follow "finish": the context is finished once
+  // "error" or "close" may follow "finish": the context is finished once
   if (!$ctx) {
     return;
   }
@@ -181,6 +181,7 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
       // (and without Fastify logger), Fastify skips its own response listeners and hook runner.
       reply.raw.on("finish", finishContext);
       reply.raw.on("error", finishContext);
+      reply.raw.on("close", finishContext);
 
       if (!hooks.has("$onRequest")) {
         return done();
