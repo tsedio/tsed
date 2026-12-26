@@ -227,8 +227,8 @@ We can use this model with a Controller like that:
 
 ```typescript
 import {Controller, Inject} from "@tsed/common";
-import {BodyParamst} from "@tsed/platform-params";
-import {Post, Post, Get} from "@tsed/schema";
+import {BodyParams} from "@tsed/platform-params";
+import {Get, Post} from "@tsed/schema";
 
 @Controller("/users")
 export class UsersCtrl {
@@ -256,8 +256,8 @@ We can use the `@Transactional()` decorator, which will register a new request c
 inside the context.
 
 ```typescript
-import {BodyParamst} from "@tsed/platform-params";
-import {Post, Post, Get} from "@tsed/schema";
+import {BodyParams} from "@tsed/platform-params";
+import {Get, Post} from "@tsed/schema";
 import {Controller, Inject} from "@tsed/di";
 import {Transactional} from "@tsed/mikro-orm";
 
@@ -361,8 +361,8 @@ export class ExponentialBackoff implements RetryStrategy {
 Once a retry strategy is implemented, you can enable an automatic retry mechanism using the `@Transactional` decorator like that:
 
 ```typescript
-import {BodyParamst} from "@tsed/platform-params";
-import {Post, Post, Get} from "@tsed/schema";
+import {BodyParams} from "@tsed/platform-params";
+import {Get, Post} from "@tsed/schema";
 import {Controller, Inject} from "@tsed/di";
 import {Transactional} from "@tsed/mikro-orm";
 
