@@ -139,6 +139,10 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
         return async (request: IncomingMessage, _: ServerResponse, done: (err?: any) => void) => {
           const {$ctx} = request;
 
+          if (!$ctx) {
+            return;
+          }
+
           $ctx.next = done;
 
           const result = await runInContext($ctx, () => handler($ctx));
@@ -151,6 +155,10 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
       default:
         return async (request: FastifyRequest, _: FastifyReply, done: (err?: any) => void) => {
           const {$ctx} = request;
+
+          if (!$ctx) {
+            return;
+          }
 
           $ctx.next = done;
 
@@ -187,7 +195,18 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
         return done();
       }
 
-      $ctx.start().then(() => done(), done);
+      $ctx.start().then(
+        () => {
+          if ((request.raw as any).$ctx) {
+            done();
+          }
+        },
+        (err) => {
+          if ((request.raw as any).$ctx) {
+            done(err);
+          }
+        }
+      );
     });
 
     await rawApp.register(fastifyMiddie, {
