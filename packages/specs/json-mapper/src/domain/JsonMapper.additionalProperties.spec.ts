@@ -108,6 +108,16 @@ class TypedModelWithMethods extends Base {
   }
 }
 
+@AdditionalProperties(true)
+class OpenModelWithPrototypeField extends Base {
+  prototype: any = {};
+}
+
+@AdditionalProperties(Extra)
+class TypedModelWithPrototypeField extends Base {
+  prototype: any = {};
+}
+
 describe("JsonMapper: additional properties", () => {
   describe("deserialize, additionalProperties option", () => {
     it("should copy the unknown keys only, without overwriting the declared properties", () => {
@@ -260,6 +270,15 @@ describe("JsonMapper: additional properties", () => {
       expect(result.owner).toEqual("a");
     });
 
+    it("should assign the inherited setters when the instance has a prototype key", () => {
+      const result = new JsonDeserializer().map({level: 2, canEdit: true, readOnly: "b"}, {type: OpenModelWithPrototypeField});
+
+      expect(result.level).toEqual(2);
+      expect(Object.hasOwn(result, "level")).toBe(false);
+      expect(result.canEdit()).toBe(false);
+      expect(result.readOnly).toEqual("computed");
+    });
+
     it("should serialize the unknown keys, but not the declared ones", () => {
       const model = Object.assign(new OpenModel(), {id: "1", name: "a", extra: 1, other: {deep: true}});
 
@@ -285,6 +304,13 @@ describe("JsonMapper: additional properties", () => {
 
     it("should assign the inherited setters", () => {
       const result = new JsonDeserializer().map({level: {id: "1"}}, {type: TypedModelWithMethods});
+
+      expect(result.level).toBeInstanceOf(Extra);
+      expect(Object.hasOwn(result, "level")).toBe(false);
+    });
+
+    it("should assign the inherited setters when the instance has a prototype key", () => {
+      const result = new JsonDeserializer().map({level: {id: "1"}}, {type: TypedModelWithPrototypeField});
 
       expect(result.level).toBeInstanceOf(Extra);
       expect(Object.hasOwn(result, "level")).toBe(false);
