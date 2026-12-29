@@ -88,15 +88,19 @@ function shouldReturnObj(obj: any, source: any) {
     type === "boolean" ||
     type === "symbol" ||
     type === "function" ||
-    // primitive wrappers (new Boolean(), new Number(), new String()) and dates are leaf values
+    // primitive wrappers (new Boolean(), new Number(), new String()), dates, maps and sets are leaf values
     obj instanceof Boolean ||
     obj instanceof Number ||
     obj instanceof String ||
     obj instanceof Date ||
-    // nothing to merge obj into: undefined, null, a primitive or a date
+    obj instanceof Map ||
+    obj instanceof Set ||
+    // nothing to merge obj into: undefined, null, a primitive, a date, a map or a set
     source === null ||
     (sourceType !== "object" && sourceType !== "function") ||
-    source instanceof Date
+    source instanceof Date ||
+    source instanceof Map ||
+    source instanceof Set
   );
 }
 

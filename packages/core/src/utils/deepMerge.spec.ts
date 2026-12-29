@@ -27,6 +27,19 @@ describe("deepMerge", () => {
     });
   });
 
+  describe("issue #3617", () => {
+    it.each([
+      ["Map", new Map([["a", 1]]), new Map([["b", 2]])],
+      ["Set", new Set([1]), new Set([2])]
+    ])("should merge a %s as a leaf value", (_, source, obj) => {
+      expect(deepMerge(source, obj)).toBe(obj);
+      expect(deepMerge({a: 1}, obj)).toBe(obj);
+      expect(deepMerge(source, {a: 1})).toEqual({a: 1});
+      expect(deepMerge(source, undefined)).toBe(source);
+      expect((deepMerge({prop: source}, {prop: obj}) as any).prop).toBe(obj);
+    });
+  });
+
   describe("without reducers", () => {
     describe("when is an object", () => {
       it("should merge data (1)", () => {
