@@ -237,6 +237,21 @@ describe("PlatformCache", () => {
       expect(keys2).toEqual(["key", "key2"]);
     });
 
+    it("should match raw patterns against prefixed keys in getMatchingKeys/deleteMatchingKeys", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      vi.spyOn(cacheManager, "cachePrefix").mockReturnValue("TEST");
+      await cacheManager.set("TEST:user:1", "value1");
+      await cacheManager.set("TEST:user:2", "value2");
+
+      const matched = await cacheManager.getMatchingKeys("user:*");
+      expect(matched).toEqual(["TEST:user:1", "TEST:user:2"]);
+
+      const deleted = await cacheManager.deleteMatchingKeys("user:*");
+      expect(deleted).toEqual(["TEST:user:1", "TEST:user:2"]);
+      expect(await cacheManager.get("TEST:user:1")).toBeUndefined();
+    });
+
     describe("defaultKeyResolver()", () => {
       it("return the default key resolver from settings", () => {
         const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);

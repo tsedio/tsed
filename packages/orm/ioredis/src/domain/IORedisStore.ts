@@ -170,7 +170,7 @@ export class IORedisStore implements Store {
 
     for (const client of clients) {
       const clientKeyPrefix = typeof client.options?.keyPrefix === "string" ? client.options.keyPrefix : "";
-      const effectiveKeyPrefix = clientKeyPrefix || clusterKeyPrefix;
+      const effectiveKeyPrefix = clusterKeyPrefix || clientKeyPrefix;
       const matchPrefix = `${effectiveKeyPrefix}${prefix}`;
 
       if (!matchPrefix) {
@@ -178,6 +178,9 @@ export class IORedisStore implements Store {
         continue;
       }
 
+      const useClusterDeleter = isCluster && Boolean(clientKeyPrefix) && clientKeyPrefix !== effectiveKeyPrefix;
+      const deleter = useClusterDeleter ? this.redisCache : client;
+      const stripPrefix = useClusterDeleter ? clusterKeyPrefix : clientKeyPrefix;
       const pattern = `${escapeGlob(matchPrefix)}*`;
       let cursor = "0";
 
@@ -186,12 +189,12 @@ export class IORedisStore implements Store {
         cursor = String(nextCursor);
 
         if (keys.length) {
-          // Only strip clientKeyPrefix when the deleting client itself prepends keyPrefix on unlink()/del()
-          const normalizedKeys = clientKeyPrefix
-            ? keys.map((key: string) => (key.startsWith(clientKeyPrefix) ? key.slice(clientKeyPrefix.length) : key))
+          // Strip only the keyPrefix that the deleting client itself prepends on unlink()/del()
+          const normalizedKeys = stripPrefix
+            ? keys.map((key: string) => (key.startsWith(stripPrefix) ? key.slice(stripPrefix.length) : key))
             : keys;
 
-          await this.unlinkBatch(client, normalizedKeys, isCluster);
+          await this.unlinkBatch(deleter, normalizedKeys, isCluster);
         }
       } while (cursor !== "0");
     }
@@ -214,7 +217,7 @@ export class IORedisStore implements Store {
   }
 
   keys(pattern: string = "*") {
-    return this.redisCache.keys(this.formatKey(pattern));
+    return this.redisCache.keys(this.formatPattern(pattern));
   }
 
   ttl(key: string) {
@@ -233,6 +236,22 @@ export class IORedisStore implements Store {
     }
 
     return `${prefix}${key}`;
+  }
+
+  private formatPattern(pattern: string) {
+    const prefix = this.getKeyPrefix();
+
+    if (!prefix) {
+      return pattern;
+    }
+
+    const escapedPrefix = escapeGlob(prefix);
+
+    if (pattern.startsWith(prefix)) {
+      return `${escapedPrefix}${pattern.slice(prefix.length)}`;
+    }
+
+    return `${escapedPrefix}${pattern}`;
   }
 
   private getTtl(ttl?: number) {

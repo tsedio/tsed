@@ -558,6 +558,56 @@ describe("RedisStore", () => {
       expect(map.get("{same}:item")).toEqual('"unrelated"');
     });
 
+    it("should match cluster write keyPrefix and delete via cluster client when master keyPrefix differs", async () => {
+      const appMap = new Map<string, string>([
+        ["app:cache:item", '"delete-me"'],
+        ["node:cache:other", '"keep-node"']
+      ]);
+      const masterNode = {
+        options: {keyPrefix: "node:"},
+        scan: vi.fn(async (_cursor: string, _m: string, pattern: string) => {
+          const p = pattern.replace(/\*$/, "");
+          return ["0", [...appMap.keys()].filter((k) => k.startsWith(p))] as [string, string[]];
+        }),
+        unlink: vi.fn(async (key: string) => {
+          appMap.delete(`node:${key}`);
+          return 1;
+        })
+      };
+      const cluster = {
+        status: "ready",
+        options: {keyPrefix: "app:"},
+        nodes: vi.fn(() => [masterNode]),
+        unlink: vi.fn(async (key: string) => {
+          appMap.delete(`app:${key}`);
+          return 1;
+        })
+      };
+
+      const store = new IORedisStore({redisInstance: cluster as any, prefix: "cache:"});
+      await store.reset();
+
+      expect(cluster.unlink).toHaveBeenCalledWith("cache:item");
+      expect(masterNode.unlink).not.toHaveBeenCalled();
+      expect(appMap.has("app:cache:item")).toBe(false);
+      expect(appMap.get("node:cache:other")).toEqual('"keep-node"');
+    });
+
+    it("should escape glob metacharacters in store prefix when listing keys()", async () => {
+      const keysSpy = vi.fn(async () => ["v1[prod]:item"]);
+      const client = {
+        options: {},
+        keys: keysSpy
+      };
+      const store = new IORedisStore({redisInstance: client as any, prefix: "v1[prod]"});
+
+      await store.keys();
+      await store.keys("v1[prod]:item*");
+
+      expect(keysSpy).toHaveBeenNthCalledWith(1, "v1\\[prod\\]:*");
+      expect(keysSpy).toHaveBeenNthCalledWith(2, "v1\\[prod\\]:item*");
+    });
+
     it("should wait for cluster readiness before collecting masters and throw if no masters exist", async () => {
       const listeners: Record<string, (() => void)[]> = {};
       const m1 = {

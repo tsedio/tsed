@@ -220,8 +220,11 @@ export class PlatformCache {
    */
   async getMatchingKeys(patterns: string): Promise<string[]> {
     const [keys, {default: micromatch}] = await Promise.all([this.keys(), import("micromatch")]);
+    const rawPrefix = this.cachePrefix();
+    const prefix = rawPrefix ? (rawPrefix.endsWith(":") ? rawPrefix : `${rawPrefix}:`) : "";
+    const matchPatterns = prefix && !patterns.startsWith(prefix) ? [patterns, `${prefix}${patterns}`] : patterns;
 
-    return micromatch(keys, patterns);
+    return micromatch(keys, matchPatterns);
   }
 
   async deleteMatchingKeys(patterns: string): Promise<string[]> {

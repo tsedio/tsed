@@ -340,4 +340,33 @@ describe("RedisStore", () => {
     const err = await catchAsyncError(() => failingStore.reset());
     expect(err?.message).toEqual("ECONNREFUSED");
   });
+
+  it("should clear stale rejected startup connectPromise after client recovers and escape prefix in keys()", async () => {
+    const {createClient} = await import("redis");
+    const keysSpy = vi.fn(async () => ["v1[prod]:item"]);
+    const flushDb = vi.fn(async () => "OK");
+    const recoveringClient: any = {
+      isReady: false,
+      isOpen: false,
+      connect: vi.fn(() => Promise.reject(new Error("ECONNREFUSED"))),
+      flushDb,
+      keys: keysSpy
+    };
+    (createClient as any).mockReturnValueOnce(recoveringClient);
+
+    const store = new RedisStore({socket: {host: "127.0.0.1", port: 6379}});
+    expect((await catchAsyncError(() => store.reset()))?.message).toEqual("ECONNREFUSED");
+
+    // Simulate successful later recovery
+    recoveringClient.isReady = true;
+    recoveringClient.isOpen = true;
+    await store.reset();
+    expect(flushDb).toHaveBeenCalledTimes(1);
+
+    const prefixedStore = new RedisStore({redisInstance: recoveringClient, prefix: "v1[prod]"});
+    await prefixedStore.keys();
+    await prefixedStore.keys("v1[prod]:item*");
+    expect(keysSpy).toHaveBeenNthCalledWith(1, "v1\\[prod\\]:*");
+    expect(keysSpy).toHaveBeenNthCalledWith(2, "v1\\[prod\\]:item*");
+  });
 });

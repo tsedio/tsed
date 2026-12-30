@@ -141,12 +141,18 @@ export class RedisStore implements Store {
   }
 
   async reset() {
+    const redisCache = this.redisCache as any;
+
     if (this.connectPromise) {
-      await this.connectPromise;
+      if (redisCache.isReady || redisCache.isOpen) {
+        this.connectPromise = undefined;
+      } else {
+        await this.connectPromise;
+        this.connectPromise = undefined;
+      }
     }
 
     const prefix = this.getKeyPrefix();
-    const redisCache = this.redisCache as any;
     const isCluster = Array.isArray(redisCache.masters) && typeof redisCache.nodeClient === "function";
 
     if (isCluster && !redisCache.masters.length) {
@@ -198,7 +204,7 @@ export class RedisStore implements Store {
   }
 
   keys(pattern: string = "*") {
-    return this.redisCache.keys(this.formatKey(pattern));
+    return this.redisCache.keys(this.formatPattern(pattern));
   }
 
   ttl(key: string) {
@@ -217,6 +223,22 @@ export class RedisStore implements Store {
     }
 
     return `${prefix}${key}`;
+  }
+
+  private formatPattern(pattern: string) {
+    const prefix = this.getKeyPrefix();
+
+    if (!prefix) {
+      return pattern;
+    }
+
+    const escapedPrefix = escapeGlob(prefix);
+
+    if (pattern.startsWith(prefix)) {
+      return `${escapedPrefix}${pattern.slice(prefix.length)}`;
+    }
+
+    return `${escapedPrefix}${pattern}`;
   }
 
   private getTtl(ttl?: number) {
