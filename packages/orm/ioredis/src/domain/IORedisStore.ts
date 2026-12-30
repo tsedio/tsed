@@ -8,8 +8,11 @@ export interface RedisClusterConfig {
 }
 
 const getVal = (value: unknown) => JSON.stringify(value) || '"undefined"';
+const RESET_SCAN_COUNT = 100;
+const escapeGlob = (value: string) => value.replace(/([*?[\]\\])/g, "\\$1");
 
-export type IORedisStoreCtrOptions = (RedisOptions | {clusterConfig: RedisClusterConfig}) & Config & {redisInstance?: Redis | Cluster};
+export type IORedisStoreCtrOptions = (RedisOptions | {clusterConfig: RedisClusterConfig}) &
+  Config & {redisInstance?: Redis | Cluster; prefix?: string};
 
 export class IORedisStore implements Store {
   public name = "redis";
@@ -30,7 +33,10 @@ export class IORedisStore implements Store {
         ? new ioredis.Redis.Cluster(options.clusterConfig.nodes, options.clusterConfig.options)
         : new ioredis.Redis(options));
 
-    this.storeArgs = this.redisCache.options;
+    this.storeArgs = {
+      ...(this.redisCache.options || {}),
+      ...options
+    };
     this.isCacheable = this.isCacheableValue =
       this.storeArgs.isCacheable || this.storeArgs.isCacheableValue || ((value: any) => value !== undefined && value !== null);
   }
@@ -106,7 +112,52 @@ export class IORedisStore implements Store {
   }
 
   async reset() {
-    await this.redisCache.flushall();
+    const keyPrefix = typeof this.redisCache.options?.keyPrefix === "string" ? this.redisCache.options.keyPrefix : "";
+    const prefix = typeof this.storeArgs?.prefix === "string" ? this.storeArgs.prefix : "";
+    const matchPrefix = `${keyPrefix}${prefix}`;
+    const isCluster = typeof (this.redisCache as any).nodes === "function";
+    const clients: any[] = isCluster ? (this.redisCache as any).nodes("master") : [this.redisCache];
+
+    if (!matchPrefix) {
+      await Promise.all(clients.map((client) => client.flushdb()));
+      return;
+    }
+
+    const pattern = `${escapeGlob(matchPrefix)}*`;
+
+    for (const client of clients) {
+      let cursor = "0";
+
+      do {
+        const [nextCursor, keys] = await client.scan(cursor, "MATCH", pattern, "COUNT", RESET_SCAN_COUNT);
+        cursor = String(nextCursor);
+
+        if (keys.length) {
+          // ioredis scan() returns keys including keyPrefix, while unlink()/del() prepend keyPrefix again
+          const normalizedKeys = keyPrefix
+            ? keys.map((key: string) => (key.startsWith(keyPrefix) ? key.slice(keyPrefix.length) : key))
+            : keys;
+
+          await this.unlinkBatch(client, normalizedKeys, isCluster);
+        }
+      } while (cursor !== "0");
+    }
+  }
+
+  private async unlinkBatch(client: any, keys: string[], isCluster: boolean) {
+    const removeOne = (key: string) => (typeof client.unlink === "function" ? client.unlink(key) : client.del(key));
+    const removeMany = (batch: string[]) => (typeof client.unlink === "function" ? client.unlink(...batch) : client.del(...batch));
+
+    for (let i = 0; i < keys.length; i += RESET_SCAN_COUNT) {
+      const batch = keys.slice(i, i + RESET_SCAN_COUNT);
+
+      if (isCluster) {
+        // Multi-key UNLINK/DEL rejects keys across hash slots on Redis Cluster with CROSSSLOT
+        await Promise.all(batch.map(removeOne));
+      } else {
+        await removeMany(batch);
+      }
+    }
   }
 
   keys(pattern: string = "*") {

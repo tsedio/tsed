@@ -9,9 +9,11 @@ export interface RedisClusterConfig {
 }
 
 const getVal = (value: unknown) => JSON.stringify(value) || '"undefined"';
+const RESET_SCAN_COUNT = 100;
+const escapeGlob = (value: string) => value.replace(/([*?[\]\\])/g, "\\$1");
 
 export type RedisStoreCtrOptions = (Record<string, any> | {clusterConfig: RedisClusterConfig}) &
-  Config & {redisInstance?: RedisClientType | RedisClusterType<any, any>};
+  Config & {redisInstance?: RedisClientType | RedisClusterType<any, any>; prefix?: string};
 
 export class RedisStore implements Store {
   public name = "redis";
@@ -120,7 +122,51 @@ export class RedisStore implements Store {
   }
 
   async reset() {
-    await (this.redisCache as any).flushAll();
+    const prefix = typeof this.storeArgs?.prefix === "string" ? this.storeArgs.prefix : "";
+    const redisCache = this.redisCache as any;
+    const isCluster = Array.isArray(redisCache.masters) && typeof redisCache.nodeClient === "function";
+    const clients: any[] = isCluster
+      ? await Promise.all(redisCache.masters.map((master: any) => redisCache.nodeClient(master)))
+      : [redisCache];
+
+    if (!prefix) {
+      await Promise.all(clients.map((client) => client.flushDb()));
+      return;
+    }
+
+    const pattern = `${escapeGlob(prefix)}*`;
+
+    for (const client of clients) {
+      let cursor: string | number = "0";
+
+      do {
+        const result: {cursor: string | number; keys: string[]} = await client.scan(cursor, {
+          MATCH: pattern,
+          COUNT: RESET_SCAN_COUNT
+        });
+        cursor = result.cursor;
+
+        if (result.keys.length) {
+          await this.unlinkBatch(client, result.keys, isCluster);
+        }
+      } while (String(cursor) !== "0");
+    }
+  }
+
+  private async unlinkBatch(client: any, keys: string[], isCluster: boolean) {
+    const removeOne = (key: string) => (typeof client.unlink === "function" ? client.unlink(key) : client.del(key));
+    const removeMany = (batch: string[]) => (typeof client.unlink === "function" ? client.unlink(batch) : client.del(...batch));
+
+    for (let i = 0; i < keys.length; i += RESET_SCAN_COUNT) {
+      const batch = keys.slice(i, i + RESET_SCAN_COUNT);
+
+      if (isCluster) {
+        // Multi-key UNLINK/DEL rejects keys across hash slots on Redis Cluster with CROSSSLOT
+        await Promise.all(batch.map(removeOne));
+      } else {
+        await removeMany(batch);
+      }
+    }
   }
 
   keys(pattern: string = "*") {

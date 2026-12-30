@@ -24,9 +24,31 @@ vi.mock("redis", () => {
         return Promise.resolve("OK");
       }),
       mGet: vi.fn((keys: string[]) => Promise.resolve(keys.map((key) => cache.get(key)?.value))),
-      del: vi.fn((...keys: string[]) => {
-        keys.forEach((key) => cache.delete(key));
+      del: vi.fn((...keys: (string | string[])[]) => {
+        keys.flat().forEach((key) => cache.delete(key));
         return Promise.resolve(1);
+      }),
+      unlink: vi.fn((keys: string | string[]) => {
+        ([] as string[]).concat(keys).forEach((key) => cache.delete(key));
+        return Promise.resolve(1);
+      }),
+      scan: vi.fn((cursor: string | number, options?: {MATCH?: string; COUNT?: number}) => {
+        const pattern = options?.MATCH || "*";
+        const escaped = pattern
+          .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+          .replace(/\*/g, ".*")
+          .replace(/\?/g, ".");
+        const regex = new RegExp(`^${escaped}$`);
+        const allKeys = [...cache.keys()].filter((k) => regex.test(k));
+        const start = Number(cursor) || 0;
+        const pageSize = options?.COUNT && options.COUNT > 0 ? options.COUNT : allKeys.length || 1;
+        const page = allKeys.slice(start, start + pageSize);
+        const next = start + pageSize < allKeys.length ? String(start + pageSize) : "0";
+        return Promise.resolve({cursor: next, keys: page});
+      }),
+      flushDb: vi.fn(() => {
+        cache.clear();
+        return Promise.resolve("OK");
       }),
       flushAll: vi.fn(() => {
         cache.clear();
@@ -116,5 +138,117 @@ describe("RedisStore", () => {
 
     expect(await redisCache.store.ttl("foo")).toEqual(300);
     expect(await redisCache.store.ttl("foo2")).toEqual(300);
+  });
+
+  it("should flush only the current db (not flushAll) when no prefix is configured", async () => {
+    const client = redisCache.store.client as any;
+    client.flushDb.mockClear();
+    client.flushAll.mockClear();
+
+    await redisCache.set("foo", "bar");
+    await redisCache.reset();
+
+    expect(client.flushDb).toHaveBeenCalledTimes(1);
+    expect(client.flushAll).not.toHaveBeenCalled();
+  });
+
+  it("should scan and unlink only prefixed cache keys without deleting non-cache keys", async () => {
+    const sharedClient = redisCache.store.client as any;
+    sharedClient.flushAll.mockClear();
+    sharedClient.flushDb.mockClear();
+    sharedClient.scan.mockClear();
+    sharedClient.unlink.mockClear();
+
+    const store = new RedisStore({
+      redisInstance: sharedClient,
+      prefix: "cache:",
+      ttl: 60
+    });
+
+    await sharedClient.set("session:123", '"keep-session"');
+    await sharedClient.set("oidc:token", '"keep-oidc"');
+    await store.set("cache:item1", "v1");
+    await store.set("cache:item2", "v2");
+
+    await store.reset();
+
+    expect(sharedClient.flushAll).not.toHaveBeenCalled();
+    expect(sharedClient.flushDb).not.toHaveBeenCalled();
+    expect(sharedClient.scan).toHaveBeenCalledWith("0", {MATCH: "cache:*", COUNT: 100});
+    expect(sharedClient.unlink).toHaveBeenCalledWith(["cache:item1", "cache:item2"]);
+    expect(await sharedClient.get("session:123")).toEqual('"keep-session"');
+    expect(await sharedClient.get("oidc:token")).toEqual('"keep-oidc"');
+    expect(await store.get("cache:item1")).toBeUndefined();
+    expect(await store.get("cache:item2")).toBeUndefined();
+  });
+
+  it("should scan each master node and unlink keys individually on a cluster to avoid CROSSSLOT errors", async () => {
+    const makeMaster = (initial: [string, string][]) => {
+      const map = new Map(initial);
+      return {
+        map,
+        scan: vi.fn(async (_cursor: string, opts: {MATCH: string}) => {
+          const prefix = opts.MATCH.replace(/\*$/, "");
+          return {cursor: "0", keys: [...map.keys()].filter((k) => k.startsWith(prefix))};
+        }),
+        unlink: vi.fn(async (key: string | string[]) => {
+          if (Array.isArray(key) && key.length > 1) {
+            throw new Error("CROSSSLOT Keys in request don't hash to the same slot");
+          }
+          ([] as string[]).concat(key).forEach((k) => map.delete(k));
+          return 1;
+        })
+      };
+    };
+
+    const m1 = makeMaster([
+      ["cache:a", '"1"'],
+      ["cache:b", '"2"'],
+      ["session:1", '"keep"']
+    ]);
+    const m2 = makeMaster([
+      ["cache:c", '"3"'],
+      ["bull:job", '"keep2"']
+    ]);
+    const cluster = {
+      masters: [{id: "m1"}, {id: "m2"}],
+      nodeClient: vi.fn(async (m: {id: string}) => (m.id === "m1" ? m1 : m2))
+    };
+
+    const store = new RedisStore({
+      redisInstance: cluster as any,
+      prefix: "cache:"
+    });
+
+    await store.reset();
+
+    expect(cluster.nodeClient).toHaveBeenCalledTimes(2);
+    expect([...m1.map.keys()]).toEqual(["session:1"]);
+    expect([...m2.map.keys()]).toEqual(["bull:job"]);
+  });
+
+  it("should escape glob characters in prefix, paginate multi-cursor scans, and fall back to del when unlink is unavailable", async () => {
+    const pages = [
+      {cursor: "1", keys: ["v1[prod]:a"]},
+      {cursor: "0", keys: ["v1[prod]:b"]}
+    ];
+    const del = vi.fn(async () => 1);
+    const scan = vi.fn(async () => pages.shift()!);
+    const client = {
+      scan,
+      del
+    };
+
+    const store = new RedisStore({
+      redisInstance: client as any,
+      prefix: "v1[prod]:"
+    });
+
+    await store.reset();
+
+    expect(scan).toHaveBeenNthCalledWith(1, "0", {MATCH: "v1\\[prod\\]:*", COUNT: 100});
+    expect(scan).toHaveBeenNthCalledWith(2, "1", {MATCH: "v1\\[prod\\]:*", COUNT: 100});
+    expect(del).toHaveBeenNthCalledWith(1, "v1[prod]:a");
+    expect(del).toHaveBeenNthCalledWith(2, "v1[prod]:b");
   });
 });
