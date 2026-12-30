@@ -252,6 +252,18 @@ describe("PlatformCache", () => {
       expect(await cacheManager.get("TEST:user:1")).toBeUndefined();
     });
 
+    it("should escape micromatch metacharacters in cache.prefix during getMatchingKeys", async () => {
+      const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);
+
+      vi.spyOn(cacheManager, "cachePrefix").mockReturnValue("v1?{a,b}(prod)");
+      await cacheManager.set("v1?{a,b}(prod):user:1", "keep-match");
+      await cacheManager.set("v1Xa(prod):user:1", "unrelated-wildcard");
+      await cacheManager.set("v1?b(prod):user:1", "unrelated-brace");
+
+      const matched = await cacheManager.getMatchingKeys("user:*");
+      expect(matched).toEqual(["v1?{a,b}(prod):user:1"]);
+    });
+
     describe("defaultKeyResolver()", () => {
       it("return the default key resolver from settings", () => {
         const cacheManager = PlatformTest.get<PlatformCache>(PlatformCache);

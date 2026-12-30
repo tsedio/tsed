@@ -304,6 +304,8 @@ describe("RedisStore", () => {
     };
     let resolveConnect!: () => void;
     const ownedCluster: any = {
+      isOpen: true,
+      isReady: false,
       masters: [] as any[],
       nodeClient: vi.fn(async () => m1),
       connect: vi.fn(
@@ -311,6 +313,7 @@ describe("RedisStore", () => {
           new Promise<void>((resolve) => {
             resolveConnect = () => {
               ownedCluster.masters = [{id: "m1"}];
+              ownedCluster.isReady = true;
               resolve();
             };
           })

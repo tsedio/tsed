@@ -144,11 +144,19 @@ export class RedisStore implements Store {
     const redisCache = this.redisCache as any;
 
     if (this.connectPromise) {
-      if (redisCache.isReady || redisCache.isOpen) {
+      if (redisCache.isReady) {
         this.connectPromise = undefined;
       } else {
-        await this.connectPromise;
-        this.connectPromise = undefined;
+        try {
+          await this.connectPromise;
+          this.connectPromise = undefined;
+        } catch (error) {
+          if (redisCache.isReady || redisCache.isOpen) {
+            this.connectPromise = undefined;
+          } else {
+            throw error;
+          }
+        }
       }
     }
 
