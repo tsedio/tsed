@@ -114,6 +114,14 @@ describe("PlatformMulterMiddleware", () => {
     expect(multer.fields.mock.calls).toEqual([[[{name: "file1", maxCount: undefined}]], [[{name: "file2", maxCount: undefined}]]]);
     expect(multerMiddleware).toHaveBeenCalledTimes(4);
   });
+  it("should create the multer middleware once when the first uploads overlap", async () => {
+    const {middleware, ctx, multerModuleFactory, multerMiddleware} = await getFixture({});
+
+    await Promise.all([middleware.use(ctx), middleware.use(ctx), middleware.use(ctx)]);
+
+    expect(multerModuleFactory.get).toHaveBeenCalledTimes(1);
+    expect(multerMiddleware).toHaveBeenCalledTimes(3);
+  });
   it("should create the multer middleware again after an error", async () => {
     const {middleware, ctx, multerModuleFactory, multerMiddleware} = await getFixture({});
 

@@ -11,11 +11,11 @@ import {MulterException} from "../errors/MulterException.js";
  */
 export class PlatformMulterMiddleware implements MiddlewareMethods {
   // multer creates the upload directory synchronously each time it's called
-  #middlewares = new WeakMap<JsonMethodStore, any>();
+  #middlewares = new WeakMap<JsonMethodStore, Promise<any>>();
 
   async use(@Context() ctx: DIContext & {endpoint: JsonMethodStore}) {
     try {
-      const middleware = this.#middlewares.get(ctx.endpoint) || (await this.createMiddleware(ctx.endpoint));
+      const middleware = await this.getMiddleware(ctx.endpoint);
 
       return await middleware(ctx.getRequest(), ctx.getResponse());
     } catch (er) {
@@ -27,6 +27,18 @@ export class PlatformMulterMiddleware implements MiddlewareMethods {
 
       throw error;
     }
+  }
+
+  protected getMiddleware(endpoint: JsonMethodStore) {
+    let middleware = this.#middlewares.get(endpoint);
+
+    if (!middleware) {
+      middleware = this.createMiddleware(endpoint);
+      middleware.catch(() => this.#middlewares.delete(endpoint));
+      this.#middlewares.set(endpoint, middleware);
+    }
+
+    return middleware;
   }
 
   protected async createMiddleware(endpoint: JsonMethodStore) {
@@ -46,11 +58,8 @@ export class PlatformMulterMiddleware implements MiddlewareMethods {
     }
 
     const {get} = await inject<Promise<MULTER_MODULE>>(MULTER_MODULE);
-    const middleware: any = get(settings).fields(fields);
 
-    this.#middlewares.set(endpoint, middleware);
-
-    return middleware;
+    return get(settings).fields(fields);
   }
 }
 
