@@ -268,7 +268,7 @@ export class InjectorService {
       case ProviderScope.SINGLETON:
         return this.setToCache(provider, instance);
       case ProviderScope.REQUEST:
-        if (options.locals) {
+        if (options.locals && !options.rebuild) {
           options.locals.set(provider.token, instance);
 
           this.registerHooks(provider, options);

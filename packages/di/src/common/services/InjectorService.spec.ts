@@ -127,13 +127,14 @@ describe("InjectorService", () => {
 
         // WHEN
         const result1: any = inject(token, {locals, rebuild: true});
-        const result2: any = inject(token, {locals: new LocalsContainer()});
+        const result2: any = inject(token, {locals, rebuild: true});
+        const result3: any = inject(token, {locals: new LocalsContainer()});
 
         // THEN
         expect(result1).toBeInstanceOf(token);
         expect(result2).not.toBe(result1);
+        expect(result3).not.toBe(result2);
         expect(injector().has(token)).toEqual(false);
-        expect(locals.has(token)).toEqual(scope === ProviderScope.REQUEST);
       });
     });
     describe("when provider is a REQUEST", () => {
