@@ -251,4 +251,93 @@ describe("RedisStore", () => {
     expect(del).toHaveBeenNthCalledWith(1, "v1[prod]:a");
     expect(del).toHaveBeenNthCalledWith(2, "v1[prod]:b");
   });
+
+  it("should apply store prefix consistently across set/get/del/reset without double-prefixing PlatformCache keys", async () => {
+    const sharedClient = redisCache.store.client as any;
+    const store = new RedisStore({
+      redisInstance: sharedClient,
+      prefix: "myPrefix",
+      ttl: 60
+    });
+
+    await sharedClient.set("session:123", '"keep-session"');
+    await sharedClient.set("myPrefixOther:1", '"keep-sibling-prefix"');
+    await store.set("item", "direct-val");
+    await store.set("myPrefix:MyService:get:1", "pc-val");
+
+    expect(await sharedClient.get("myPrefix:item")).toEqual('"direct-val"');
+    expect(await sharedClient.get("myPrefix:MyService:get:1")).toEqual('"pc-val"');
+    expect(await store.get("item")).toEqual("direct-val");
+    expect(await store.get("myPrefix:MyService:get:1")).toEqual("pc-val");
+
+    await store.reset();
+
+    expect(await store.get("item")).toBeUndefined();
+    expect(await store.get("myPrefix:MyService:get:1")).toBeUndefined();
+    expect(await sharedClient.get("session:123")).toEqual('"keep-session"');
+    expect(await sharedClient.get("myPrefixOther:1")).toEqual('"keep-sibling-prefix"');
+  });
+
+  it("should not reconnect a supplied redisInstance and should throw if cluster masters are empty on reset", async () => {
+    const connectSpy = vi.fn(() => Promise.reject(new Error("Cluster already open")));
+    const emptyCluster = {
+      connect: connectSpy,
+      masters: [],
+      nodeClient: vi.fn()
+    };
+
+    const store = new RedisStore({
+      redisInstance: emptyCluster as any,
+      prefix: "cache:"
+    });
+
+    expect(connectSpy).not.toHaveBeenCalled();
+
+    const err = await catchAsyncError(() => store.reset());
+    expect(err?.message).toEqual("Cannot reset the Redis cluster: no master nodes are available");
+  });
+
+  it("should await owned cluster connection on reset and propagate connection failures", async () => {
+    const {createCluster} = await import("redis");
+    const m1 = {
+      flushDb: vi.fn(async () => "OK")
+    };
+    let resolveConnect!: () => void;
+    const ownedCluster: any = {
+      masters: [] as any[],
+      nodeClient: vi.fn(async () => m1),
+      connect: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveConnect = () => {
+              ownedCluster.masters = [{id: "m1"}];
+              resolve();
+            };
+          })
+      )
+    };
+    (createCluster as any).mockReturnValueOnce(ownedCluster);
+
+    const store = new RedisStore({
+      clusterConfig: {nodes: [{url: "redis://127.0.0.1:7000"}] as any}
+    });
+
+    const resetPromise = store.reset();
+    resolveConnect();
+    await resetPromise;
+    expect(m1.flushDb).toHaveBeenCalledTimes(1);
+
+    const failingCluster: any = {
+      masters: [],
+      nodeClient: vi.fn(),
+      connect: vi.fn(() => Promise.reject(new Error("ECONNREFUSED")))
+    };
+    (createCluster as any).mockReturnValueOnce(failingCluster);
+
+    const failingStore = new RedisStore({
+      clusterConfig: {nodes: [{url: "redis://127.0.0.1:7000"}] as any}
+    });
+    const err = await catchAsyncError(() => failingStore.reset());
+    expect(err?.message).toEqual("ECONNREFUSED");
+  });
 });

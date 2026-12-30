@@ -504,6 +504,99 @@ describe("RedisStore", () => {
       expect(del).toHaveBeenNthCalledWith(1, "v1[prod]:a");
       expect(del).toHaveBeenNthCalledWith(2, "v1[prod]:b");
     });
+
+    it("should apply store prefix consistently across set/get/del/reset without double-prefixing PlatformCache keys", async () => {
+      const sharedClient = new Redis({host: "127.0.0.1", port: 6379});
+      const store = new IORedisStore({
+        redisInstance: sharedClient,
+        prefix: "myPrefix",
+        ttl: 60
+      });
+
+      await sharedClient.set("session:123", '"keep-session"');
+      await sharedClient.set("myPrefixOther:1", '"keep-sibling-prefix"');
+      await store.set("item", "direct-val");
+      await store.set("myPrefix:MyService:get:1", "pc-val");
+
+      expect(await sharedClient.get("myPrefix:item")).toEqual('"direct-val"');
+      expect(await sharedClient.get("myPrefix:MyService:get:1")).toEqual('"pc-val"');
+      expect(await store.get("item")).toEqual("direct-val");
+      expect(await store.get("myPrefix:MyService:get:1")).toEqual("pc-val");
+
+      await store.reset();
+
+      expect(await catchAsyncError(() => store.get("item"))).toBeDefined();
+      expect(await catchAsyncError(() => store.get("myPrefix:MyService:get:1"))).toBeDefined();
+      expect(await sharedClient.get("session:123")).toEqual('"keep-session"');
+      expect(await sharedClient.get("myPrefixOther:1")).toEqual('"keep-sibling-prefix"');
+    });
+
+    it("should normalize cluster unlink keys using each master node client keyPrefix rather than top-level cluster keyPrefix", async () => {
+      const map = new Map<string, string>([
+        ["app:{same}:item", '"cached"'],
+        ["{same}:item", '"unrelated"']
+      ]);
+      const masterNode = {
+        options: {},
+        scan: vi.fn(async () => ["0", ["app:{same}:item"]] as [string, string[]]),
+        unlink: vi.fn(async (key: string) => {
+          map.delete(key);
+          return 1;
+        })
+      };
+      const cluster = {
+        status: "ready",
+        options: {keyPrefix: "app:"},
+        nodes: vi.fn(() => [masterNode])
+      };
+
+      const store = new IORedisStore({redisInstance: cluster as any});
+      await store.reset();
+
+      expect(masterNode.unlink).toHaveBeenCalledWith("app:{same}:item");
+      expect(map.has("app:{same}:item")).toBe(false);
+      expect(map.get("{same}:item")).toEqual('"unrelated"');
+    });
+
+    it("should wait for cluster readiness before collecting masters and throw if no masters exist", async () => {
+      const listeners: Record<string, (() => void)[]> = {};
+      const m1 = {
+        options: {},
+        flushdb: vi.fn(async () => "OK")
+      };
+      let masters: any[] = [];
+      const connectingCluster: any = {
+        status: "connecting",
+        options: {},
+        on: vi.fn((event: string, fn: () => void) => {
+          listeners[event] = listeners[event] || [];
+          listeners[event].push(fn);
+        }),
+        removeListener: vi.fn((event: string, fn: () => void) => {
+          listeners[event] = (listeners[event] || []).filter((f) => f !== fn);
+        }),
+        nodes: vi.fn(() => masters)
+      };
+
+      const store = new IORedisStore({redisInstance: connectingCluster});
+      const resetPromise = store.reset();
+
+      masters = [m1];
+      connectingCluster.status = "ready";
+      listeners.ready.forEach((fn) => fn());
+
+      await resetPromise;
+      expect(m1.flushdb).toHaveBeenCalledTimes(1);
+
+      const emptyCluster = {
+        status: "ready",
+        options: {},
+        nodes: vi.fn(() => [])
+      };
+      const emptyStore = new IORedisStore({redisInstance: emptyCluster as any});
+      const err = await catchAsyncError(() => emptyStore.reset());
+      expect(err?.message).toEqual("Cannot reset the Redis cluster: no master nodes are available");
+    });
   });
 
   describe("ttl", () => {

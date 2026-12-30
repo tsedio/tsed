@@ -10,6 +10,47 @@ export interface RedisClusterConfig {
 const getVal = (value: unknown) => JSON.stringify(value) || '"undefined"';
 const RESET_SCAN_COUNT = 100;
 const escapeGlob = (value: string) => value.replace(/([*?[\]\\])/g, "\\$1");
+const normalizePrefix = (value: unknown): string => {
+  if (typeof value !== "string" || !value) {
+    return "";
+  }
+
+  return value.endsWith(":") ? value : `${value}:`;
+};
+
+const waitForClusterReady = (cluster: any): Promise<void> => {
+  if (!cluster.status || cluster.status === "ready") {
+    return Promise.resolve();
+  }
+
+  if (cluster.status === "wait") {
+    return cluster.connect();
+  }
+
+  if (cluster.status === "close" || cluster.status === "end") {
+    return Promise.reject(new Error(`Redis cluster is ${cluster.status}`));
+  }
+
+  return new Promise<void>((resolve, reject) => {
+    const cleanup = () => {
+      cluster.removeListener?.("ready", onReady);
+      cluster.removeListener?.("close", onClose);
+      cluster.removeListener?.("end", onClose);
+    };
+    const onReady = () => {
+      cleanup();
+      resolve();
+    };
+    const onClose = () => {
+      cleanup();
+      reject(new Error("Redis cluster closed before it became ready"));
+    };
+
+    cluster.on("ready", onReady);
+    cluster.on("close", onClose);
+    cluster.on("end", onClose);
+  });
+};
 
 export type IORedisStoreCtrOptions = (RedisOptions | {clusterConfig: RedisClusterConfig}) &
   Config & {redisInstance?: Redis | Cluster; prefix?: string};
@@ -55,17 +96,18 @@ export class IORedisStore implements Store {
     ttl = this.getTtl(ttl);
 
     const val = getVal(value);
+    const formattedKey = this.formatKey(key);
 
     if (ttl) {
-      await this.redisCache.setex(key, ttl, val);
+      await this.redisCache.setex(formattedKey, ttl, val);
       return;
     }
 
-    await this.redisCache.set(key, val);
+    await this.redisCache.set(formattedKey, val);
   }
 
   async get<T = any>(key: string, options?: any) {
-    const val = await this.redisCache.get(key);
+    const val = await this.redisCache.get(this.formatKey(key));
 
     if (val === undefined || val === null) {
       return undefined;
@@ -75,7 +117,7 @@ export class IORedisStore implements Store {
   }
 
   async del(key: string) {
-    await this.redisCache.del(key);
+    await this.redisCache.del(this.formatKey(key));
   }
 
   async mset(args: [string, unknown][], ttl?: number) {
@@ -87,7 +129,7 @@ export class IORedisStore implements Store {
       for (const [key, value] of args) {
         this.assertCacheable(value);
 
-        multi.setex(key, ttl, getVal(value));
+        multi.setex(this.formatKey(key), ttl, getVal(value));
       }
 
       await multi.exec();
@@ -96,36 +138,47 @@ export class IORedisStore implements Store {
         args.flatMap(([key, value]) => {
           this.assertCacheable(value);
 
-          return [key, getVal(value)] as [string, string];
+          return [this.formatKey(key), getVal(value)] as [string, string];
         })
       );
   }
 
   async mget(...args: string[]) {
-    const x = await this.redisCache.mget(args);
+    const x = await this.redisCache.mget(args.map((key) => this.formatKey(key)));
 
     return x.map((x) => (x === null || x === undefined ? undefined : (JSON.parse(x) as unknown)));
   }
 
   async mdel(...args: string[]) {
-    await this.redisCache.del(args);
+    await this.redisCache.del(args.map((key) => this.formatKey(key)));
   }
 
   async reset() {
-    const keyPrefix = typeof this.redisCache.options?.keyPrefix === "string" ? this.redisCache.options.keyPrefix : "";
-    const prefix = typeof this.storeArgs?.prefix === "string" ? this.storeArgs.prefix : "";
-    const matchPrefix = `${keyPrefix}${prefix}`;
+    const clusterKeyPrefix = typeof this.redisCache.options?.keyPrefix === "string" ? this.redisCache.options.keyPrefix : "";
+    const prefix = this.getKeyPrefix();
     const isCluster = typeof (this.redisCache as any).nodes === "function";
-    const clients: any[] = isCluster ? (this.redisCache as any).nodes("master") : [this.redisCache];
 
-    if (!matchPrefix) {
-      await Promise.all(clients.map((client) => client.flushdb()));
-      return;
+    if (isCluster) {
+      await waitForClusterReady(this.redisCache);
     }
 
-    const pattern = `${escapeGlob(matchPrefix)}*`;
+    const clients: any[] = isCluster ? (this.redisCache as any).nodes("master") : [this.redisCache];
+
+    if (isCluster && !clients.length) {
+      throw new Error("Cannot reset the Redis cluster: no master nodes are available");
+    }
 
     for (const client of clients) {
+      const clientKeyPrefix = typeof client.options?.keyPrefix === "string" ? client.options.keyPrefix : "";
+      const effectiveKeyPrefix = clientKeyPrefix || clusterKeyPrefix;
+      const matchPrefix = `${effectiveKeyPrefix}${prefix}`;
+
+      if (!matchPrefix) {
+        await client.flushdb();
+        continue;
+      }
+
+      const pattern = `${escapeGlob(matchPrefix)}*`;
       let cursor = "0";
 
       do {
@@ -133,9 +186,9 @@ export class IORedisStore implements Store {
         cursor = String(nextCursor);
 
         if (keys.length) {
-          // ioredis scan() returns keys including keyPrefix, while unlink()/del() prepend keyPrefix again
-          const normalizedKeys = keyPrefix
-            ? keys.map((key: string) => (key.startsWith(keyPrefix) ? key.slice(keyPrefix.length) : key))
+          // Only strip clientKeyPrefix when the deleting client itself prepends keyPrefix on unlink()/del()
+          const normalizedKeys = clientKeyPrefix
+            ? keys.map((key: string) => (key.startsWith(clientKeyPrefix) ? key.slice(clientKeyPrefix.length) : key))
             : keys;
 
           await this.unlinkBatch(client, normalizedKeys, isCluster);
@@ -161,11 +214,25 @@ export class IORedisStore implements Store {
   }
 
   keys(pattern: string = "*") {
-    return this.redisCache.keys(pattern);
+    return this.redisCache.keys(this.formatKey(pattern));
   }
 
   ttl(key: string) {
-    return this.redisCache.ttl(key);
+    return this.redisCache.ttl(this.formatKey(key));
+  }
+
+  private getKeyPrefix() {
+    return normalizePrefix(this.storeArgs?.prefix);
+  }
+
+  private formatKey(key: string) {
+    const prefix = this.getKeyPrefix();
+
+    if (!prefix || key.startsWith(prefix)) {
+      return key;
+    }
+
+    return `${prefix}${key}`;
   }
 
   private getTtl(ttl?: number) {

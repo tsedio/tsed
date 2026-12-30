@@ -11,6 +11,13 @@ export interface RedisClusterConfig {
 const getVal = (value: unknown) => JSON.stringify(value) || '"undefined"';
 const RESET_SCAN_COUNT = 100;
 const escapeGlob = (value: string) => value.replace(/([*?[\]\\])/g, "\\$1");
+const normalizePrefix = (value: unknown): string => {
+  if (typeof value !== "string" || !value) {
+    return "";
+  }
+
+  return value.endsWith(":") ? value : `${value}:`;
+};
 
 export type RedisStoreCtrOptions = (Record<string, any> | {clusterConfig: RedisClusterConfig}) &
   Config & {redisInstance?: RedisClientType | RedisClusterType<any, any>; prefix?: string};
@@ -24,16 +31,25 @@ export class RedisStore implements Store {
   public isCacheable;
   private redisCache: RedisClientType | RedisClusterType<any, any>;
   private storeArgs: any;
+  private connectPromise?: Promise<unknown>;
 
   constructor(options?: RedisStoreCtrOptions) {
     options = options || {};
 
-    this.redisCache =
-      options.redisInstance ||
-      ("clusterConfig" in options
-        ? (createCluster({rootNodes: options.clusterConfig.nodes, ...(options.clusterConfig.options || {})}) as any)
-        : (createClient(options as any) as any));
-    (this.redisCache as any).connect?.().catch(() => undefined);
+    if (options.redisInstance) {
+      this.redisCache = options.redisInstance;
+    } else {
+      this.redisCache =
+        "clusterConfig" in options
+          ? (createCluster({rootNodes: options.clusterConfig.nodes, ...(options.clusterConfig.options || {})}) as any)
+          : (createClient(options as any) as any);
+      const connectResult = (this.redisCache as any).connect?.();
+
+      if (connectResult && typeof connectResult.then === "function") {
+        this.connectPromise = connectResult;
+        connectResult.catch(() => undefined);
+      }
+    }
 
     this.storeArgs = options;
     this.isCacheable = this.isCacheableValue =
@@ -54,21 +70,22 @@ export class RedisStore implements Store {
     ttl = this.getTtl(ttl);
 
     const val = getVal(value);
+    const formattedKey = this.formatKey(key);
 
     if (ttl) {
       if ((this.redisCache as any).setEx) {
-        await (this.redisCache as any).setEx(key, ttl, val);
+        await (this.redisCache as any).setEx(formattedKey, ttl, val);
       } else {
-        await (this.redisCache as any).set(key, val, {EX: ttl});
+        await (this.redisCache as any).set(formattedKey, val, {EX: ttl});
       }
       return;
     }
 
-    await this.redisCache.set(key, val);
+    await this.redisCache.set(formattedKey, val);
   }
 
   async get<T = any>(key: string, options?: any) {
-    const val = await this.redisCache.get(key);
+    const val = await this.redisCache.get(this.formatKey(key));
 
     if (val === undefined || val === null) {
       return undefined;
@@ -78,7 +95,7 @@ export class RedisStore implements Store {
   }
 
   async del(key: string) {
-    await this.redisCache.del(key);
+    await this.redisCache.del(this.formatKey(key));
   }
 
   async mset(args: [string, unknown][], ttl?: number) {
@@ -90,10 +107,12 @@ export class RedisStore implements Store {
       for (const [key, value] of args) {
         this.assertCacheable(value);
 
+        const formattedKey = this.formatKey(key);
+
         if (multi.setEx) {
-          multi.setEx(key, ttl, getVal(value));
+          multi.setEx(formattedKey, ttl, getVal(value));
         } else {
-          multi.set(key, getVal(value), {EX: ttl});
+          multi.set(formattedKey, getVal(value), {EX: ttl});
         }
       }
 
@@ -103,7 +122,7 @@ export class RedisStore implements Store {
         args.reduce(
           (acc, [key, value]) => {
             this.assertCacheable(value);
-            acc[key] = getVal(value);
+            acc[this.formatKey(key)] = getVal(value);
             return acc;
           },
           {} as Record<string, string>
@@ -112,19 +131,28 @@ export class RedisStore implements Store {
   }
 
   async mget(...args: string[]) {
-    const x = await (this.redisCache as any).mGet(args);
+    const x = await (this.redisCache as any).mGet(args.map((key) => this.formatKey(key)));
 
     return x.map((x: any) => (x === null || x === undefined ? undefined : (JSON.parse(x) as unknown)));
   }
 
   async mdel(...args: string[]) {
-    await (this.redisCache as any).del(...(args as any[]));
+    await (this.redisCache as any).del(...(args.map((key) => this.formatKey(key)) as any[]));
   }
 
   async reset() {
-    const prefix = typeof this.storeArgs?.prefix === "string" ? this.storeArgs.prefix : "";
+    if (this.connectPromise) {
+      await this.connectPromise;
+    }
+
+    const prefix = this.getKeyPrefix();
     const redisCache = this.redisCache as any;
     const isCluster = Array.isArray(redisCache.masters) && typeof redisCache.nodeClient === "function";
+
+    if (isCluster && !redisCache.masters.length) {
+      throw new Error("Cannot reset the Redis cluster: no master nodes are available");
+    }
+
     const clients: any[] = isCluster
       ? await Promise.all(redisCache.masters.map((master: any) => redisCache.nodeClient(master)))
       : [redisCache];
@@ -170,11 +198,25 @@ export class RedisStore implements Store {
   }
 
   keys(pattern: string = "*") {
-    return this.redisCache.keys(pattern);
+    return this.redisCache.keys(this.formatKey(pattern));
   }
 
   ttl(key: string) {
-    return this.redisCache.ttl(key);
+    return this.redisCache.ttl(this.formatKey(key));
+  }
+
+  private getKeyPrefix() {
+    return normalizePrefix(this.storeArgs?.prefix);
+  }
+
+  private formatKey(key: string) {
+    const prefix = this.getKeyPrefix();
+
+    if (!prefix || key.startsWith(prefix)) {
+      return key;
+    }
+
+    return `${prefix}${key}`;
   }
 
   private getTtl(ttl?: number) {
