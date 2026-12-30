@@ -30,11 +30,18 @@ export class Writer {
   }
 
   /**
+   * Escape a value to write it as a string literal. JSON.stringify() alone would change the quotes of the generated code.
+   */
+  static quote(value: unknown) {
+    return `'${JSON.stringify(String(value)).slice(1, -1).replaceAll("'", "\\'")}'`;
+  }
+
+  /**
    * Condition true when `key` is none of the given values. It compares the key to each value instead of
    * calling `[...].includes(key)`, which allocates an array for every key it checks.
    */
   static notOneOf(key: string, values: Iterable<string>) {
-    return Array.from(values, (value) => `${key} !== '${value}'`).join(" && ");
+    return Array.from(values, (value) => `${key} !== ${Writer.quote(value)}`).join(" && ");
   }
 
   static options(...args: string[]) {
