@@ -6964,8 +6964,8 @@ packages:
     resolution: {integrity: sha512-w+liuBySifrstuHbFrHoHAEyVnDFVib+073q8AeAJ/qqJfvFvAwUPLLtNohR/WDVRgSasfXtl3dcNuVJWN+rjg==}
     engines: {node: '>=18.0.0'}
 
-  '@grpc/grpc-js@1.14.4':
-    resolution: {integrity: sha512-k9Dj3DV/itK9D06Y8f190Qgop7/Ui+D0njFV3LHMPwPT75DpXLQohE9Wmz0QElrJnzsjB7KPWiKJbOl7IPDArQ==}
+  '@grpc/grpc-js@1.14.7':
+    resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
     engines: {node: '>=12.10.0'}
 
   '@grpc/proto-loader@0.7.13':
@@ -23940,7 +23940,7 @@ snapshots:
       '@repeaterjs/repeater': 3.0.6
       tslib: 2.8.1
 
-  '@grpc/grpc-js@1.14.4':
+  '@grpc/grpc-js@1.14.7':
     dependencies:
       '@grpc/proto-loader': 0.8.1
       '@js-sdsl/ordered-map': 4.4.2
@@ -26715,7 +26715,7 @@ snapshots:
 
   '@temporalio/client@1.13.0':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@temporalio/common': 1.13.0
       '@temporalio/proto': 1.13.0
       abort-controller: 3.0.0
@@ -26732,7 +26732,7 @@ snapshots:
 
   '@temporalio/core-bridge@1.13.0':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@temporalio/common': 1.13.0
       arg: 5.0.2
       cargo-cp-artifact: 0.1.9
@@ -26769,7 +26769,7 @@ snapshots:
 
   '@temporalio/worker@1.13.0(@swc/helpers@0.5.13)(esbuild@0.28.2)(uglify-js@3.15.3)':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@swc/core': 1.10.7(@swc/helpers@0.5.13)
       '@temporalio/activity': 1.13.0
       '@temporalio/client': 1.13.0
@@ -29994,7 +29994,7 @@ snapshots:
   dockerode@4.0.12(supports-color@8.1.1):
     dependencies:
       '@balena/dockerignore': 1.0.2
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@grpc/proto-loader': 0.7.13
       docker-modem: 5.0.7(supports-color@8.1.1)
       protobufjs: 7.6.6
