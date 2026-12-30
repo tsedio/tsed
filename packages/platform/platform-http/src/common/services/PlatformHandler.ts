@@ -126,7 +126,33 @@ export class PlatformHandler {
     }
 
     if ($ctx.error) {
-      this.platformExceptions.catch($ctx.error, $ctx);
+      if ($ctx.isDone()) {
+        this.abort($ctx);
+      } else {
+        this.platformExceptions.catch($ctx.error, $ctx);
+      }
+    }
+  }
+
+  /**
+   * The response is already sent, aborted or finished, so the exception filters can't write the error anymore.
+   * Log it and destroy the response, otherwise the client waits for the socket timeout.
+   * @protected
+   * @param $ctx
+   */
+  protected abort($ctx: PlatformContext) {
+    const error = $ctx.error as any;
+    const res = $ctx.getRes();
+
+    $ctx.logger.error({
+      event: "request.error",
+      error_name: error?.name || error?.code,
+      error_message: error?.message,
+      error_stack: error?.stack
+    });
+
+    if (!res.destroyed && !res.writableEnded) {
+      res.destroy(error);
     }
   }
 }

@@ -115,7 +115,8 @@ export class AnyToPromise<T = any> {
   }
 
   reject(er: any) {
-    if (this.isDone()) {
+    // not isDone(): a subclass reports the response as done once the headers are sent, and the error would be lost
+    if (this.status !== AnyToPromiseStatus.PENDING) {
       return;
     }
 
@@ -152,7 +153,8 @@ export class AnyToPromise<T = any> {
   }
 
   handle(process: any, additionalProps = {}): any {
-    if (this.isDone()) {
+    // not isDone(): a promise returned after the headers are sent must still be observed to catch its rejection
+    if (this.status !== AnyToPromiseStatus.PENDING) {
       return;
     }
 

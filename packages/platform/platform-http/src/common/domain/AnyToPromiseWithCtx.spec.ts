@@ -17,4 +17,18 @@ describe("AnyToPromiseWithCtx", () => {
       type: "DATA"
     });
   });
+
+  it("should reject with the error thrown after the headers are sent", async () => {
+    const $ctx = PlatformTest.createRequestContext();
+    const resolver = new AnyToPromiseWithCtx($ctx);
+    const error = new Error("fail after write");
+
+    const promise = resolver.call(async () => {
+      Object.assign($ctx.getRes(), {headersSent: true});
+
+      throw error;
+    });
+
+    await expect(promise).rejects.toBe(error);
+  });
 });
