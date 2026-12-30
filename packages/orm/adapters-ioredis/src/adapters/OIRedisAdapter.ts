@@ -90,21 +90,31 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
     }
 
     const keys = Object.keys(props);
-    let foundKeys = await this.findKeys(props);
+    const foundKeys = await this.findKeys(props);
 
-    if (foundKeys.length < keys.length) {
+    if (!foundKeys.length || foundKeys.length < keys.length) {
       return undefined;
     }
 
-    const id = this.extractIdFromIndexedKey(foundKeys[0]);
+    const counts = new Map<string, number>();
 
-    if (!id) {
-      return undefined;
+    for (const key of foundKeys) {
+      const id = this.extractIdFromIndexedKey(key);
+
+      if (!id) {
+        continue;
+      }
+
+      const count = (counts.get(id) || 0) + 1;
+
+      if (count === keys.length) {
+        return this.findById(id);
+      }
+
+      counts.set(id, count);
     }
 
-    foundKeys = foundKeys.filter((key) => id === this.extractIdFromIndexedKey(key));
-
-    return keys.length === foundKeys.length ? this.findById(id) : undefined;
+    return undefined;
   }
 
   async findById(_id: string): Promise<Model | undefined> {
@@ -153,7 +163,7 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
       const id = this.key(item._id);
       const indexIds = await this.getAllIndex(item._id);
 
-      await this.db.del([id, ...indexIds]);
+      await this.db.del(id, ...indexIds);
 
       return this.deserialize(item);
     }
@@ -165,21 +175,22 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
 
   public async deleteMany(predicate: Partial<Model>): Promise<Model[]> {
     const items = await this.findAll(predicate);
-
-    const pipeline = this.db.pipeline();
     const ids: string[] = [];
-
     const results = items.map((item) => {
       ids.push(this.key(item._id));
-
-      this.getAllIndex(item._id, pipeline);
-
       return this.deserialize(item);
     });
+    const pipeline = this.db.pipeline();
 
-    const keys = await pipeline.exec();
+    items.forEach((item) => {
+      this.getAllIndex(item._id, pipeline);
+    });
 
-    this.db.del([...ids, ...flatKeys(keys as any)]);
+    const indexKeys = flatKeys((await pipeline.exec()) as any[]);
+
+    if (ids.length || indexKeys.length) {
+      await this.db.del(...ids, ...indexKeys);
+    }
 
     return results;
   }

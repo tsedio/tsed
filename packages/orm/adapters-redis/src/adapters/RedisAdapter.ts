@@ -85,21 +85,31 @@ export class RedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
     }
 
     const keys = Object.keys(props);
-    let foundKeys = await this.findKeys(props);
+    const foundKeys = await this.findKeys(props);
 
-    if (foundKeys.length < keys.length) {
+    if (!foundKeys.length || foundKeys.length < keys.length) {
       return undefined;
     }
 
-    const id = this.extractIdFromIndexedKey(foundKeys[0]);
+    const counts = new Map<string, number>();
 
-    if (!id) {
-      return undefined;
+    for (const key of foundKeys) {
+      const id = this.extractIdFromIndexedKey(key);
+
+      if (!id) {
+        continue;
+      }
+
+      const count = (counts.get(id) || 0) + 1;
+
+      if (count === keys.length) {
+        return this.findById(id);
+      }
+
+      counts.set(id, count);
     }
 
-    foundKeys = foundKeys.filter((key) => id === this.extractIdFromIndexedKey(key));
-
-    return keys.length === foundKeys.length ? this.findById(id) : undefined;
+    return undefined;
   }
 
   async findById(_id: string): Promise<Model | undefined> {
