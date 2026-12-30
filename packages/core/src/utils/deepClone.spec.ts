@@ -1,3 +1,4 @@
+import vm from "node:vm";
 import {deepClone} from "./deepClone.js";
 
 describe("deepClone", () => {
@@ -176,6 +177,19 @@ describe("deepClone", () => {
     expect(viewResult.byteLength).toBe(4);
     expect(viewResult.buffer).not.toBe(view.buffer);
     expect(viewResult.getUint32(0)).toBe(0x12345678);
+
+    const overridden = Object.defineProperty(new Uint8Array([1, 2, 3]), "length", {value: 1});
+    const overriddenResult = deepClone(overridden);
+    expect(Array.from(overriddenResult)).toEqual([1, 2, 3]);
+    expect(overriddenResult.buffer).not.toBe(overridden.buffer);
+
+    const crossRealmView = vm.runInNewContext("new DataView(new ArrayBuffer(8), 2, 4)");
+    crossRealmView.setUint32(0, 0xdeadbeef);
+    const crossRealmResult = deepClone(crossRealmView);
+    expect(crossRealmResult.byteOffset).toBe(2);
+    expect(crossRealmResult.byteLength).toBe(4);
+    expect(crossRealmResult.buffer).not.toBe(crossRealmView.buffer);
+    expect(crossRealmResult.getUint32(0)).toBe(0xdeadbeef);
   });
 
   describe("edge cases", () => {

@@ -1,6 +1,11 @@
 import {classOf} from "./classOf.js";
 import {isRegExp} from "./isRegExp.js";
 
+const TYPED_ARRAY_PROTO = Object.getPrototypeOf(Uint8Array.prototype);
+const getTypedArrayTag = Object.getOwnPropertyDescriptor(TYPED_ARRAY_PROTO, Symbol.toStringTag)!.get!;
+const getTypedArrayLength = Object.getOwnPropertyDescriptor(TYPED_ARRAY_PROTO, "length")!.get!;
+const getDataViewByteLength = Object.getOwnPropertyDescriptor(DataView.prototype, "byteLength")!.get!;
+
 /**
  * Creates a deep clone of the provided value, preserving prototype chains and handling circular references.
  *
@@ -29,8 +34,8 @@ export const deepClone = (source: any, stack = new WeakMap()): any => {
       return Buffer.from(source);
     }
 
-    // DataView expects byteLength while TypedArray constructors expect element length
-    const length = source instanceof DataView ? source.byteLength : (source as ArrayBufferView & {length: number}).length;
+    // Use intrinsic getters so overridden .length properties and cross-realm DataViews are handled safely
+    const length = getTypedArrayTag.call(source) !== undefined ? getTypedArrayLength.call(source) : getDataViewByteLength.call(source);
 
     return new (classOf(source))(source.buffer.slice(0), source.byteOffset, length);
   }
