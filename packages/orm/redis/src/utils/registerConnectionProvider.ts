@@ -1,7 +1,7 @@
 import {type FactoryTokenProvider, TokenProvider, constant, injectable} from "@tsed/di";
 import type {RedisClientType, RedisClusterType} from "redis";
 import {RedisConfiguration} from "../domain/RedisConfiguration.js";
-import {createConnection} from "./createConnection.js";
+import {openConnection} from "./openConnection.js";
 
 export interface CreateConnectionProviderProps {
   token: TokenProvider;
@@ -19,8 +19,12 @@ export function registerConnectionProvider({
   token,
   name = "default"
 }: CreateConnectionProviderProps): FactoryTokenProvider<RedisConnection> {
+  const closers: (() => Promise<void>)[] = [];
+
   return injectable(token, {
-    connectionName: name
+    connectionName: name,
+    // .hooks() comes too late for a connection registered once the injector is loaded
+    hooks: {$afterDestroy: () => Promise.all(closers.splice(0).map((close) => close()))}
   })
     .type(REDIS_CONNECTIONS)
     .asyncFactory(async () => {
@@ -28,7 +32,7 @@ export function registerConnectionProvider({
       const item = items.find((item) => item.name === name);
 
       return item
-        ? createConnection({...item, name}).then((connection) => {
+        ? openConnection({...item, name}, (close) => closers.push(close)).then((connection) => {
             (connection as any).name = name;
             return connection;
           })

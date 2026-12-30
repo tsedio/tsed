@@ -1,5 +1,5 @@
 import {setTimeout} from "node:timers/promises";
-import {DITest, configuration, injectable, logger} from "@tsed/di";
+import {DITest, GlobalProviders, configuration, injectable, injector, logger} from "@tsed/di";
 import {Redis} from "ioredis";
 import {createConnection} from "./createConnection.js";
 import {registerConnectionProvider} from "./registerConnectionProvider.js";
@@ -91,52 +91,121 @@ describe("RedisConnection", () => {
       return DITest.reset();
     });
 
-    async function getConnections() {
-      const connections = [DITest.get<Redis>(REDIS_CONNECTION), (await createConnection({name: "direct"})) as Redis];
+    function getConnection() {
+      const connection = DITest.get<Redis>(REDIS_CONNECTION);
 
       onDestroy.mockImplementationOnce(async () => {
         await setTimeout(10);
-        await Promise.all(connections.map((connection) => connection.get("key")));
+        await connection.get("key");
       });
 
-      return connections;
+      return connection;
     }
 
-    it("should quit the connections after a hook that still uses Redis", async () => {
-      const connections = await getConnections();
+    it("should quit the connection after a hook that still uses Redis", async () => {
+      const connection = getConnection();
 
       await DITest.reset();
 
-      connections.forEach((connection) => {
-        expect(connection.get).toHaveBeenCalledTimes(1);
-        expect(connection.quit).toHaveBeenCalledTimes(1);
-        expect(connection.status).toEqual("end");
-      });
+      expect(connection.get).toHaveBeenCalledTimes(1);
+      expect(connection.quit).toHaveBeenCalledTimes(1);
+      expect(connection.status).toEqual("end");
       expect(vi.mocked(setTimeout).mock.lastCall?.[2]?.signal?.aborted).toEqual(true);
     });
 
     it("should disconnect after a hook that still uses Redis when Redis is down", async () => {
-      const connections = await getConnections();
-      connections.forEach((connection) => {
-        connection.status = "reconnecting";
-      });
+      const connection = getConnection();
+      connection.status = "reconnecting";
 
       await DITest.reset();
 
-      connections.forEach((connection) => {
-        expect(connection.get).toHaveBeenCalledTimes(1);
-        expect(connection.quit).not.toHaveBeenCalled();
-        expect(connection.status).toEqual("end");
-      });
+      expect(connection.get).toHaveBeenCalledTimes(1);
+      expect(connection.quit).not.toHaveBeenCalled();
+      expect(connection.status).toEqual("end");
+    });
+
+    it("should disconnect a connection that is still being opened", async () => {
+      const connect = vi.spyOn(Redis.prototype, "connect").mockReturnValueOnce(new Promise(() => {}));
+      void DITest.invoke(REDIS_CONNECTION);
+      await vi.waitFor(() => expect(connect).toHaveBeenCalled());
+      const connection = connect.mock.contexts[0] as Redis;
+      connection.status = "connecting";
+
+      await DITest.reset();
+
+      expect(connection.status).toEqual("end");
     });
 
     it("should disconnect a connection that never reached Redis", async () => {
       const connect = vi.spyOn(Redis.prototype, "connect").mockRejectedValueOnce(new Error("Connection is closed."));
 
       await expect(createConnection({name: "direct"})).rejects.toThrow("Connection is closed.");
-      await DITest.reset();
 
       expect((connect.mock.contexts[0] as Redis).status).toEqual("end");
+    });
+
+    it("should leave a connection that ioredis has given up", async () => {
+      const connect = vi.spyOn(Redis.prototype, "connect").mockImplementationOnce(function (this: Redis) {
+        this.status = "end";
+        return Promise.reject(new Error("Connection is closed."));
+      });
+
+      await expect(createConnection({name: "direct"})).rejects.toThrow("Connection is closed.");
+
+      expect((connect.mock.contexts[0] as Redis).disconnect).not.toHaveBeenCalled();
+    });
+
+    it("should quit every connection of the provider once", async () => {
+      const connections = [DITest.get<Redis>(REDIS_CONNECTION), await DITest.invoke<Redis>(REDIS_CONNECTION)];
+
+      await DITest.reset();
+
+      connections.forEach((connection) => {
+        expect(connection.quit).toHaveBeenCalledTimes(1);
+        connection.status = "ready";
+      });
+
+      await DITest.create();
+      await DITest.reset();
+
+      connections.forEach((connection) => expect(connection.quit).toHaveBeenCalledTimes(1));
+    });
+
+    it("should quit a connection registered once the injector is loaded", async () => {
+      const token = Symbol("late");
+      const connection = await injector().invoke(registerConnectionProvider({token, name: "default"}));
+      GlobalProviders.delete(token);
+
+      await DITest.reset();
+
+      expect(connection.quit).toHaveBeenCalledTimes(1);
+    });
+
+    it("should leave a connection made with createConnection() to its caller", async () => {
+      const count = injector().getProviders().length;
+      const connection = await createConnection({name: "direct"});
+
+      expect(injector().getProviders()).toHaveLength(count);
+
+      await DITest.reset();
+
+      expect(connection.status).toEqual("ready");
+    });
+
+    it("should open several connections with map(createConnection)", async () => {
+      const connections = await Promise.all([{name: "a"}, {name: "b"}].map(createConnection));
+
+      expect(connections).toHaveLength(2);
+    });
+
+    it("should leave a connection given by a test", async () => {
+      const connection = new Redis();
+      await DITest.reset();
+      await DITest.create({imports: [{token: REDIS_CONNECTION, use: connection}]});
+
+      await DITest.reset();
+
+      expect(connection.status).toEqual("ready");
     });
 
     it("should leave a connection that the app has quit", async () => {
