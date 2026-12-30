@@ -10,26 +10,12 @@ import {MulterException} from "../errors/MulterException.js";
  * @middleware
  */
 export class PlatformMulterMiddleware implements MiddlewareMethods {
+  // multer creates the upload directory synchronously each time it's called
+  #middlewares = new WeakMap<JsonMethodStore, any>();
+
   async use(@Context() ctx: DIContext & {endpoint: JsonMethodStore}) {
     try {
-      const {fields, options = {}} = ctx.endpoint.get<{
-        fields: Field[];
-        options: Options;
-      }>(PLATFORM_MULTER_OPTIONS);
-
-      const settings: Options = {
-        ...constant<Options>("multer", {}),
-        ...options
-      };
-
-      /* istanbul ignore next */
-      if (settings.storage) {
-        settings.dest = undefined;
-      }
-
-      const {get} = await inject<Promise<MULTER_MODULE>>(MULTER_MODULE);
-
-      const middleware: any = get(settings).fields(fields);
+      const middleware = this.#middlewares.get(ctx.endpoint) || (await this.createMiddleware(ctx.endpoint));
 
       return await middleware(ctx.getRequest(), ctx.getResponse());
     } catch (er) {
@@ -41,6 +27,30 @@ export class PlatformMulterMiddleware implements MiddlewareMethods {
 
       throw error;
     }
+  }
+
+  protected async createMiddleware(endpoint: JsonMethodStore) {
+    const {fields, options = {}} = endpoint.get<{
+      fields: Field[];
+      options: Options;
+    }>(PLATFORM_MULTER_OPTIONS);
+
+    const settings: Options = {
+      ...constant<Options>("multer", {}),
+      ...options
+    };
+
+    /* istanbul ignore next */
+    if (settings.storage) {
+      settings.dest = undefined;
+    }
+
+    const {get} = await inject<Promise<MULTER_MODULE>>(MULTER_MODULE);
+    const middleware: any = get(settings).fields(fields);
+
+    this.#middlewares.set(endpoint, middleware);
+
+    return middleware;
   }
 }
 
