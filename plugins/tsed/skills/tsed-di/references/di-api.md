@@ -90,7 +90,7 @@ Built-in events, in order:
 | `$onReady`                           | Server is ready.                                                        |
 | `$onRequest` / `$onResponse`         | Each request, receives `$ctx`.                                          |
 | `$onDestroy`                         | `platform.stop()` or injector destroy.                                  |
-| `$afterDestroy`                      | Every `$onDestroy` listener has settled. Not for request scope.         |
+| `$afterDestroy`                      | Every singleton's `$onDestroy` hook has settled. Not for request scope. |
 
 Hook interfaces: `OnInit`, `OnDestroy`, `AfterDestroy` from `@tsed/di`; `BeforeInit`, `AfterInit`, `BeforeRoutesInit`, `OnRoutesInit`, `AfterRoutesInit`, `BeforeListen`, `AfterListen`, `OnReady` from `@tsed/platform-http`.
 

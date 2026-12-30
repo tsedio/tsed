@@ -72,6 +72,7 @@ export class InjectorService {
   #registeredSingletonHooks = new Set<TokenProvider>();
   #resolvingProviders = new Set<TokenProvider>();
   readonly #onDestroyResults: Promise<unknown>[] = [];
+  #pendingDestroy?: Promise<void>;
 
   constructor() {
     this.#cache.set(InjectorService, this);
@@ -459,12 +460,21 @@ export class InjectorService {
   /**
    * Destroy the injector and all services.
    *
-   * Emits `$onDestroy`, then `$afterDestroy` once every `$onDestroy` listener has settled.
+   * Emits `$onDestroy`, then `$afterDestroy` once the `$onDestroy` hook of every singleton provider has settled.
+   * Overlapping calls from outside the hooks share one run. A hook must not call `destroy()`.
    */
-  async destroy() {
+  destroy(): Promise<void> {
+    this.#pendingDestroy ??= this.#destroy().finally(() => {
+      this.#pendingDestroy = undefined;
+    });
+
+    return this.#pendingDestroy;
+  }
+
+  async #destroy() {
     const onDestroy = $asyncEmit("$onDestroy");
 
-    // $asyncEmit() rejects on the first error, while other listeners can still be running
+    // $asyncEmit() rejects on the first error, while other hooks can still be running
     await Promise.allSettled([onDestroy, ...this.#onDestroyResults.splice(0)]);
 
     try {
@@ -760,9 +770,13 @@ export class InjectorService {
             instance = this.resolve(provider.token);
           }
 
-          if (event === "$onDestroy") {
-            const result = Promise.resolve(cb(instance, ...args));
-            this.#onDestroyResults.push(result);
+          if (event === "$onDestroy" || event === "$afterDestroy") {
+            // a hook that throws must not prevent the next ones from being called
+            const result = new Promise((resolve) => resolve(cb(instance, ...args)));
+
+            if (event === "$onDestroy") {
+              this.#onDestroyResults.push(result);
+            }
 
             return result;
           }

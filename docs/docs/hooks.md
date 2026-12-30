@@ -321,8 +321,9 @@ export class MyModule implements OnDestroy {
 
 ## $afterDestroy
 
-The `$afterDestroy` hook is called once every `$onDestroy` listener has settled, even if one of them failed. It's the right
-place to close a resource that other providers can still use in their own `$onDestroy` hook, like a database connection.
+The `$afterDestroy` hook is called once the `$onDestroy` hook of every singleton provider has settled, even if one of them
+failed. It's the right place to close a resource that other providers can still use in their own `$onDestroy` hook, like a
+database connection.
 
 ```typescript
 import {Module, AfterDestroy} from "@tsed/di";
@@ -336,7 +337,9 @@ export class MyModule implements AfterDestroy {
 ```
 
 ::: tip Note
-Request-scoped providers only get `$onDestroy`.
+Request-scoped providers only get `$onDestroy`. A listener added with `$on()` or `$once()` is not always waited for.
+
+Overlapping `destroy()` calls from outside the hooks share one run. A hook must not call `destroy()`.
 :::
 
 ## $onRequest and $onResponse
