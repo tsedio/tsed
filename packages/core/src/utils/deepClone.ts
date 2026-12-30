@@ -25,10 +25,14 @@ export const deepClone = (source: any, stack = new WeakMap()): any => {
   }
 
   if (ArrayBuffer.isView(source)) {
-    return Buffer.isBuffer(source)
-      ? Buffer.from(source)
-      : // adds support for all kind of TypedArray such as Int8Array, Uint8Array, etc
-        new (classOf(source))(source.buffer.slice(0), source.byteOffset, source.byteLength);
+    if (Buffer.isBuffer(source)) {
+      return Buffer.from(source);
+    }
+
+    // DataView expects byteLength while TypedArray constructors expect element length
+    const length = source instanceof DataView ? source.byteLength : (source as ArrayBufferView & {length: number}).length;
+
+    return new (classOf(source))(source.buffer.slice(0), source.byteOffset, length);
   }
 
   // instanceof instead of isDate(): an invalid date (new Date(NaN)) is still a date to clone

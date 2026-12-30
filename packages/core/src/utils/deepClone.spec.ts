@@ -137,6 +137,47 @@ describe("deepClone", () => {
     expect(result).toBeInstanceOf(Int8Array);
   });
 
+  it("should clone multi-byte typed arrays, subarrays, and DataView", () => {
+    const values = [
+      new Int16Array([1, -2, 3]),
+      new Uint16Array([1, 2, 3]),
+      new Int32Array([1, -2, 3]),
+      new Uint32Array([1, 2, 3]),
+      new Float32Array([1.5, 2.5]),
+      new Float64Array([1, 2]),
+      new BigInt64Array([1n, -2n]),
+      new BigUint64Array([1n, 2n])
+    ];
+
+    for (const original of values) {
+      const result = deepClone(original);
+
+      expect(result).toEqual(original);
+      expect(result).not.toBe(original);
+      expect(result.buffer).not.toBe(original.buffer);
+      expect(result.constructor).toBe(original.constructor);
+    }
+
+    const sub = new Float64Array([1, 2, 3, 4]).subarray(1, 3);
+    const subResult = deepClone(sub);
+
+    expect(subResult).toEqual(sub);
+    expect(subResult).toBeInstanceOf(Float64Array);
+    expect(subResult.buffer).not.toBe(sub.buffer);
+    subResult[0] = 99;
+    expect(sub[0]).toBe(2);
+
+    const view = new DataView(new ArrayBuffer(8), 2, 4);
+    view.setUint32(0, 0x12345678);
+    const viewResult = deepClone(view);
+
+    expect(viewResult).toBeInstanceOf(DataView);
+    expect(viewResult.byteOffset).toBe(2);
+    expect(viewResult.byteLength).toBe(4);
+    expect(viewResult.buffer).not.toBe(view.buffer);
+    expect(viewResult.getUint32(0)).toBe(0x12345678);
+  });
+
   describe("edge cases", () => {
     it("should ignore the elements appended to an array while it is cloned", () => {
       const source: any[] = [];
