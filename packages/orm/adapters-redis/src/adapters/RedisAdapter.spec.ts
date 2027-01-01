@@ -209,6 +209,34 @@ describe("RedisAdapter", () => {
       expect(result?._id).toBe(client._id);
       expect(result?.name).toBe(base.name);
     });
+    it("should find a record matching multiple indexed props when another record shares one prop", async () => {
+      class MultiIndexClient {
+        @Property()
+        _id: string;
+
+        @Indexed()
+        name: string;
+
+        @Indexed()
+        role: string;
+      }
+
+      const {adapter} = await createAdapterFixture<MultiIndexClient>({
+        collectionName: "multi-index-client",
+        model: MultiIndexClient
+      });
+
+      await adapter.create({name: "alice", role: "user"});
+      const admin = await adapter.create({name: "alice", role: "admin"});
+
+      const result = await adapter.findOne({
+        name: "alice",
+        role: "admin"
+      });
+
+      expect(result).toBeInstanceOf(MultiIndexClient);
+      expect(result?._id).toBe(admin._id);
+    });
     it("should not find data", async () => {
       const {adapter} = await createAdapterFixture({});
 
