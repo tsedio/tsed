@@ -361,7 +361,7 @@ importers:
         version: 2.30.1
       mongoose:
         specifier: ^8.7.0
-        version: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+        version: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       oxfmt:
         specifier: 0.59.0
         version: 0.59.0
@@ -1387,8 +1387,8 @@ importers:
         specifier: 3.0.0
         version: 3.0.0(supports-color@8.1.1)
       mongoose:
-        specifier: 8.24.10
-        version: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+        specifier: 8.24.14
+        version: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       supertest:
         specifier: 7.0.0
         version: 7.0.0(supports-color@8.1.1)
@@ -3785,8 +3785,8 @@ importers:
         specifier: 6.9.0
         version: 6.9.0(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)
       mongoose:
-        specifier: 8.24.10
-        version: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+        specifier: 8.24.14
+        version: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       testcontainers:
         specifier: '>=10.11.0'
         version: 11.14.0(supports-color@8.1.1)
@@ -4193,8 +4193,8 @@ importers:
         specifier: ^6.9.0
         version: 6.21.0(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)
       mongoose:
-        specifier: 8.24.10
-        version: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+        specifier: 8.24.14
+        version: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       typescript:
         specifier: 6.0.2
         version: 6.0.2
@@ -6964,8 +6964,8 @@ packages:
     resolution: {integrity: sha512-w+liuBySifrstuHbFrHoHAEyVnDFVib+073q8AeAJ/qqJfvFvAwUPLLtNohR/WDVRgSasfXtl3dcNuVJWN+rjg==}
     engines: {node: '>=18.0.0'}
 
-  '@grpc/grpc-js@1.14.4':
-    resolution: {integrity: sha512-k9Dj3DV/itK9D06Y8f190Qgop7/Ui+D0njFV3LHMPwPT75DpXLQohE9Wmz0QElrJnzsjB7KPWiKJbOl7IPDArQ==}
+  '@grpc/grpc-js@1.14.7':
+    resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
     engines: {node: '>=12.10.0'}
 
   '@grpc/proto-loader@0.7.13':
@@ -16102,8 +16102,8 @@ packages:
       socks:
         optional: true
 
-  mongoose@8.24.10:
-    resolution: {integrity: sha512-mvIBeudAZjSXteYMl66KA/2SJoTPAYqkkFLiZK5mzrquNDbDwmtvnK9azSRXKz0TWcCcc5ATG6WiOU0qsp2xNw==}
+  mongoose@8.24.14:
+    resolution: {integrity: sha512-36tklw4dcWUY6Q/q5NB6Iaz+AnzvKwyYRHNGdBcd6eBMZYMyFIm3NyZCG+PMS90y1wQIIUPPZFR+b5GADO6jvw==}
     engines: {node: '>=16.20.1'}
 
   mote@0.2.0:
@@ -23940,7 +23940,7 @@ snapshots:
       '@repeaterjs/repeater': 3.0.6
       tslib: 2.8.1
 
-  '@grpc/grpc-js@1.14.4':
+  '@grpc/grpc-js@1.14.7':
     dependencies:
       '@grpc/proto-loader': 0.8.1
       '@js-sdsl/ordered-map': 4.4.2
@@ -26715,7 +26715,7 @@ snapshots:
 
   '@temporalio/client@1.13.0':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@temporalio/common': 1.13.0
       '@temporalio/proto': 1.13.0
       abort-controller: 3.0.0
@@ -26732,7 +26732,7 @@ snapshots:
 
   '@temporalio/core-bridge@1.13.0':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@temporalio/common': 1.13.0
       arg: 5.0.2
       cargo-cp-artifact: 0.1.9
@@ -26769,7 +26769,7 @@ snapshots:
 
   '@temporalio/worker@1.13.0(@swc/helpers@0.5.13)(esbuild@0.28.2)(uglify-js@3.15.3)':
     dependencies:
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@swc/core': 1.10.7(@swc/helpers@0.5.13)
       '@temporalio/activity': 1.13.0
       '@temporalio/client': 1.13.0
@@ -29994,7 +29994,7 @@ snapshots:
   dockerode@4.0.12(supports-color@8.1.1):
     dependencies:
       '@balena/dockerignore': 1.0.2
-      '@grpc/grpc-js': 1.14.4
+      '@grpc/grpc-js': 1.14.7
       '@grpc/proto-loader': 0.7.13
       docker-modem: 5.0.7(supports-color@8.1.1)
       protobufjs: 7.6.6
@@ -31156,14 +31156,14 @@ snapshots:
       moment: 2.30.1
       moment-timezone: 0.5.48
       mongodb: 6.21.0(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)
-      mongoose: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+      mongoose: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       nanoid: 3.3.16
       nodemailer: 8.0.11
       nunjucks: 3.2.4(chokidar@3.6.0)
       progress: 2.0.3
       q: 1.5.1
       resolve: 1.22.11
-      resourcejs: 2.6.1(express@4.22.2(supports-color@8.1.1))(mongoose@8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1))(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+      resourcejs: 2.6.1(express@4.22.2(supports-color@8.1.1))(mongoose@8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1))(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       semver: 7.8.6
       superagent-retry: 0.6.0(superagent@9.0.2(supports-color@8.1.1))
       through: 2.3.8
@@ -34014,7 +34014,7 @@ snapshots:
       snappy: 7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)
       socks: 2.8.7
 
-  mongoose@8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1):
+  mongoose@8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1):
     dependencies:
       bson: 6.10.4
       kareem: 2.6.3
@@ -36265,14 +36265,14 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  resourcejs@2.6.1(express@4.22.2(supports-color@8.1.1))(mongoose@8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1))(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1):
+  resourcejs@2.6.1(express@4.22.2(supports-color@8.1.1))(mongoose@8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1))(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       express: 4.22.2(supports-color@8.1.1)
       fast-json-patch: 3.1.1
       moment: 2.30.1
       mongodb: 6.21.0(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)
-      mongoose: 8.24.10(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
+      mongoose: 8.24.14(snappy@7.3.3(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0))(socks@2.8.7)(supports-color@8.1.1)
       node-paginate-anything: 1.0.0
       range-parser: 1.3.0
     transitivePeerDependencies:

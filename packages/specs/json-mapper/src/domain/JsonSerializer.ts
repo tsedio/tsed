@@ -228,7 +228,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     const aliasKey: string = String(propertyStore.parent.schema.getAliasOf(key) || key);
     const schemaId = this.getSchemaId(id, key);
     const format = propertyStore.itemSchema.get("format");
-    const formatOpts = format && `options: {format: '${format}'}`;
+    const formatOpts = format && `options: {format: ${Writer.quote(format)}}`;
 
     let writer = new Writer().add(`// Map ${key} ${id} ${groups || ""}`);
 
@@ -261,7 +261,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
     }
 
     if (aliasKey !== key) {
-      writer.set(`obj[options.useAlias ? '${aliasKey}' : '${key}']`, varKey(key));
+      writer.set(`obj[options.useAlias ? ${Writer.quote(aliasKey)} : '${key}']`, varKey(key));
     } else {
       writer.set(`obj.${key}`, varKey(key));
     }
@@ -354,7 +354,7 @@ export class JsonSerializer extends JsonMapperCompiler<JsonSerializerOptions> {
 
       if (type) {
         const writer = new Writer();
-        writer.if(`!obj.${discriminator.propertyName}`).set(`obj.${discriminator.propertyName}`, `'${type}'`);
+        writer.if(`!obj.${discriminator.propertyName}`).set(`obj.${discriminator.propertyName}`, Writer.quote(type));
 
         return writer;
       }

@@ -224,7 +224,7 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     discriminator.values.forEach((value, kind) => {
       const nestedMapper = this.compile(value, groups);
 
-      sw.case(`'${kind}'`).returnCallMapper(nestedMapper.id, "input");
+      sw.case(Writer.quote(kind)).returnCallMapper(nestedMapper.id, "input");
     });
 
     return writer;
@@ -235,10 +235,10 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     const aliasKey: string = String(propertyStore.parent.schema.getAliasOf(key) || key);
     const schemaId = this.getSchemaId(id, key);
     const format = propertyStore.itemSchema.get("format");
-    const formatOpts = format && `options: {format: '${format}'}`;
+    const formatOpts = format && `options: {format: ${Writer.quote(format)}}`;
 
     let writer = new Writer().add(`// Map ${key} ${id} ${groups || ""}`);
-    const pick = key !== aliasKey ? `options.useAlias ? '${aliasKey}' : '${key}'` : `'${key}'`;
+    const pick = key !== aliasKey ? `options.useAlias ? ${Writer.quote(aliasKey)} : '${key}'` : `'${key}'`;
 
     let declare = `let ${varKey(key)}`;
 

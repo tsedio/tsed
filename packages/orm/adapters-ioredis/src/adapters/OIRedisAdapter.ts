@@ -79,7 +79,7 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
       _id: item._id
     });
 
-    return this.insert(item, expiresAt);
+    return this.insert(item, expiresAt, await this.getAllIndex(item._id));
   }
 
   async findOne(predicate: Partial<Model & any>): Promise<Model | undefined> {
@@ -209,7 +209,7 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
     return flatKeys(results as any[]);
   }
 
-  protected async insert(payload: Partial<Model>, expiresAt?: Date) {
+  protected async insert(payload: Partial<Model>, expiresAt?: Date, staleKeys: string[] = []) {
     const id = (payload._id = payload._id || uuid());
 
     // in seconds, the unit of Redis EXPIRE and TTL (also passed to the insert hooks); at least 1 so a past date never makes the key permanent
@@ -226,6 +226,10 @@ export class OIRedisAdapter<Model extends AdapterModel> extends Adapter<Model> {
 
     if (expiresIn) {
       multi.expire(key, expiresIn);
+    }
+
+    if (staleKeys.length) {
+      multi.del(staleKeys);
     }
 
     this.indexes.forEach(({propertyKey}) => {

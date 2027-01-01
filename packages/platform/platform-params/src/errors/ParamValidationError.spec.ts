@@ -6,6 +6,12 @@ describe("ParseExpressionError", () => {
   it("should return error without transformation", () => {
     expect(ParamValidationError.from({} as any, new Error("error")).message).toEqual("error");
   });
+  it("should keep an empty dataPath when the param has no expression", () => {
+    const error = ParamValidationError.from({paramType: "PATH"} as any, new ValidationError("message"));
+
+    expect(error.message).toEqual('Bad request on parameter "request.path".\nmessage');
+    expect(error.dataPath).toEqual("");
+  });
   it("should return error", () => {
     const validationError = new ValidationError("message");
 

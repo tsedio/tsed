@@ -68,7 +68,8 @@ export class ValidationPipe implements PipeMethods {
       return value;
     }
 
-    if (value === "null") {
+    // query and path params are sent as text, "null" is how they express null; other sources leave it to the type cast
+    if (value === "null" && (metadata.paramType === ParamTypes.QUERY || metadata.paramType === ParamTypes.PATH)) {
       return null;
     }
 
@@ -84,7 +85,8 @@ export class ValidationPipe implements PipeMethods {
   }
 
   skip(value: any, metadata: JsonParameterStore) {
-    return metadata.paramType === ParamTypes.PATH && !metadata.isPrimitive;
+    // `any` is emitted as Object, but a single path param is always a string
+    return metadata.paramType === ParamTypes.PATH && metadata.type === Object;
   }
 
   transform(value: any, metadata: JsonParameterStore): Promise<any> {
@@ -93,7 +95,6 @@ export class ValidationPipe implements PipeMethods {
       return value;
     }
 
-    // FIXME See if it's necessary ?
     if (this.skip(value, metadata)) {
       return value;
     }
