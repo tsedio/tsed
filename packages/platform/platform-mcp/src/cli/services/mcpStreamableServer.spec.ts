@@ -1,7 +1,9 @@
+import type {IncomingMessage, ServerResponse} from "node:http";
 import {McpServer} from "@modelcontextprotocol/server";
 import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from "vitest";
 
-const {app, listenServer, NodeStreamableHTTPServerTransport, express, routeHandlers} = vi.hoisted(() => {
+const {app, listenServer, NodeStreamableHTTPServerTransport, hostHeaderValidation, localhostHostValidation, express, routeHandlers} =
+  vi.hoisted(() => {
   const routeHandlers = new Map<string, Function>();
   const listeners = new Map<string, Function>();
   const listenServer = {
@@ -15,7 +17,7 @@ const {app, listenServer, NodeStreamableHTTPServerTransport, express, routeHandl
     post: vi.fn((path: string, handler: Function) => routeHandlers.set(path, handler)),
     get: vi.fn((path: string, handler: Function) => routeHandlers.set(`GET ${path}`, handler)),
     delete: vi.fn((path: string, handler: Function) => routeHandlers.set(`DELETE ${path}`, handler)),
-    listen: vi.fn((_: number, handler: Function) => {
+    listen: vi.fn((_port: number, _host: string, handler: Function) => {
       handler();
       return listenServer;
     })
@@ -27,12 +29,23 @@ const {app, listenServer, NodeStreamableHTTPServerTransport, express, routeHandl
   const NodeStreamableHTTPServerTransport = vi.fn(function () {
     return {close: vi.fn(), handleRequest: vi.fn().mockResolvedValue(undefined)};
   });
+  const hostHeaderValidation = vi.fn((_hosts: string[]) => (_req: IncomingMessage, _res: ServerResponse) => true);
+  const localhostHostValidation = vi.fn(() => (_req: IncomingMessage, _res: ServerResponse) => true);
 
-  return {app, listenServer, NodeStreamableHTTPServerTransport, express, routeHandlers, listeners};
+  return {
+    app,
+    listenServer,
+    NodeStreamableHTTPServerTransport,
+    hostHeaderValidation,
+    localhostHostValidation,
+    express,
+    routeHandlers,
+    listeners
+  };
 });
 
 vi.mock("express", () => ({default: express}));
-vi.mock("@modelcontextprotocol/node", () => ({NodeStreamableHTTPServerTransport}));
+vi.mock("@modelcontextprotocol/node", () => ({NodeStreamableHTTPServerTransport, hostHeaderValidation, localhostHostValidation}));
 
 import {mcpStreamableServer} from "./mcpStreamableServer.js";
 
@@ -42,6 +55,10 @@ describe("mcpStreamableServer", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    hostHeaderValidation.mockImplementation(() => () => true);
+    localhostHostValidation.mockImplementation(() => () => true);
+    delete process.env.HOST;
+    delete process.env.ALLOWED_HOSTS;
     routeHandlers.clear();
     servers = [];
     createServer = vi.fn<() => McpServer>(() => {
@@ -60,6 +77,8 @@ describe("mcpStreamableServer", () => {
   });
 
   afterEach(() => {
+    delete process.env.HOST;
+    delete process.env.ALLOWED_HOSTS;
     const close = listenServer.on.mock.calls.find(([event]) => event === "close")?.[1] as Function | undefined;
     close?.();
   });
@@ -71,6 +90,65 @@ describe("mcpStreamableServer", () => {
     expect(express.json).toHaveBeenCalledOnce();
     expect(app.use).toHaveBeenCalledWith("json-middleware");
     expect(app.post).toHaveBeenCalledWith("/mcp", expect.any(Function));
+    expect(app.listen).toHaveBeenCalledWith(3000, "127.0.0.1", expect.any(Function));
+  });
+
+  it("listens on HOST when it is set", async () => {
+    process.env.HOST = "0.0.0.0";
+
+    void mcpStreamableServer(createServer);
+    await vi.waitFor(() => expect(app.listen).toHaveBeenCalled());
+
+    expect(app.listen).toHaveBeenCalledWith(3000, "0.0.0.0", expect.any(Function));
+  });
+
+  it("allows configured ALLOWED_HOSTS through hostHeaderValidation", async () => {
+    const {hostHeaderValidation: realHostHeaderValidation} = await vi.importActual<typeof import("@modelcontextprotocol/node")>(
+      "@modelcontextprotocol/node"
+    );
+    hostHeaderValidation.mockImplementation((hosts: string[]) => realHostHeaderValidation(hosts));
+    process.env.ALLOWED_HOSTS = " 192.168.1.10 , mcp.internal , ";
+
+    void mcpStreamableServer(createServer);
+    await vi.waitFor(() => expect(routeHandlers.get("/mcp")).toBeDefined());
+
+    expect(hostHeaderValidation).toHaveBeenCalledWith(["192.168.1.10", "mcp.internal"]);
+    expect(localhostHostValidation).not.toHaveBeenCalled();
+
+    const allowedReq = {headers: {host: "192.168.1.10:3000"}, body: {jsonrpc: "2.0"}};
+    const allowedRes = {on: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn()};
+    await routeHandlers.get("/mcp")!(allowedReq, allowedRes);
+    expect(createServer).toHaveBeenCalledOnce();
+
+    createServer.mockClear();
+    const blockedReq = {headers: {host: "rebind.example:3000"}, body: {jsonrpc: "2.0"}};
+    const blockedRes = {
+      on: vi.fn(),
+      statusCode: 200,
+      setHeader: vi.fn().mockReturnThis(),
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+      writeHead: vi.fn().mockReturnThis(),
+      end: vi.fn()
+    };
+    await routeHandlers.get("/mcp")!(blockedReq, blockedRes);
+    expect(createServer).not.toHaveBeenCalled();
+  });
+
+  it("does not handle a request the Host check rejects", async () => {
+    const validateHost = vi.fn(() => false);
+    localhostHostValidation.mockReturnValue(validateHost);
+
+    void mcpStreamableServer(createServer);
+    await vi.waitFor(() => expect(routeHandlers.get("/mcp")).toBeDefined());
+    const req = {headers: {host: "rebind.example"}};
+    const res = {};
+
+    await routeHandlers.get("/mcp")!(req, res);
+
+    expect(validateHost).toHaveBeenCalledWith(req, res);
+    expect(createServer).not.toHaveBeenCalled();
+    expect(NodeStreamableHTTPServerTransport).not.toHaveBeenCalled();
   });
 
   it.each(["GET", "DELETE"])("answers 405 to %s requests, which a stateless endpoint does not serve", async (method) => {
