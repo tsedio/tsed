@@ -45,7 +45,7 @@ function finishContext(this: ServerResponse) {
   const req: any = this.req;
   const $ctx: PlatformContext | undefined = req.$ctx;
 
-  // "error" may follow "finish": the context is finished once
+  // "error" or "close" may follow "finish": the context is finished once
   if (!$ctx) {
     return;
   }
@@ -139,6 +139,10 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
         return async (request: IncomingMessage, _: ServerResponse, done: (err?: any) => void) => {
           const {$ctx} = request;
 
+          if (!$ctx) {
+            return;
+          }
+
           $ctx.next = done;
 
           const result = await runInContext($ctx, () => handler($ctx));
@@ -151,6 +155,10 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
       default:
         return async (request: FastifyRequest, _: FastifyReply, done: (err?: any) => void) => {
           const {$ctx} = request;
+
+          if (!$ctx) {
+            return;
+          }
 
           $ctx.next = done;
 
@@ -181,12 +189,24 @@ export class PlatformFastify extends PlatformAdapter<FastifyInstance> {
       // (and without Fastify logger), Fastify skips its own response listeners and hook runner.
       reply.raw.on("finish", finishContext);
       reply.raw.on("error", finishContext);
+      reply.raw.on("close", finishContext);
 
       if (!hooks.has("$onRequest")) {
         return done();
       }
 
-      $ctx.start().then(() => done(), done);
+      $ctx.start().then(
+        () => {
+          if ((request.raw as any).$ctx) {
+            done();
+          }
+        },
+        (err) => {
+          if ((request.raw as any).$ctx) {
+            done(err);
+          }
+        }
+      );
     });
 
     await rawApp.register(fastifyMiddie, {
