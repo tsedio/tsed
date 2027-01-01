@@ -31,4 +31,17 @@ describe("isEnumerable", () => {
   it("should return false for an inherited prototype member", () => {
     expect(isEnumerable({}, "toString")).toBe(false);
   });
+
+  it.each(["prototype", "constructor"])("should read an inherited enumerable accessor when an own %s key is present", (key) => {
+    class Model {
+      get name() {
+        return "name";
+      }
+    }
+
+    Object.defineProperty(Model.prototype, "name", {enumerable: true});
+
+    expect(isEnumerable(new Model(), "name")).toBe(true);
+    expect(isEnumerable(Object.assign(new Model(), {[key]: {}}), "name")).toBe(true);
+  });
 });
