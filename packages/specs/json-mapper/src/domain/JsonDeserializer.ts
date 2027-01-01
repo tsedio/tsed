@@ -1,6 +1,7 @@
 import {CachedGroupsJsonMapper, CachedJsonMapper, JsonMapperCallback, JsonMapperCompiler, TypeMapperEntry} from "./JsonMapperCompiler.js";
 import {JsonClassStore, JsonParameterStore, JsonPropertyStore, JsonSchema, VendorKeys, getPropertiesStores, s} from "@tsed/schema";
 import {Type, classOf, isArray, isBoolean, isEmpty, isFunction, isNil, nameOf, objectKeys} from "@tsed/core";
+import {isAssignable} from "@tsed/core/utils/isAssignable.js";
 import {JsonMapperMethods} from "../interfaces/JsonMapperMethods.js";
 import {JsonDeserializerOptions} from "./JsonDeserializerOptions.js";
 import {JsonMapperSettings} from "./JsonMapperSettings.js";
@@ -54,24 +55,6 @@ function mapParamStoreOptions(store: JsonParameterStore, options: JsonDeserializ
     groups: store.parameter.schema().getGroups(),
     generics: store.parameter.schema().getGenericOf()
   };
-}
-
-// an additional property must not shadow an inherited member (e.g. a method), unless it has a setter
-function isAssignable(obj: any, key: string) {
-  if (Object.hasOwn(obj, key) || !(key in Object(obj))) {
-    return true;
-  }
-
-  // inheritedDescriptorOf() relies on classOf(), which is misled by an own "prototype" key
-  for (let proto = Object.getPrototypeOf(obj); proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
-    const descriptor = Object.getOwnPropertyDescriptor(proto, key);
-
-    if (descriptor) {
-      return !!descriptor.set;
-    }
-  }
-
-  return false;
 }
 
 /**
@@ -411,6 +394,7 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     }
 
     if (additionalProperties) {
+      // an additional property must not shadow an inherited member (e.g. a method), unless it has a setter
       each = each.if("isAssignable(obj, key)");
     }
 

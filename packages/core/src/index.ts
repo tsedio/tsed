@@ -39,6 +39,7 @@ export * from "./utils/http/redactHeaders.js";
 export * from "./utils/inheritedDescriptorOf.js";
 export * from "./utils/isArray.js";
 export * from "./utils/isArrowFn.js";
+export * from "./utils/isAssignable.js";
 export * from "./utils/isBoolean.js";
 export * from "./utils/isBuffer.js";
 export * from "./utils/isClass.js";

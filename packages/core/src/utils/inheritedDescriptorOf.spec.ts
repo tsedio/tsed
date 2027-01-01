@@ -40,4 +40,17 @@ describe("inheritedDescriptorOf()", () => {
   it("should ignore the members of Object.prototype", () => {
     expect(inheritedDescriptorOf(new Child(), "__proto__")).toBeUndefined();
   });
+  it.each(["prototype", "constructor"])("should ignore an own %s key of the instance", (key) => {
+    const instance = Object.assign(new Child(), {[key]: {}});
+
+    expect(inheritedDescriptorOf(instance, "name")?.set).toBeInstanceOf(Function);
+    expect(inheritedDescriptorOf(instance, "method")?.value).toBe(Parent.prototype.method);
+  });
+  it("should read the own members of a class prototype", () => {
+    expect(inheritedDescriptorOf(Parent.prototype, "method")?.value).toBe(Parent.prototype.method);
+    expect(inheritedDescriptorOf(Child.prototype, "method")?.value).toBe(Parent.prototype.method);
+  });
+  it("should return undefined for an object without prototype", () => {
+    expect(inheritedDescriptorOf(Object.create(null), "name")).toBeUndefined();
+  });
 });
