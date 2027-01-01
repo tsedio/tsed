@@ -259,24 +259,18 @@ export class InjectorService {
 
     const provider = this.ensureProvider(token);
 
+    const instance = this.invokeToken(token, options);
+
     // maybe not necessary
-    if (!provider || options.rebuild) {
-      const instance = this.invokeToken(token, options);
-
-      if (provider) {
-        return this.setToCache(provider!, instance);
-      }
-
+    if (!provider) {
       return instance as Type;
     }
-
-    const instance = this.invokeToken(token, options);
 
     switch (provider.scope) {
       case ProviderScope.SINGLETON:
         return this.setToCache(provider, instance);
       case ProviderScope.REQUEST:
-        if (options.locals) {
+        if (options.locals && !options.rebuild) {
           options.locals.set(provider.token, instance);
 
           this.registerHooks(provider, options);

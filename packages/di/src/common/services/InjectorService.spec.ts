@@ -110,6 +110,33 @@ describe("InjectorService", () => {
         });
       });
     });
+    describe("when we call invoke with rebuild options (REQUEST, INSTANCE)", () => {
+      it.each([ProviderScope.REQUEST, ProviderScope.INSTANCE])("should not cache the %s instance", async (scope) => {
+        // GIVEN
+        const token = class Test {};
+
+        const provider = new Provider<any>(token);
+        provider.scope = scope;
+
+        const container = new Container();
+        container.set(token, provider);
+
+        await injector().load(container);
+
+        const locals = new LocalsContainer();
+
+        // WHEN
+        const result1: any = inject(token, {locals, rebuild: true});
+        const result2: any = inject(token, {locals, rebuild: true});
+        const result3: any = inject(token, {locals: new LocalsContainer()});
+
+        // THEN
+        expect(result1).toBeInstanceOf(token);
+        expect(result2).not.toBe(result1);
+        expect(result3).not.toBe(result2);
+        expect(injector().has(token)).toEqual(false);
+      });
+    });
     describe("when provider is a REQUEST", () => {
       it("should invoke a request from local container", async () => {
         // GIVEN
