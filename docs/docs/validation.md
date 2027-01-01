@@ -119,6 +119,31 @@ export class CalendarModel {
 }
 ```
 
+### Validate a date
+
+A `Date` type alone doesn't validate the format of the value: the generated schema is `{type: "string"}`, and the value is
+converted with `new Date()`. An invalid text like `not-a-date` gives an `Invalid Date`, and `2026-02-31` may be read as
+another day.
+
+Use @@DateFormat@@ or @@DateTime@@ to validate the format explicitly, on a model property or on a parameter:
+
+```typescript
+import {Controller} from "@tsed/di";
+import {PathParams, QueryParams} from "@tsed/platform-params";
+import {DateFormat, DateTime, Get} from "@tsed/schema";
+
+@Controller("/calendars")
+export class CalendarController {
+  @Get("/:day")
+  get(
+    @PathParams("day") @DateFormat() day: Date, // 2026-01-31
+    @QueryParams("since") @DateTime() since?: Date // 2026-01-31T10:00:00Z
+  ) {}
+}
+```
+
+A value that doesn't match the format returns a 400 error.
+
 ### Validation error
 
 When a validation error occurs, AJV generates a list of errors with a full description like this:
