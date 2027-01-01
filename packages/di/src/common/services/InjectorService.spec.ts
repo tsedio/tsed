@@ -980,7 +980,7 @@ describe("InjectorService", () => {
       const provider = new Provider(token);
       const onDestroy = vi.fn();
       const container = new Container();
-      provider.hooks = {$onDestroy: onDestroy};
+      provider.hooks = {$onDestroy: onDestroy, $afterDestroy: onDestroy};
       container.set(token, provider);
       injector().settings.lazyProviders = true;
 
@@ -1067,6 +1067,111 @@ describe("InjectorService", () => {
       // THEN
       expect(factory).toHaveBeenCalledTimes(1);
       expect(onCustomEvent).toHaveBeenCalledWith({loaded: true});
+    });
+  });
+  describe("destroy()", () => {
+    function addHooks(hooks: Provider["hooks"]) {
+      const token = Symbol("token");
+
+      injector().add(token, {useValue: "instance", hooks});
+      injector().get(token);
+    }
+
+    it("should call $afterDestroy once every $onDestroy listener has settled", async () => {
+      // GIVEN
+      const calls: string[] = [];
+
+      addHooks({$afterDestroy: (instance) => void calls.push(`$afterDestroy ${instance}`)});
+      addHooks({$onDestroy: vi.fn().mockRejectedValueOnce(new Error("$onDestroy error"))});
+      addHooks({
+        $onDestroy: vi.fn().mockReturnValue({
+          then(resolve: () => void) {
+            setTimeout(() => {
+              calls.push("$onDestroy");
+              resolve();
+            }, 10);
+          }
+        })
+      });
+
+      // WHEN
+      const promise = injector().destroy();
+
+      // THEN
+      await expect(promise).rejects.toThrow("$onDestroy error");
+      expect(calls).toEqual(["$onDestroy", "$afterDestroy instance"]);
+    });
+
+    it("should reject with the $afterDestroy error unless $onDestroy failed", async () => {
+      // GIVEN
+      const error = new Error("$afterDestroy error");
+
+      addHooks({
+        $onDestroy: vi.fn().mockRejectedValueOnce(new Error("$onDestroy error")),
+        $afterDestroy: vi.fn().mockRejectedValueOnce(error).mockRejectedValueOnce(error)
+      });
+
+      // THEN
+      await expect(injector().destroy()).rejects.toThrow("$onDestroy error");
+      await expect(injector().destroy()).rejects.toThrow("$afterDestroy error");
+    });
+
+    it("should call every $onDestroy and $afterDestroy hook when one of them throws", async () => {
+      // GIVEN
+      const calls: string[] = [];
+      const fail = () => {
+        throw new Error("sync error");
+      };
+
+      addHooks({$onDestroy: vi.fn().mockImplementationOnce(fail), $afterDestroy: vi.fn().mockImplementationOnce(fail)});
+      addHooks({$onDestroy: () => void calls.push("$onDestroy"), $afterDestroy: () => void calls.push("$afterDestroy")});
+
+      // WHEN
+      const promise = injector().destroy();
+
+      // THEN
+      await expect(promise).rejects.toThrow("sync error");
+      expect(calls).toEqual(["$onDestroy", "$afterDestroy"]);
+    });
+
+    it("should run the hooks once for overlapping calls", async () => {
+      // GIVEN
+      const calls: string[] = [];
+      const push = (name: string) => async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        calls.push(name);
+      };
+
+      addHooks({$onDestroy: push("$onDestroy"), $afterDestroy: push("$afterDestroy")});
+
+      // WHEN
+      const first = injector().destroy();
+      const duringOnDestroy = injector().destroy();
+      await vi.waitFor(() => expect(calls).toEqual(["$onDestroy"]), {interval: 1});
+      const duringAfterDestroy = injector().destroy();
+
+      // THEN
+      await Promise.all([first, duringOnDestroy, duringAfterDestroy]);
+      expect(calls).toEqual(["$onDestroy", "$afterDestroy"]);
+      expect(duringOnDestroy).toBe(first);
+      expect(duringAfterDestroy).toBe(first);
+    });
+
+    it("should run the hooks again after a call that failed", async () => {
+      // GIVEN
+      const onDestroy = vi.fn();
+      const pending = new Promise(() => {});
+
+      addHooks({$onDestroy: onDestroy, $afterDestroy: vi.fn().mockReturnValueOnce(pending)});
+      addHooks({$afterDestroy: vi.fn().mockRejectedValueOnce(new Error("$afterDestroy error"))});
+
+      // WHEN
+      const results = await Promise.allSettled([injector().destroy(), injector().destroy()]);
+      await injector().destroy();
+
+      // THEN
+      expect(results.map(({status}) => status)).toEqual(["rejected", "rejected"]);
+      expect(onDestroy).toHaveBeenCalledTimes(2);
     });
   });
   describe("imports", () => {

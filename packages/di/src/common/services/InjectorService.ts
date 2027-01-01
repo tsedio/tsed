@@ -71,6 +71,8 @@ export class InjectorService {
   #hooksReady: boolean = false;
   #registeredSingletonHooks = new Set<TokenProvider>();
   #resolvingProviders = new Set<TokenProvider>();
+  readonly #onDestroyResults: Promise<unknown>[] = [];
+  #pendingDestroy?: Promise<void>;
 
   constructor() {
     this.#cache.set(InjectorService, this);
@@ -457,9 +459,30 @@ export class InjectorService {
 
   /**
    * Destroy the injector and all services.
+   *
+   * Emits `$onDestroy`, then `$afterDestroy` once the `$onDestroy` hook of every singleton provider has settled.
+   * Overlapping calls from outside the hooks share one run. A hook must not call `destroy()`.
    */
-  async destroy() {
-    await $asyncEmit("$onDestroy");
+  destroy(): Promise<void> {
+    this.#pendingDestroy ??= this.#destroy().finally(() => {
+      this.#pendingDestroy = undefined;
+    });
+
+    return this.#pendingDestroy;
+  }
+
+  async #destroy() {
+    const onDestroy = $asyncEmit("$onDestroy");
+
+    // $asyncEmit() rejects on the first error, while other hooks can still be running
+    await Promise.allSettled([onDestroy, ...this.#onDestroyResults.splice(0)]);
+
+    try {
+      await $asyncEmit("$afterDestroy");
+    } finally {
+      await onDestroy;
+    }
+
     this.#cache.forEach((_, token) => {
       $off(token);
     });
@@ -740,11 +763,22 @@ export class InjectorService {
           let instance = this.#cache.get(provider.token);
 
           if (instance === undefined) {
-            if (event === "$onDestroy" || this.#resolvingProviders.has(provider.token)) {
+            if (event === "$onDestroy" || event === "$afterDestroy" || this.#resolvingProviders.has(provider.token)) {
               return;
             }
 
             instance = this.resolve(provider.token);
+          }
+
+          if (event === "$onDestroy" || event === "$afterDestroy") {
+            // a hook that throws must not prevent the next ones from being called
+            const result = new Promise((resolve) => resolve(cb(instance, ...args)));
+
+            if (event === "$onDestroy") {
+              this.#onDestroyResults.push(result);
+            }
+
+            return result;
           }
 
           return cb(instance, ...args);

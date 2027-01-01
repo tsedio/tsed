@@ -41,6 +41,7 @@ export * from "./fn/lazyInject.js";
 export * from "./fn/localsContainer.js";
 export * from "./fn/logger.js";
 export * from "./fn/refValue.js";
+export * from "./interfaces/AfterDestroy.js";
 export * from "./interfaces/AlterRunInContext.js";
 export * from "./interfaces/DIConfigurationOptions.js";
 export * from "./interfaces/DILogger.js";

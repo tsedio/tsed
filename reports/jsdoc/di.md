@@ -114,6 +114,7 @@ Files under `packages/di/src` (excluding index.ts, tests, and **mock** directori
 
 #### common/interfaces
 
+- [x] packages/di/src/common/interfaces/AfterDestroy.ts
 - [x] packages/di/src/common/interfaces/AlterRunInContext.ts
 - [ ] packages/di/src/common/interfaces/DIConfigurationOptions.ts
 - [x] packages/di/src/common/interfaces/DILogger.ts

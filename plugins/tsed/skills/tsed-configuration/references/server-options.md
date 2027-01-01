@@ -130,4 +130,4 @@ extends: [
 
 ## Server lifecycle hooks usable on the Server class
 
-`$beforeInit`, `$onInit`, `$afterInit`, `$beforeRoutesInit`, `$onRoutesInit`, `$afterRoutesInit`, `$beforeListen`, `$afterListen`, `$onReady`, `$onDestroy`. Details and ordering: tsed-di.
+`$beforeInit`, `$onInit`, `$afterInit`, `$beforeRoutesInit`, `$onRoutesInit`, `$afterRoutesInit`, `$beforeListen`, `$afterListen`, `$onReady`, `$onDestroy`, `$afterDestroy`. Details and ordering: tsed-di.
