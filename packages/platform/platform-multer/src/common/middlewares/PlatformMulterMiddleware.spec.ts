@@ -122,6 +122,20 @@ describe("PlatformMulterMiddleware", () => {
     expect(multerModuleFactory.get).toHaveBeenCalledTimes(1);
     expect(multerMiddleware).toHaveBeenCalledTimes(3);
   });
+  it("should use the multer configuration of the current application", async () => {
+    const {middleware, ctx, multer} = await getFixture({});
+    await middleware.use(ctx);
+
+    await PlatformTest.reset();
+    await PlatformTest.create({multer: {dest: "/second"}});
+
+    const get = vi.fn().mockReturnValue(multer);
+    injectable(MULTER_MODULE).factory(() => ({get}));
+
+    await inject<PlatformMulterMiddleware>(PlatformMulterMiddleware).use(ctx);
+
+    expect(get).toHaveBeenCalledWith({dest: "/second"});
+  });
   it("should create the multer middleware again after an error", async () => {
     const {middleware, ctx, multerModuleFactory, multerMiddleware} = await getFixture({});
 
