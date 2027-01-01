@@ -1,14 +1,4 @@
-/**
- * Returns the first prototype to read: the one of a class, a class prototype itself, or the one of an instance. An own
- * `prototype` or `constructor` key of an instance (external data) does not change the result, unlike with `classOf()`.
- */
-function firstPrototypeOf(target: any) {
-  if (typeof target === "function" && target.prototype) {
-    return target.prototype;
-  }
-
-  return target.constructor?.prototype === target ? target : Object.getPrototypeOf(target);
-}
+import {typeOf} from "./typeOf.js";
 
 /**
  * Retrieves the property descriptor for a given property key from the target's inheritance chain.
@@ -19,7 +9,8 @@ function firstPrototypeOf(target: any) {
  * @since v7.0.0
  */
 export function inheritedDescriptorOf(target: any, propertyKey: string): PropertyDescriptor | undefined {
-  let proto = firstPrototypeOf(target);
+  // typeOf() gives the parent class of a class prototype: start from the prototype itself to keep its own members
+  let proto = target.constructor?.prototype === target ? target : typeOf(target)?.prototype;
 
   while (proto && proto !== Object.prototype) {
     const descriptor = Object.getOwnPropertyDescriptor(proto, propertyKey);
