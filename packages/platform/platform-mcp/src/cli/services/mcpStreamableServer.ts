@@ -2,15 +2,18 @@ import type {McpServer} from "@modelcontextprotocol/server";
 import {logger} from "@tsed/di";
 
 export async function mcpStreamableServer(createServer: () => McpServer | Promise<McpServer>) {
-  const {NodeStreamableHTTPServerTransport, localhostHostValidation} = await import("@modelcontextprotocol/node");
+  const {NodeStreamableHTTPServerTransport, hostHeaderValidation, localhostHostValidation} = await import("@modelcontextprotocol/node");
   // @ts-ignore
   const {default: express} = await import("express");
 
   const app = express();
   app.use(express.json());
 
-  // answers 403 itself when Host is not localhost, so a DNS-rebound request never reaches the endpoint
-  const validateHost = localhostHostValidation();
+  const allowedHosts = process.env.ALLOWED_HOSTS?.split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  // answers 403 itself when Host is not allowed, so a DNS-rebound request never reaches the endpoint
+  const validateHost = allowedHosts?.length ? hostHeaderValidation(allowedHosts) : localhostHostValidation();
 
   app.post("/mcp", async (req: any, res: any) => {
     if (!validateHost(req, res)) {
