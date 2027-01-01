@@ -1,3 +1,4 @@
+import type {IncomingMessage, ServerResponse} from "node:http";
 import {McpServer} from "@modelcontextprotocol/server";
 import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from "vitest";
 
@@ -28,8 +29,8 @@ const {app, listenServer, NodeStreamableHTTPServerTransport, hostHeaderValidatio
   const NodeStreamableHTTPServerTransport = vi.fn(function () {
     return {close: vi.fn(), handleRequest: vi.fn().mockResolvedValue(undefined)};
   });
-  const hostHeaderValidation = vi.fn(() => () => true);
-  const localhostHostValidation = vi.fn(() => () => true);
+  const hostHeaderValidation = vi.fn((_hosts: string[]) => (_req: IncomingMessage, _res: ServerResponse) => true);
+  const localhostHostValidation = vi.fn(() => (_req: IncomingMessage, _res: ServerResponse) => true);
 
   return {
     app,
