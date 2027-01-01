@@ -94,4 +94,59 @@ describe("PlatformMulterMiddleware", () => {
 
     expect(actualError.message).toEqual("test");
   });
+  it("should create the multer middleware once per endpoint", async () => {
+    const {middleware, ctx, multer, multerModuleFactory, multerMiddleware} = await getFixture({});
+
+    class Other {
+      @MulterOptions({dest: "/other"})
+      upload(@MultipartFile("file2") file2: any) {}
+    }
+
+    const otherCtx: any = PlatformTest.createRequestContext();
+    otherCtx.endpoint = s.store.method(Other, "upload");
+
+    await middleware.use(ctx);
+    await middleware.use(ctx);
+    await middleware.use(otherCtx);
+    await middleware.use(otherCtx);
+
+    expect(multerModuleFactory.get.mock.calls).toEqual([[{dest: "/dest"}], [{dest: "/other"}]]);
+    expect(multer.fields.mock.calls).toEqual([[[{name: "file1", maxCount: undefined}]], [[{name: "file2", maxCount: undefined}]]]);
+    expect(multerMiddleware).toHaveBeenCalledTimes(4);
+  });
+  it("should create the multer middleware once when the first uploads overlap", async () => {
+    const {middleware, ctx, multerModuleFactory, multerMiddleware} = await getFixture({});
+
+    await Promise.all([middleware.use(ctx), middleware.use(ctx), middleware.use(ctx)]);
+
+    expect(multerModuleFactory.get).toHaveBeenCalledTimes(1);
+    expect(multerMiddleware).toHaveBeenCalledTimes(3);
+  });
+  it("should use the multer configuration of the current application", async () => {
+    const {middleware, ctx, multer} = await getFixture({});
+    await middleware.use(ctx);
+
+    await PlatformTest.reset();
+    await PlatformTest.create({multer: {dest: "/second"}});
+
+    const get = vi.fn().mockReturnValue(multer);
+    injectable(MULTER_MODULE).factory(() => ({get}));
+
+    await inject<PlatformMulterMiddleware>(PlatformMulterMiddleware).use(ctx);
+
+    expect(get).toHaveBeenCalledWith({dest: "/second"});
+  });
+  it("should create the multer middleware again after an error", async () => {
+    const {middleware, ctx, multerModuleFactory, multerMiddleware} = await getFixture({});
+
+    multerModuleFactory.get.mockImplementationOnce(() => {
+      throw new Error("mkdir failed");
+    });
+
+    const error = await catchAsyncError(() => middleware.use(ctx));
+    await middleware.use(ctx);
+
+    expect(error?.message).toEqual("mkdir failed");
+    expect(multerMiddleware).toHaveBeenCalledTimes(1);
+  });
 });
