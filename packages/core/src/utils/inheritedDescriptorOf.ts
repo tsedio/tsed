@@ -1,4 +1,4 @@
-import {classOf} from "./classOf.js";
+import {typeOf} from "./typeOf.js";
 
 /**
  * Retrieves the property descriptor for a given property key from the target's inheritance chain.
@@ -9,7 +9,8 @@ import {classOf} from "./classOf.js";
  * @since v7.0.0
  */
 export function inheritedDescriptorOf(target: any, propertyKey: string): PropertyDescriptor | undefined {
-  let proto = classOf(target)?.prototype;
+  // typeOf() gives the parent class of a class prototype: start from the prototype itself to keep its own members
+  let proto = target.constructor?.prototype === target ? target : typeOf(target)?.prototype;
 
   while (proto && proto !== Object.prototype) {
     const descriptor = Object.getOwnPropertyDescriptor(proto, propertyKey);

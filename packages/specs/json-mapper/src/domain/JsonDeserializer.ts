@@ -1,6 +1,7 @@
 import {CachedGroupsJsonMapper, CachedJsonMapper, JsonMapperCallback, JsonMapperCompiler, TypeMapperEntry} from "./JsonMapperCompiler.js";
 import {JsonClassStore, JsonParameterStore, JsonPropertyStore, JsonSchema, VendorKeys, getPropertiesStores, s} from "@tsed/schema";
 import {Type, classOf, isArray, isBoolean, isEmpty, isFunction, isNil, nameOf, objectKeys} from "@tsed/core";
+import {isAssignable} from "@tsed/core/utils/isAssignable.js";
 import {JsonMapperMethods} from "../interfaces/JsonMapperMethods.js";
 import {JsonDeserializerOptions} from "./JsonDeserializerOptions.js";
 import {JsonMapperSettings} from "./JsonMapperSettings.js";
@@ -73,6 +74,7 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
     this.addGlobal("newInstanceOf", this.newInstanceOf.bind(this));
     this.addGlobal("alterBeforeDeserialize", this.alterBeforeDeserialize.bind(this));
     this.addGlobal("alterAfterDeserialize", this.alterAfterDeserialize.bind(this));
+    this.addGlobal("isAssignable", isAssignable);
     this.addGlobal("mapGenericsOptions", this.mapGenericsOptions.bind(this));
 
     this.addTypeMapper(Object, this.mapObject.bind(this));
@@ -389,6 +391,11 @@ export class JsonDeserializer extends JsonMapperCompiler<JsonDeserializerOptions
       });
 
       each = each.if(conditions.join(" && "));
+    }
+
+    if (additionalProperties) {
+      // an additional property must not shadow an inherited member (e.g. a method), unless it has a setter
+      each = each.if("isAssignable(obj, key)");
     }
 
     if (additionalProperties && additionalProperties instanceof JsonSchema) {

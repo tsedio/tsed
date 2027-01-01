@@ -27,7 +27,9 @@ How to use
 - [x] packages/core/src/utils/classOf.ts — `classOf` holds the implementation and points to `typeOf` for external data; `getClass` is its deprecated alias
 - [x] packages/core/src/utils/typeOf.ts — `typeOf` reads the class from the prototype chain and ignores the own `constructor` / `prototype` keys that `classOf` reads
 - [x] packages/core/src/utils/http/redactHeaders.ts — `redactHeaders` copies only on a replaced value, accepts a single name and falls back to `DEFAULT_REDACTED_HEADERS` on invalid values; `RedactHeadersSetting` documents the list, function and `false` forms
+- [x] packages/core/src/utils/inheritedDescriptorOf.ts — `inheritedDescriptorOf` starts from the real prototype of an instance and ignores its own `prototype` / `constructor` keys
+- [x] packages/core/src/utils/isAssignable.ts — `isAssignable` lists the inherited members an external key must not shadow
 
 ---
 
-Last updated: 2026-12-14
+Last updated: 2027-01-01
