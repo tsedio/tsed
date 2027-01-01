@@ -148,4 +148,62 @@ describe("PlatformHandler", () => {
       });
     });
   });
+
+  describe("flush()", () => {
+    beforeEach(() => vi.restoreAllMocks());
+    function createFlushContext(res: Record<string, unknown>) {
+      const $ctx = PlatformTest.createRequestContext();
+      Object.assign($ctx.getRes(), res);
+      vi.spyOn($ctx.logger, "error").mockReturnValue(undefined as any);
+
+      return $ctx;
+    }
+
+    it("should send the error with the exception filters when the headers are not sent", async () => {
+      const {service} = getServiceFixture();
+      const $ctx = createFlushContext({headersSent: false, destroy: vi.fn()});
+      const catchSpy = vi.spyOn(service["platformExceptions"], "catch").mockReturnValue(undefined);
+
+      $ctx.error = new Error("fail");
+
+      await service.flush($ctx);
+
+      expect(catchSpy).toHaveBeenCalledWith($ctx.error, $ctx);
+      expect($ctx.getRes().destroy).not.toHaveBeenCalled();
+    });
+
+    it("should log the error and destroy the response when the headers are already sent", async () => {
+      const {service} = getServiceFixture();
+      const $ctx = createFlushContext({headersSent: true, destroyed: false, destroy: vi.fn()});
+      const catchSpy = vi.spyOn(service["platformExceptions"], "catch");
+      const error = new Error("fail after write");
+
+      $ctx.error = error;
+
+      await service.flush($ctx);
+
+      expect(catchSpy).not.toHaveBeenCalled();
+      expect($ctx.logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "request.error",
+          error_name: "Error",
+          error_message: "fail after write",
+          error_stack: error.stack
+        })
+      );
+      expect($ctx.getRes().destroy).toHaveBeenCalledWith(error);
+    });
+
+    it("should not destroy a response that is already destroyed", async () => {
+      const {service} = getServiceFixture();
+      const $ctx = createFlushContext({headersSent: true, destroyed: true, destroy: vi.fn()});
+
+      $ctx.error = new Error("fail");
+
+      await service.flush($ctx);
+
+      expect($ctx.logger.error).toHaveBeenCalled();
+      expect($ctx.getRes().destroy).not.toHaveBeenCalled();
+    });
+  });
 });

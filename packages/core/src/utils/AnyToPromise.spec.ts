@@ -26,6 +26,29 @@ describe("AnyToPromise", () => {
     expect(result).toEqual({state: "RESOLVED", data: "test", type: "DATA"});
   });
 
+  it.each([
+    ["sync", (fail: () => never) => fail()],
+    ["async", async (fail: () => never) => fail()]
+  ])("should reject with the %s error when a subclass reports the response as done", async (_, run) => {
+    class DoneResolver extends AnyToPromise {
+      ended = false;
+
+      isDone() {
+        return this.ended || super.isDone();
+      }
+    }
+
+    const resolver = new DoneResolver();
+    const error = new Error("fail");
+    const promise = resolver.call(() => {
+      return run(() => {
+        resolver.ended = true;
+        throw error;
+      });
+    });
+
+    await expect(promise).rejects.toBe(error);
+  });
   it("should handle async value", async () => {
     const resolver = new AnyToPromise();
 
