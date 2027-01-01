@@ -342,6 +342,26 @@ describe("Hooks", () => {
       await expect(promise).rejects.toThrow("sync error");
       expect(next).not.toHaveBeenCalled();
     });
+    it("should handle the rejection of an async listener when a next sync listener throws", async () => {
+      const hooks = new Hooks();
+      const onUnhandledRejection = vi.fn();
+
+      hooks.on("event", () => Promise.reject(new Error("async error")));
+      hooks.on("event", () => {
+        throw new Error("sync error");
+      });
+
+      process.on("unhandledRejection", onUnhandledRejection);
+
+      try {
+        await expect(hooks.asyncEmit("event", ["a"])).rejects.toThrow("async error");
+        await new Promise((resolve) => setImmediate(resolve));
+      } finally {
+        process.off("unhandledRejection", onUnhandledRejection);
+      }
+
+      expect(onUnhandledRejection).not.toHaveBeenCalled();
+    });
     it("should not call a listener added by another listener during the same call", async () => {
       const hooks = new Hooks();
       const added = vi.fn();
